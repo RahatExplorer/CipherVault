@@ -1,6 +1,6 @@
 # The chamber: stills, plan and numbers
 
-The approved stills. Hashing now moves in `home-next.html`, see `hashing.md`. The buttons in the stills do not work.
+The approved stills. All six machines now move in `home-next.html`, see `journey.md` for current scores and speed. RSA Keys has since changed: two keys sit on a turret. The buttons in the stills do not work.
 Every result shown is really computed in the browser (`assets/home-next/work.js`). Nothing is sent or stored.
 
 Open `chamber-still.html` and add `#hashing`, `#encoder`, `#aes`, `#ciphers`, `#passwords` or `#rsa`.

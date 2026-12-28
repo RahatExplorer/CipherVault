@@ -182,7 +182,7 @@ async function start(parts){
     const q=at(p),t=glide(q.t,0,1);
     if(lead>=0&&Math.abs(p-spot(lead))<.04)lead=-1;
     tools.forEach((e,i)=>show(e,lead>=0?+(i===lead):lin(p,i?holds(i)-.05:.85,i?holds(i)-.01:.9)*(i<COUNT-1?1-lin(p,leaves(i)+.01,leaves(i)+.05):1)));
-    show(pick,lin(p,.85,.9));grab.classList.toggle('on',q.j===3&&q.t<.02);inFront=p>.9&&q.t<.02?q.j:-1;others[4].place(inFront===4);chamber.style.setProperty('--shade',lin(p,.84,.9)*(1-.6*Math.sin(Math.PI*t)));
+    show(pick,lin(p,.85,.9));grab.classList.toggle('on',q.j===3&&q.t<.02);inFront=p>.9&&q.t<.02?q.j:-1;others[4].place(inFront===4);chamber.style.setProperty('--shade',Math.max(.004,lin(p,.84,.9)*(1-.6*Math.sin(Math.PI*t))));
     const x=glide(p,.62,.86)*barShift;brand.style.transform=`translateX(${-x}px)`;nav.style.transform=`translateX(${x}px)`;
     const a=cols[q.j],b=cols[Math.min(q.j+1,COUNT-1)];if(a)needle.style.transform=`translateX(${mix(a[0],b[0],t)}px) scaleX(${mix(a[1],b[1],t)/100})`;
     const now=q.j+(t>.5?1:0);if(now!==now0){now0=now;names.forEach((a,i)=>i===now?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));

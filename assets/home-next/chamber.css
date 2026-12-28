@@ -137,3 +137,8 @@ html:not(.js) .chamber:has(.shot) :is(.field,dl,.act){display:none}
 .knob{display:none;position:absolute;left:0;top:0;width:88px;height:88px;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none}
 .live .knob.on{display:block;pointer-events:auto;cursor:grab}
 .live .knob.held{cursor:grabbing}
+/* narrow screens: the dark ground belongs to the words, so it always reaches as high as they do */
+@media(max-width:1023px){.live .tool::before{content:"";position:absolute;z-index:-1;inset:-44px calc(-1*var(--margin)) -8px;background:linear-gradient(transparent,rgb(8 11 13/.8) 44px,rgb(8 11 13/.6));pointer-events:none}.live .tool{position:relative}}
+/* wide screens: the top links stay readable when a lamp stands behind them */
+@media(min-width:1024px){.live:not(.entered) .chamber::after{content:"";position:absolute;inset:0 calc(50% - 50vw) auto;height:104px;background:linear-gradient(rgb(8 11 13/.78) 40%,transparent);opacity:var(--shade,0);pointer-events:none}}
+@media(min-width:1024px){.live .chamber::before{content:"";position:absolute;inset:auto calc(50% - 50vw) 0;height:88px;background:linear-gradient(transparent,rgb(8 11 13/.62) 45%);opacity:var(--shade,0);pointer-events:none}}

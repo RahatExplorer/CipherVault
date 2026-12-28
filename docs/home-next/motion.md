@@ -43,15 +43,22 @@ is why scrolling back is an exact reverse.
 | Letters flatten when the ram touches them | It cannot be undone | Time | same moment |
 | Fingerprint appears from the front round both sides | The result | Time | 1.1 s |
 | One changed letter glows and falls again | This is what you changed | Typing | whole strike 1.5 s |
-| The ring of machines turns | Next tool | Scroll | 100-132% |
+| The ring of machines turns | Next tool | Scroll | between stops at 94.5, 134, 174, 214, 254 and 294% |
+| Three letters drop, bits run down, four characters light | Same bits, new groups | Time | about 0.2 s a group |
+| Letters fall behind the bars, the shackle drops | Locked | Time | once |
+| Shackle springs up, or the key is thrown back | The real decryption worked, or refused | Click | 1.75 s |
+| The dial clicks round | Every letter moves one further | Hand, finger or slider | one click a letter |
+| The lever falls, twelve wheels stop from left to right | New random characters | Hand, tap or key | once a pull |
+| The turret swaps keys, the pins ride over the key | This key is being tried | Click | pins line up only for the right key |
 
 The press has its own clock, because a slam cannot follow a slow finger. It takes 3.3 seconds, then stops.
+The other machines work the same way, each on its own clock.
 Scroll back below 80% and it runs backwards. Scroll on and it finishes out of sight; it never holds the page.
 
 While someone types, the ram waits at the top and strikes 0.2 s after the last key. New text replaces waiting text, so there is no queue.
 
 The turn uses its own curve: slow start, slow stop, then a small rock against the stop (under 1%).
-Encoder pushes the press out of the front, so one machine is always there.
+The next machine pushes the last one out of the front.
 
 ## Rules
 

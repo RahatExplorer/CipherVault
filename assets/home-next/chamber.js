@@ -1,5 +1,5 @@
 /* The round chamber: drum wall, ceiling, reflecting floor, six machines and the message in the middle. */
-import {clamp,mix} from './parts.js';
+import {settle,clamp,mix} from './parts.js';
 import {MACHINES,machineKit} from './machines.js';
 const TAU=Math.PI*2,DATA='#8fdcff',R=22,TOP=12,STAND=.5;
 export const RING=9.4;
@@ -110,5 +110,6 @@ export async function buildChamber(THREE,renderer,lite,rest=()=>{}){
     const g=new THREE.PMREMGenerator(renderer),t=g.fromScene(scene,.008,.1,60,{position:box.position}).texture;g.dispose();scene.remove(box);box.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});front.visible=beam.visible=true;
     for(const {m} of machines)for(const q of Object.values(m))q.envMap=t;}
 
+  settle(THREE,scene);
   return {scene,machines,bake,dim,writing,M4,reflect,mirror,shine,beam,lights:{key,wash,up,dataA,dataB},k,STAND};
 }

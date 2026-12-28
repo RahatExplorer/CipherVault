@@ -16,6 +16,8 @@ Sheets: `frames/hashing-round-1.jpg` to `hashing-round-4.jpg`. Rows: flight, pre
 
 Still the weakest: the letters bunch up for a moment at the top of the press, and halfway through the turn both machines stand at the edges.
 
+The numbers below are from when only Hashing moved. `journey.md` has the current ones: letters no longer bunch up, the 33 ms phone frame is gone, and quality can recover.
+
 ## Speed
 
 Radeon RX 9060 XT, Chrome, on a 240 Hz screen. Door to Encoder and back in 22 seconds, about 5,300 frames. A 60 fps frame has 16.7 ms.

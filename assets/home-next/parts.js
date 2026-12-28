@@ -84,3 +84,13 @@ export function seams(THREE,paths,width,tape,{halo=0,color}){
   return mesh;
 }
 export function tapeTexture(THREE,data){const t=new THREE.DataTexture(data,data.length,1,THREE.RedIntegerFormat,THREE.UnsignedByteType);t.internalFormat='R8UI';t.unpackAlignment=1;t.needsUpdate=true;return t;}
+
+/* Three.js keeps one compiled state per material. A material shared by plain and instanced parts, or by parts with and without tangents,
+   flips between two states and is looked up again on every single draw. Here each kind gets its own face of the material:
+   an object that reads everything live from the original, so colours and settings never have to be copied. */
+export function settle(THREE,root){
+  const faces=new Map(),depth=new THREE.MeshDepthMaterial();
+  root.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||o.material.isShaderMaterial)return;
+    const base=o.material,kind=(o.isInstancedMesh?1:0)+(o.geometry.attributes.tangent?2:0);let f=faces.get(base);if(!f)faces.set(base,f=new Map([[kind,base]]));
+    if(!f.has(kind)){const c=new THREE.Material(),q=Object.create(base);Object.defineProperties(q,{id:{value:c.id},uuid:{value:c.uuid}});f.set(kind,q);}
+    o.material=f.get(kind);if(o.isInstancedMesh)o.customDepthMaterial=depth;});}

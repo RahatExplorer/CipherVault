@@ -1,6 +1,6 @@
 /* The vault: wall, door and passage. The chamber behind it is in hall.js.
    Everything that depends on the scroll is a pure function of p (0 to 1). */
-import {clamp,mix,lin,glide,heavy,kit,seams,tapeTexture,pathLength,STEP} from './parts.js';
+import {settle,clamp,mix,lin,glide,heavy,kit,seams,tapeTexture,pathLength,STEP} from './parts.js';
 import {CELLS} from './cipher.js';
 
 const TAU=Math.PI*2,EIGHTH=TAU/8,HALF=EIGHTH/2;
@@ -210,5 +210,6 @@ export function buildVault(THREE,renderer,lite){
     if(scene.background&&p>.6)scene.background=null;else if(!scene.background&&p<=.6)scene.background=back;   // from here the chamber is what lies behind
   }
   const relayout=v=>{clearDoor();layout(v);shadowKey='';};
+  settle(THREE,scene);
   return {scene,layout:relayout,pose,update,drawGlyphs,ringData,ringTex,live,stored,get reach(){return wall.reach;}};
 }
