@@ -8,10 +8,10 @@ export const RING=9.4;
 export async function buildChamber(THREE,renderer,lite,rest=()=>{}){
   const scene=new THREE.Scene();scene.background=new THREE.Color('#05080a');scene.fog=new THREE.Fog('#141b1f',11,60);
   /* reflections: a tall soft light on the left, a thin one on the right, a ring overhead, dark below */
-  const env=(()=>{const s=new THREE.Scene();s.background=new THREE.Color('#030506');
+  const lamps=(s,q=1)=>{
     for(const [x,y,z,w,h,c,k] of [[-7,4,5,2.6,8,'#e6eff5',5.5],[8,3,1,.8,8,'#dbe8ef',8],[0,9,1,7,3.5,'#dfe9ee',1.3],[2,3,10,5,2.2,'#c6d3da',1.1],[-4,2,-8,7,1,'#b6c6cf',2.2],[5,5,-7,2,5,'#c6d6de',2.4]]){
-      const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m);}
-    const g=new THREE.PMREMGenerator(renderer),t=g.fromScene(s,.03).texture;g.dispose();return t;})();
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k*q),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m);}};
+  const env=(()=>{const s=new THREE.Scene();s.background=new THREE.Color('#030506');lamps(s);const g=new THREE.PMREMGenerator(renderer),t=g.fromScene(s,.03).texture;g.dispose();return t;})();
   const k=machineKit(THREE,lite,env),{add,inst,turned,arc}=k;
 
   await rest();
@@ -104,5 +104,11 @@ export async function buildChamber(THREE,renderer,lite,rest=()=>{}){
     fragmentShader:'uniform float k;varying vec3 n,e;varying float l;void main(){float f=abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(vec3(.8,.9,1.)*k*pow(f,2.4)*smoothstep(1.,.35,l)*smoothstep(.02,.2,l),1.);}'}));beam.renderOrder=4;beam.frustumCulled=false;scene.add(beam);
   function shine(from,to,power,angle=.3){key.position.copy(from);key.target.position.copy(to);key.angle=angle;key.intensity=power;beam.position.copy(from);beam.lookAt(to);const L=from.distanceTo(to)*1.35;beam.scale.set(Math.tan(angle)*L*.8,Math.tan(angle)*L*.8,L);}
 
-  return {scene,machines,dim,writing,M4,reflect,mirror,shine,beam,lights:{key,wash,up,dataA,dataB},k,STAND};
+  /* once the room is lit: the steel reflects the room it stands in (walls, rings, the other machines), with the same lamps */
+  function bake(){
+    const box=new THREE.Group(),front=machines[0].g;box.position.set(0,1.7,RING);lamps(box,.92);scene.add(box);front.visible=beam.visible=false;mirror.on.value=0;
+    const g=new THREE.PMREMGenerator(renderer),t=g.fromScene(scene,.008,.1,60,{position:box.position}).texture;g.dispose();scene.remove(box);box.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});front.visible=beam.visible=true;
+    for(const {m} of machines)for(const q of Object.values(m))q.envMap=t;}
+
+  return {scene,machines,bake,dim,writing,M4,reflect,mirror,shine,beam,lights:{key,wash,up,dataA,dataB},k,STAND};
 }

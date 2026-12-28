@@ -76,7 +76,7 @@ const K=[[-5,7.4,5.6,205],[5.2,7.2,5.4,185],[-5.6,6.6,4.8,225],[4.6,7.6,6,220],[
 C.shine(at(K[0],K[1],K[2]),at(0,1.7,0),K[3]*(phone?.6:1),.27);C.beam.material.uniforms.k.value=.075;
 L.wash.position.set(-2,5,2);L.wash.target.position.set(7,5.5,-20);L.wash.intensity=125;L.up.position.set(0,8,-6);L.up.intensity=22;
 L.dataA.position.copy(mid).add(new THREE.Vector3(0,-.3,.6));L.dataA.intensity=T===4?1:11;const g=world(0,[1.2,1.4,1.3,2.3,1.6,1.1][T],1.25);L.dataB.position.copy(g);L.dataB.intensity=T===4?.2:.8;
-const post=makePost(THREE,renderer),s=renderer.getDrawingBufferSize(new THREE.Vector2());post.size(s.x,s.y,4,true);
-renderer.shadowMap.needsUpdate=true;C.reflect(cam,s.x,s.y);post.render(scene,cam);document.documentElement.classList.add('ready');
+const post=makePost(THREE,renderer),s=renderer.getDrawingBufferSize(new THREE.Vector2());post.size(s.x,s.y,4,true,true);
+renderer.shadowMap.needsUpdate=true;C.bake();C.reflect(cam,s.x,s.y);post.render(scene,cam);document.documentElement.classList.add('ready');
 window.__c={frame({mirror=true}={}){C.mirror.on.value=mirror?1:0;renderer.shadowMap.needsUpdate=true;if(mirror)C.reflect(cam,s.x,s.y);post.render(scene,cam);},size(w,h,dpr){renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);renderer.getDrawingBufferSize(s);post.size(s.x,s.y,4,true);},THREE,C,cam,renderer,post,scene,out,
   boxes:()=>machines.map(q=>{const b=new THREE.Box3().setFromObject(q.body),v=new THREE.Vector3();let x0=9e9,x1=-9e9,y0=9e9,y1=-9e9;for(let i=0;i<8;i++){v.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(cam);x0=Math.min(x0,(v.x+1)/2*W);x1=Math.max(x1,(v.x+1)/2*W);y0=Math.min(y0,(1-v.y)/2*H);y1=Math.max(y1,(1-v.y)/2*H);}return[x0,x1,y0,y1].map(Math.round)})};

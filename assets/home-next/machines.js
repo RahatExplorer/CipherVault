@@ -14,10 +14,33 @@ export function machineKit(THREE,lite,env){
     pipe:new THREE.MeshStandardMaterial({color:'#5d686e',roughness:.34,metalness:1,envMap:env}),
     black:new THREE.MeshStandardMaterial({color:'#0b0f11',roughness:.6,metalness:.6,envMap:env}),
     brass:new THREE.MeshPhysicalMaterial({color:'#b98a42',roughness:.36,metalness:1,roughnessMap:brush,envMap:env})});
+  /* what use leaves behind: hand marks (r), fine scratches in all directions (g), the skin of a casting (b) */
+  const wear=(()=>{const n=512,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),A=new Uint8ClampedArray(n*n*4).fill(255);
+    const layer=draw=>{x.globalAlpha=1;x.filter='none';x.fillStyle='#808080';x.fillRect(0,0,n,n);draw();return x.getImageData(0,0,n,n).data;},wrap=f=>{for(const a of[-n,0,n])for(const b of[-n,0,n]){x.save();x.translate(a,b);f();x.restore();}};
+    const L=[layer(()=>{for(let i=0;i<110;i++){const X=rnd()*n,Y=rnd()*n,r=14+rnd()*70,v=rnd()<.5?0:255,k=.05+rnd()*.12;wrap(()=>{const g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,`rgba(${v},${v},${v},${k})`);g.addColorStop(1,`rgba(${v},${v},${v},0)`);x.fillStyle=g;x.fillRect(X-r,Y-r,r*2,r*2);});}}),
+      layer(()=>{for(let i=0;i<420;i++){const X=rnd()*n,Y=rnd()*n,a=rnd()*TAU,l=10+rnd()**2*160,b=(rnd()-.5)*18;x.lineWidth=.5+rnd()*.7;x.strokeStyle=`rgba(${rnd()<.75?'255,255,255':'0,0,0'},${.15+rnd()*.5})`;wrap(()=>{x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+Math.cos(a)*l/2+b,Y+Math.sin(a)*l/2+b,X+Math.cos(a)*l,Y+Math.sin(a)*l);x.stroke();});}}),
+      layer(()=>{for(let i=0;i<5200;i++){const X=rnd()*n,Y=rnd()*n,r=1.2+rnd()*3.4,v=rnd()<.5?0:255;x.fillStyle=`rgba(${v},${v},${v},${.06+rnd()*.2})`;wrap(()=>{if(X<-5||X>n+5)return;x.beginPath();x.arc(X,Y,r,0,TAU);x.fill();});}})];
+    for(let i=0;i<n*n;i++)for(let j=0;j<3;j++)A[i*4+j]=L[j][i*4];x.putImageData(new ImageData(A,n,n),0,0);
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;})();
+  /* how each material ages: hand marks, scratches, worn edges, dust, cast skin */
+  const AGE={plate:[.7,1,1,.5,0],dark:[.75,1,.9,.6,.12],base:[.5,.5,.75,.8,1],bright:[.8,.9,.5,.25,0],pipe:[.7,.6,.3,.3,0],black:[.3,.2,.4,.7,.3],brass:[.6,.5,.8,.3,0]};
   /* thin light along the edges that face the back light. Cheaper and cleaner than another lamp */
-  const rimmed=(ms,u)=>{for(const q of Object.values(ms))q.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float rimK;uniform vec3 rimD;').replace('#include <opaque_fragment>',`{float e=1.-saturate(dot(normal,normalize(vViewPosition)));outgoingLight+=vec3(.86,.94,1.)*rimK*pow(e,3.2)*smoothstep(.05,.7,dot(normal,rimD))*(1.-smoothstep(.55,.92,dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)));}
-      #include <opaque_fragment>`);};return ms;};
+  const rimmed=(ms,u)=>{for(const [name,q] of Object.entries(ms)){const age=AGE[name].map(v=>v.toFixed(2)),phys=q.isMeshPhysicalMaterial;q.customProgramCacheKey=()=>name;q.onBeforeCompile=s=>{Object.assign(s.uniforms,u,{wearT:{value:wear}});
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vNo=normal;\n#ifdef USE_INSTANCING\nvO=(instanceMatrix*vec4(position,1.)).xyz;vNo=mat3(instanceMatrix)*normal;\n#endif');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float rimK;uniform vec3 rimD;uniform sampler2D wearT;varying vec3 vO,vNo;')
+      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+      {vec3 w=abs(normalize(vNo));vec2 q=w.y>.6?vO.xz:w.x>.6?vO.zy:vO.xy;vec3 big=texture2D(wearT,q*.21+vO.yy*.07).rgb,fine=texture2D(wearT,q*.83+.37).rgb;
+        float hand=(big.r-.5)*2.,px=length(fwidth(vViewPosition)),bend=length(fwidth(normalize(vNormal)))/max(px,1e-5);
+        float edge=smoothstep(14.,34.,bend)*(1.-smoothstep(.02,.05,px))*smoothstep(.36,.6,big.r+fine.b*.35-.1);
+        float up=smoothstep(.75,.98,normalize(vNo).y);
+        roughnessFactor+=hand*.34*${age[0]}-max(0.,fine.g-.5)*.3*${age[1]}+(fine.b-.5)*.5*${age[4]};
+        diffuseColor.rgb*=1.-max(0.,-hand)*.55*${age[0]};
+        diffuseColor.rgb+=max(0.,fine.g-.52)*.35*${age[1]}*(.3+diffuseColor.rgb);
+        diffuseColor.rgb*=1.+(fine.b-.5)*.9*${age[4]};
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5+vec3(${name==='brass'?'.12,.08,.03':'.11,.12,.125'}),edge*${age[2]});roughnessFactor-=edge*.1;
+        float dust=up*${age[3]}*smoothstep(.45,.75,big.r)*.5;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.135,.135),dust*.35);roughnessFactor=clamp(roughnessFactor+dust*.3,.16,1.);
+      }`).replace('#include <opaque_fragment>',`{float e=1.-saturate(dot(normal,normalize(vViewPosition)));outgoingLight+=vec3(.86,.94,1.)*rimK*pow(e,3.2)*smoothstep(.05,.7,dot(normal,rimD))*(1.-smoothstep(.55,.92,dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)));}
+      #include <opaque_fragment>`);};}return ms;};
   /* join everything that shares a material and never moves: a few draws instead of a hundred */
   const join=root=>{root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),by=new Map();
     const walk=o=>{if(o!==root&&o.userData.move){join(o);return;}if(o.isMesh&&!o.isInstancedMesh&&!o.material.transparent){if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(o);}[...o.children].forEach(walk);};[...root.children].forEach(walk);

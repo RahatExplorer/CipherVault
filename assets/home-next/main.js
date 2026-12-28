@@ -83,9 +83,9 @@ async function start(parts){
   /* quality: five levels. The floor's mirror image is the first thing to go.
      It comes back one level at a time, only while the picture stands still, and waits four times longer after each failed try */
   let lastAvg=0,locked=false,good=0,patience=5,raised=-99,fails=0;
-  const LEVELS=[{dpr:.7,aa:0,bloom:false},{dpr:1,aa:2,bloom:true},{dpr:1.25,aa:4,bloom:true},{dpr:1.6,aa:4,bloom:true},{dpr:1.6,aa:4,bloom:true,mirror:true}],BEST=lite?3:4;
+  const LEVELS=[{dpr:.7,aa:0,bloom:false},{dpr:1,aa:2,bloom:true},{dpr:1.25,aa:4,bloom:true},{dpr:1.6,aa:4,bloom:true,contact:true},{dpr:1.6,aa:4,bloom:true,contact:true,mirror:true}],BEST=lite?3:4;
   let level=BEST,W=0,H=0,D=16,off={x:0,y:0},dirty=true,mirror=LEVELS[level].mirror?1:0;const buf=new THREE.Vector2();
-  const applyQuality=()=>{const q=LEVELS[level],r=Math.min(devicePixelRatio||1,q.dpr);if(renderer.getPixelRatio()!==r||renderer.domElement.width!==Math.floor(W*r)||renderer.domElement.height!==Math.floor(H*r)||applied!==q.aa+'|'+q.bloom){renderer.setPixelRatio(r);renderer.setSize(W,H,false);renderer.getDrawingBufferSize(buf);post.size(buf.x,buf.y,q.aa,q.bloom);applied=q.aa+'|'+q.bloom;}dirty=true;};let applied='';
+  const applyQuality=()=>{const q=LEVELS[level],r=Math.min(devicePixelRatio||1,q.dpr);if(renderer.getPixelRatio()!==r||renderer.domElement.width!==Math.floor(W*r)||renderer.domElement.height!==Math.floor(H*r)||applied!==q.aa+'|'+q.bloom+q.contact){renderer.setPixelRatio(r);renderer.setSize(W,H,false);renderer.getDrawingBufferSize(buf);post.size(buf.x,buf.y,q.aa,q.bloom,q.contact);applied=q.aa+'|'+q.bloom+q.contact;}dirty=true;};let applied='';
   function judge(avg,span){
     if(locked&&avg<25)locked=false;                         // the cap is gone
     /* a drop that changes nothing means the browser caps the frame rate (battery saver): go back and stay */
@@ -222,7 +222,7 @@ async function start(parts){
   /* the chamber, in small steps. Each place is drawn once out of sight, so scrolling never stalls later */
   const h=await buildHall(THREE,renderer,lite,breathe);if(!ready)return;
   const run=h.acts[0].run,quiet=f=>{hall=h;post.silent=true;f();post.silent=false;hall=null;};   // not open yet: between two steps the page goes on with the door
-  if(job)run.set(job);h.acts[1].set(message);let built3;quiet(()=>{resize();hall.letters(job?.letters??[],true);pose(1);built3=compile([hall.scene,camera],[hall.air,camera]);});await built3;
+  if(job)run.set(job);h.acts[1].set(message);let built3;quiet(()=>{resize();hall.letters(job?.letters??[],true);pose(1);built3=compile([hall.scene,camera],[hall.air,camera]);});await built3;await breathe();quiet(()=>{pose(1);hall.C.bake();});
   for(const s of[.12,.19,.3,.45,.55,.58,.63,.7,.8,.95,...Array(5).keys()].map(s=>Number.isInteger(s)?1.14+S.STEP*s:s)){await breathe();if(!ready)return;quiet(()=>{run.c=s>.9?2.5:0;pose(s);draw(s);run.c=0;});}
   hall=h;enter();resize();h.letters(job?.letters??[],true);h.acts[1].set(message);hidden=null;dirty=true;root.classList.add('open');stats.open=performance.now();wake();
 }
