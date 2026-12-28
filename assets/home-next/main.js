@@ -3,13 +3,14 @@
 import {canEncrypt,encrypt,fit,Tape,CELLS} from './cipher.js';
 import {clamp,mix,lin,glide} from './parts.js';
 import {makePanel} from './panel.js';
+import {aesTool} from './tools.js';
 import {soundSwitch} from './sound.js';
 import {S,COUNT,stop as spot,from as holds,to as leaves,at} from './stops.js';
 const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 root.classList.add('js');
 
-/* ---- one message, two fields: at the door and in the chamber ---- */
-const input=$('#msg'),field=$('#m-hashing'),hex=$('.hex'),note=$('.note'),status=$('[role=status]'),SAMPLE=input.placeholder;
+/* ---- one message, one field at the door and one beside each machine that uses it ---- */
+const input=$('#msg'),fields=$$('#msg,[data-msg]'),hex=$('.hex'),note=$('.note'),status=$('[role=status]'),SAMPLE=input.placeholder;
 const listeners=[],panel=makePanel();let bytes=null,turn=0,say=0,message=SAMPLE,onJob=null,base=null,job=null;
 async function seal(text,quiet){
   const me=++turn,out=await encrypt(text);if(me!==turn)return;   // a newer key press won
@@ -17,22 +18,25 @@ async function seal(text,quiet){
   listeners.forEach(f=>f(out));
   clearTimeout(say);if(!quiet)say=setTimeout(()=>status.textContent=`Encrypted. ${out.length} bytes of ciphertext.`,900);
 }
-let asked=0;
+let asked=0,wakeUp=()=>{};
+/* the other machines. The one whose field was used speaks; the rest follow quietly */
+const announce=t=>{clearTimeout(say);say=setTimeout(()=>status.textContent=t,300);},kit={announce,wake:()=>wakeUp()};
+const others={2:aesTool($('#aes'),kit)},share=me=>{for(const [i,t] of Object.entries(others))t.set(message,!me||!$$('.tool')[i].contains(me));};
 async function print(text,quiet){
   const me=++asked,next=await panel.job(text);if(me!==asked)return;   // only the newest result is ever shown
   if(onJob)onJob(next);                                              // the press decides when colour and count appear
   else{panel.compare(next,quiet?null:base);panel.show(next,true);if(!quiet)base=job;job=next;base=next;}
   if(!quiet){clearTimeout(say);say=setTimeout(()=>status.textContent=panel.words(panel.shown),900);}
 }
-input.value=field.value='';
+for(const f of fields)f.value='';
 const typed=e=>{
   if(!canEncrypt||e.isComposing)return;
-  const me=e.target,v=fit(me.value);if(v!==me.value)me.value=v;(me===input?field:input).value=v;
-  message=v||SAMPLE;seal(message,!v||me===field);print(message,me===input);
+  const me=e.target,v=fit(me.value);if(v!==me.value)me.value=v;for(const f of fields)if(f!==me)f.value=v;
+  message=v||SAMPLE;seal(message,!v||me!==input);print(message,me.id!=='m-hashing');share(me);
 };
-for(const f of[input,field]){f.addEventListener('input',typed);f.addEventListener('compositionend',()=>f.dispatchEvent(new Event('input')));f.form.addEventListener('submit',e=>e.preventDefault());}
-if(!canEncrypt){input.disabled=field.disabled=true;note.textContent='Encryption needs a secure page. Open this page over https or on localhost.';}
-else print(SAMPLE,true);
+for(const f of fields){f.addEventListener('input',typed);f.addEventListener('compositionend',()=>f.dispatchEvent(new Event('input')));f.form.addEventListener('submit',e=>e.preventDefault());}
+if(!canEncrypt){fields.forEach(f=>f.disabled=true);note.textContent='Encryption needs a secure page. Open this page over https or on localhost.';}
+else{print(SAMPLE,true);share();}
 
 /* ---- grid overlay ---- */
 if(location.hash==='#grid'){const o=document.createElement('div');o.className='grid-overlay';o.innerHTML='<div class="grid">'+'<i></i>'.repeat(+getComputedStyle(root).getPropertyValue('--cols'))+'</div>';document.body.append(o);}
@@ -63,12 +67,12 @@ else{
   root.classList.add('live');
   const parts=Promise.all([import('../vendor/three-0.188.0.min.js'),import('./scene.js'),import('./post.js'),import('./hall.js')]);parts.catch(()=>{});
   /* the page is on screen before any 3D work starts */
-  requestAnimationFrame(()=>setTimeout(()=>start(parts).catch(e=>{console.warn('3D unavailable, showing the still version',e);onJob=null;clean();still();})));
+  requestAnimationFrame(()=>setTimeout(()=>start(parts).catch(e=>{console.warn('3D unavailable, showing the still version',e);onJob=null;Object.values(others).forEach(t=>t.detach());clean();still();})));
 }
 
 const breathe=()=>new Promise(r=>setTimeout(r));          // lets the page answer between two slow steps
 async function start(parts){
-  const canvas=$('canvas'),track=$('[data-track]'),stage=$('[data-stage]'),hero=$('.hero'),chamber=$('.chamber'),tools=[$('#hashing'),$('#encoder')],pick=$('.pick'),names=$$('.pick a').slice(0,6),needle=$('.needle'),brand=$('.brand'),nav=$('.bar nav');
+  const canvas=$('canvas'),track=$('[data-track]'),stage=$('[data-stage]'),hero=$('.hero'),chamber=$('.chamber'),tools=$$('.tool'),pick=$('.pick'),names=$$('.pick a').slice(0,6),needle=$('.needle'),brand=$('.brand'),nav=$('.bar nav');
   /* without a graphics card the browser would draw this in software, far too slowly: use the still page */
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true}),info=gl?.getExtension('WEBGL_debug_renderer_info');
   if(!gl||/swiftshader|llvmpipe|software|basic render/i.test(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):''))throw Error('no graphics card');
@@ -155,7 +159,8 @@ async function start(parts){
 
   /* ---- the message reaches the press ---- */
   const enter=()=>{press=hall.acts[0].run;press.onSlam=p=>{slammed=clock;panel.show(p.cur,true);sound.slam();};press.onTake=next=>{panel.compare(next,press.base);panel.show(next,false);};
-    if(job)press.set(job);onJob=take;};
+    if(job)press.set(job);onJob=take;
+    for(const [i,t] of Object.entries(others)){const a=hall.acts[i];a.emit=n=>sound.play(n);t.attach(a,()=>clock);}};
   const take=next=>{
     press.set(next,clock);
     if(press.next!==next)panel.compare(next,press.base);
@@ -189,7 +194,8 @@ async function start(parts){
     clock+=dt;
     /* the press starts when the message has arrived, and runs back when the visitor leaves */
     const ram=press?.c;if(press){if(!press.inside&&p>S.IN)press.inside=true;else if(press.inside&&p<S.OUT)press.inside=false;
-      if(press.moving){press.step(dt,clock);busy=true;}if(p>.55&&hall.ease(dt))busy=true;}if(clock-slammed<1.2)busy=true;
+      if(press.moving){press.step(dt,clock);busy=true;}if(p>.55&&hall.ease(dt))busy=true;
+      hall.acts.forEach((a,i)=>{if(!a.step)return;if(a.waiting&&p>holds(i)-.05&&p<leaves(i)+.05)a.enter();if(a.step(dt,clock))busy=true;});}if(clock-slammed<1.2)busy=true;
     const mk=LEVELS[level].mirror?1:0;if(mirror!==mk){mirror=ease(mirror,mk,5);busy=true;}
     if(later&&clock>later){later=0;hall.acts[1].set(message);busy=true;}else if(later)busy=true;
     if(sound.on&&hall){const a=hall.ringTurn,sp=Math.abs(a-ringWas)/dt;sound.follow(visible?glide(p,.72,.88):0,sp*1.1,press.inside&&press.c<1&&press.c>ram?(press.c-ram)/dt*1.2:0);if(sp>.02)bolted=1;else if(bolted&&sp<.004&&Math.abs(a-Math.round(a))<.01){bolted=0;sound.bolt();}ringWas=a;}
@@ -205,12 +211,13 @@ async function start(parts){
     if(first){first=false;root.classList.add('ready');}
   }
   stats.redraw=()=>{renderer.info.autoReset=false;renderer.info.reset();apply();draw(p);};
+  wakeUp=()=>wake();
   function wake(){if(visible&&!document.hidden&&!raf&&ready){last=0;raf=requestAnimationFrame(frame);}}
   const halt=()=>{if(raf){cancelAnimationFrame(raf);raf=0;last=0;}if(sound.on)sound.follow(0,0,0);};let ready=false;
   new IntersectionObserver(es=>{visible=es[0].isIntersecting;visible?wake():halt();}).observe(stage);
   document.addEventListener('visibilitychange',()=>document.hidden?halt():wake());
   addEventListener('scroll',wake,{passive:true});
-  canvas.addEventListener('webglcontextlost',()=>{ready=false;halt();onJob=null;root.classList.remove('live','ready','entered');clean();placeStill();panel.hide(false);if(job)panel.show(job,true);});
+  canvas.addEventListener('webglcontextlost',()=>{ready=false;halt();onJob=null;root.classList.remove('live','ready','entered');clean();placeStill();Object.values(others).forEach(t=>t.detach());panel.hide(false);if(job)panel.show(job,true);});
 
   /* the door first: compiled and on screen while the chamber is still being built */
   const compile=(...l)=>{renderer.setRenderTarget(post.target);const all=l.map(([a,b])=>renderer.compileAsync(a,b));renderer.setRenderTarget(null);return Promise.all(all);};

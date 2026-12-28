@@ -1,0 +1,28 @@
+/* The words beside each machine, and what its buttons do. Every result is computed here in the tab, for real.
+   Works without the 3D scene: then `act` is empty and results simply appear. Hashing has its own file, panel.js. */
+import {lock,unlock,hex} from './work.js';
+import {split} from './glyphs.js';
+import {difference} from './panel.js';
+const pair=n=>n.toString(16).padStart(2,'0');
+
+export function aesTool(root,{announce,wake}){
+  const $=s=>root.querySelector(s),out=$('[data-out]'),say=$('[data-say]'),bTamper=$('[data-tamper]'),bOpen=$('[data-open]');
+  let me=0,box=null,text='',letters=[],bad=null,open=false,act=null,want='';
+  const tell=(t,loud)=>{say.textContent=t;if(loud)announce(t);},LOCKED='Locked. The key is random and never leaves this tab.';
+  function show(){const h=hex(box.data);out.replaceChildren();if(bad)out.append(h.slice(0,bad.i*2),Object.assign(document.createElement('b'),{textContent:h.slice(bad.i*2,bad.i*2+2)}),h.slice(bad.i*2+2));else out.textContent=h;
+    bTamper.textContent=bad?'Undo the change':'Tamper with one byte';bOpen.textContent=open?'Lock it again':'Open the lock';}
+  async function set(t,quiet){
+    if(t===want&&quiet)return;want=t;const id=++me,b=await lock(t);if(id!==me)return;      // only the newest result is ever shown
+    const l=split(t),d=text?difference(letters,l):null;box=b;text=t;letters=l;bad=null;open=false;show();
+    if(act){if(!act.waiting)tell('');act.set({text:t,letters:l,hex:hex(b.data),at:d?.at,one:!!d?.one},act.clock?.()??0);wake();}else tell(LOCKED,!quiet);}
+  bTamper.addEventListener('click',()=>{if(!box)return;++me;
+    if(bad){box.data[bad.i]=bad.was;const i=bad.i;bad=null;show();tell(`Byte ${i+1} is back as it was.`,true);act?.undo(hex(box.data));}
+    else{const i=4+crypto.getRandomValues(new Uint8Array(1))[0]%12,was=box.data[i];let x=0;while(!x)x=crypto.getRandomValues(new Uint8Array(1))[0];box.data[i]=was^x;bad={i,was};open=false;show();
+      tell(`Byte ${i+1} changed from ${pair(was)} to ${pair(box.data[i])}. Now try to open it.`,true);act?.tamper(i,hex(box.data));}wake();});
+  bOpen.addEventListener('click',async()=>{if(!box)return;
+    if(open){const t=text;want='';set(t,false);return;}
+    const id=++me,plain=await unlock(box);if(id!==me)return;                              // the real decryption decides
+    const done=()=>{if(id!==me)return;if(plain===null)tell('Refused. The bytes no longer match their seal, so AES-GCM gives back nothing.',true);else{open=true;show();tell(`Opened. It says: ${plain}`,true);}};
+    if(act){tell('');act.turn(plain!==null,done);wake();}else done();});
+  return{set,get text(){return text;},attach(a,clock){act=a;if(!a)return;a.clock=clock;a.on('locked',()=>tell(LOCKED));if(box)a.set({text,letters,hex:hex(box.data)},0);tell('');},detach(){act=null;if(box)tell(open?`Opened. It says: ${text}`:LOCKED);}};
+}

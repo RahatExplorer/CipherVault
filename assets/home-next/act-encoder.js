@@ -1,7 +1,7 @@
 /* Encoder. Stands still for now, but shows the visitor's own first three bytes. */
 import {mix} from './parts.js';
 import {encode} from './work.js';
-export function encoderAct({body,g,abc,mono,ink,view}){
+export function encoderAct({body,g,abc,mono,ink,view,narrow}){
   const E=body.userData,eIn=ink(abc,3),eOut=ink(mono,220),eBand=ink(mono,40);body.add(eIn.mesh,eOut.mesh);g.add(eBand.mesh);let encOf=null;
   function set(text){
     if(encOf===text)return;encOf=text;const b=new TextEncoder().encode(text),out=encode(text),three=[0,1,2].map(i=>b[i]);
@@ -11,5 +11,5 @@ export function encoderAct({body,g,abc,mono,ink,view}){
       for(const t of[.25,.6])eOut.put('\u2588',mix(E.up(i),E.down(i),t),1.5-t*.3,.118,0,.022,.12,.7);});eOut.end();
     const s=[...out.slice(0,40)],r=1.722;eBand.begin();s.forEach((ch,i)=>{const a=(i-(s.length-1)/2)*.118/r-view.turn;eBand.put(ch,Math.sin(a)*r,.23,Math.cos(a)*r,a,.2,.2,.7);});eBand.end();
   }
-  return {set,lamp:()=>.8,draw(f){eIn.k=eOut.k=eBand.k=mix(.07,1,f);}};
+  return {set,lamp:()=>.8,draw(f){eIn.k=eOut.k=eBand.k=mix(.07,1,f);eBand.mesh.visible=!narrow();}};
 }

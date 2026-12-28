@@ -150,9 +150,10 @@ export function padlock(k,m){
   add(slab(2.5,1.4,.14,.035,.2),m.base,g);
   for(let i=0;i<10;i++)add(slab(i%2?2.12:2.22,i%2?1.02:1.1,.155,.026,.26),i%2?m.dark:m.plate,g,0,.14+i*.16,0);
   for(const x of[-.92,.92])for(const z of[-.38,.38])add(turned([[0,.07],[.07,.06],[.1,.03],[.11,0]]),m.bright,g,x,1.74,z);
-  const s=new THREE.Group();s.userData.move=true;g.add(s);
-  add(new THREE.TorusGeometry(.66,.17,36,96,Math.PI),m.pipe,s,0,2.12,0);
-  for(const x of[-.66,.66]){add(rod(.17,.7),m.pipe,s,x,1.43,0);add(turned([[.17,.13],[.27,.13],[.31,.09],[.31,0]]),m.dark,g,x,1.735,0);}
+  const s=new THREE.Group();s.userData.move=true;s.position.x=-.66;g.add(s);                // turns round its left leg
+  add(new THREE.TorusGeometry(.66,.17,36,96,Math.PI),m.pipe,s,.66,2.12,0);
+  add(rod(.17,1.5),m.pipe,s,0,.63,0);add(rod(.17,.7),m.pipe,s,1.32,1.43,0);add(turned([[.172,.1],[.176,.085],[.176,.015],[.172,0]]),m.black,s,1.32,1.5,0);   // the left leg is long: it stays in the body when the shackle lifts
+  for(const x of [-.66,.66]){add(turned([[.17,.13],[.27,.13],[.31,.09],[.31,0]]),m.dark,g,x,1.735,0);}
   add(turned([[.2,.0],[.2,.1],[.3,.17],[.36,.17],[.38,.13],[.38,0]]),m.bright,g,0,1.735,0);
   /* front: window with bars over the ciphertext, and the keyway */
   add(box(1.72,1.34,.1,.03,.12),m.plate,g,0,.94,.56);
@@ -162,8 +163,17 @@ export function padlock(k,m){
   screws(g,m,[[-.77,1.52,.61],[.77,1.52,.61],[-.77,.36,.61],[.77,.36,.61]].map(([x,y,z])=>[x*.99,y>1?1.6-.05:y,z]),.034);
   add(lathe([[.215,.04],[.23,.08],[.275,.08],[.3,.05],[.3,-.02]]),m.brass,g,0,.6,.62);
   inst(box(.03,.05,.04,.006,.006),m.dark,g,20,(o,i)=>{const a=i/20*TAU;o.position.set(Math.cos(a)*.3,.6+Math.sin(a)*.3,.63);o.rotation.z=a;});
-  add(lathe([[0,.05],[.2,.05],[.22,.03],[.22,-.02]]),m.bright,g,0,.6,.62);add(new THREE.CircleGeometry(.068,32),m.black,g,0,.655,.673);{const q=new THREE.Shape();q.moveTo(-.03,.06);q.lineTo(.03,.06);q.lineTo(.055,-.13);q.lineTo(-.055,-.13);add(new THREE.ShapeGeometry(q),m.black,g,0,.6,.673);}
-  g.userData={throat:1.9,shackle:s,window:[1.25,.667]};return g;
+  /* the plug turns with its key */
+  const plug=new THREE.Group();plug.userData.move=true;plug.position.set(0,.6,.62);g.add(plug);
+  add(lathe([[0,.05],[.2,.05],[.22,.03],[.22,-.02]]),m.bright,plug);add(box(.06,.3,.012,.003,.01),m.black,plug,0,0,.056);
+  {const w=(r,x,y)=>{const p=new THREE.Path();p.absarc(x,y,r,0,TAU);return p;},q=new THREE.Shape();q.absarc(0,.0,.235,0,TAU);q.holes.push(w(.075,0,.105));
+    const bow=k.grain(k.extrude(q,.05,.012)).rotateY(Math.PI/2);bow.scale(1,1,.8);add(box(.04,.13,.3,.008,.01),m.brass,plug,0,0,.2);add(bow,m.brass,plug,-.025,0,.5);
+    for(const s of[-1,1])add(box(.012,.11,.12,.003,.01),m.dark,plug,s*.03,-.11,.5);}
+  /* marks a maker would leave: name on the plate, rivets that hold the layers, a drain slot */
+  k.put(k.word('AES-256',.44,.1,.74),g,-.53,.6,.663);k.put(k.word('GCM',.24,.1,.74),g,.53,.6,.663);
+  for(const x of[-1,1])for(const z of[-.3,.3])for(const y of[.3,.94,1.58])add(lathe([[0,.035],[.03,.033],[.05,.018],[.055,0]]).rotateY(x*Math.PI/2),m.bright,g,x*1.105,y,z);
+  add(box(.5,.05,.03,.008,.02),m.black,g,0,.33,.655);
+  g.userData={throat:1.9,shackle:s,plug,window:[1.25,.667]};return g;
 }
 
 /* Ciphers: two rings of letters with a reading window. The inner ring turns by its handle */

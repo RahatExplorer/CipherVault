@@ -6,6 +6,7 @@ import {makeAtlas,makeInk,split} from './glyphs.js';
 import {at,from as holds,to as leaves,COUNT} from './stops.js';
 import {pressAct} from './act-press.js';
 import {encoderAct} from './act-encoder.js';
+import {aesAct} from './act-aes.js';
 import {DATA} from './scene.js';
 const TAU=Math.PI*2,MAX=48,AXIS=2.95,JOIN=32.7;         // where the passage meets the wall: height, and distance between the two origins
 /* a camera, a key light and a place for the blue light, for each machine */
@@ -23,7 +24,7 @@ export async function buildHall(THREE,renderer,lite,rest){
   L.key.shadow.autoUpdate=false;
   const abc=makeAtlas(THREE,FONT),mono=makeAtlas(THREE,MONO);
   const air=new THREE.Scene(),flying=makeInk(THREE,abc,MAX*2,DATA);air.add(flying.mesh);          // drawn last, over both rooms
-  const tools={THREE,C,abc,mono,lite,ink:(atlas,n,front)=>makeInk(THREE,atlas,n,DATA,front)},acts=[pressAct,encoderAct].map((make,i)=>make({...tools,view:VIEW[i],...machines[i]}));
+  const tools={THREE,C,abc,mono,lite,narrow:()=>phone,ink:(atlas,n,front)=>makeInk(THREE,atlas,n,DATA,front)},acts=[pressAct,encoderAct,aesAct].map((make,i)=>make({...tools,view:VIEW[i],...machines[i]}));
   let W=1,H=1,phone=false,views=[],msg=[],said=[],size=1,sizeTo=1,LINE=1,arcR=9,order=[],rank=[];
 
   /* ---- views and places, worked out from the page layout ---- */
@@ -122,7 +123,7 @@ export async function buildHall(THREE,renderer,lite,rest){
       if(h>0&&h<1){
         /* one after another down a single line: they speed up all the way, so the distance between them grows instead of shrinking */
         const q=h*h;F.mouth(i,mouth);pt.set(mid.x+Math.sin(a)*R,mid.y+l.y*big,mid.z+(1-Math.cos(a))*R);
-        c1.copy(pt).lerp(mouth,.3);c1.y=pt.y-(pt.y-mouth.y)*.12;c2.copy(mouth);c2.y+=(pt.y-mouth.y)*.62;
+        c1.copy(pt).lerp(mouth,.3);c1.y=pt.y-(pt.y-mouth.y)*.12;c2.copy(mouth);if(F.enter){c2.x+=F.enter[0];c2.y+=F.enter[1];c2.z+=F.enter[2];}else c2.y+=(pt.y-mouth.y)*.62;
         const o=1-q,b0=o*o*o,b1=3*o*o*q,b2=3*o*q*q,b3=q*q*q,w=mix(big*(phone?.55:.7),F.size*(phone?.75:1),glide(q,0,.6));
         flying.put(l.ch,pt.x*b0+c1.x*b1+c2.x*b2+mouth.x*b3,pt.y*b0+c1.y*b1+c2.y*b2+mouth.y*b3,pt.z*b0+c1.z*b1+c2.z*b2+mouth.z*b3,-a*o,w,w,glide(h,.05,.28)*(1-glide(h,.95,1))*.9*(1-glide(x0,0,.1)),0,(l.x>0?-1:1)*.5*Math.sin(q*3.1));}
     }

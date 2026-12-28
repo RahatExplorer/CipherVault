@@ -27,7 +27,8 @@
 .tool .big{font-size:clamp(18px,1.1vw,28px);line-height:1.4}
 .mono b{font-weight:500;color:var(--data)}
 .act{margin-top:var(--s4)}
-.act .row{display:flex;flex-wrap:wrap;gap:var(--s3)}
+.act .row{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.act .row .btn{flex:0 0 auto;padding:0 var(--s3);white-space:nowrap}
 .say{font-size:clamp(15px,.82vw,21px);line-height:1.5}
 .row+.say,.btn+.say{margin-top:var(--s3)}
 .bits{color:var(--ink-2)}
@@ -87,6 +88,7 @@ html:not(.live):not(:has(.room)) .sound{display:none}                /* nothing 
 .result i{font-style:normal}
 .result i.on{color:var(--data)}
 .act .say{min-height:1.5em}
+.act .row+.say{min-height:3em}                       /* room for two lines, so nothing moves when the text changes */
 .needle{display:none}
 .live .pick{position:relative}
 .live .pick ul{grid-template-columns:repeat(6,1fr) auto}

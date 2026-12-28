@@ -16,7 +16,13 @@ export function makeSound(ctx){
     follow(room,turning,lift){[.05,.028,.012].forEach((v,i)=>set(hum[i].g.gain,v*room,.4));const v=Math.min(1,turning);set(roll.g.gain,v*.5);set(grit.g.gain,v*v*.07);set(roll.k.frequency,110+v*120);set(wind.g.gain,Math.min(1,lift)*.05);set(wind.o.frequency,58+Math.min(1,lift)*26,.2);},
     slam(at=ctx.currentTime){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(118,at);o.frequency.exponentialRampToValueAtTime(36,at+.16);g.gain.setValueAtTime(.95,at);g.gain.exponentialRampToValueAtTime(.0001,at+.5);o.connect(g).connect(out);o.start(at);o.stop(at+.5);
       hit(at,1500,.55,.07);hit(at,260,.6,.24);[[331,.09,.7],[547,.06,.5],[893,.04,.36],[1427,.02,.22]].forEach(q=>ring(at,...q));},
-    bolt(at=ctx.currentTime){hit(at,2100,.22,.035,'bandpass');hit(at+.045,420,.5,.13);ring(at+.045,212,.16,.22);ring(at+.045,633,.05,.16);}};
+    bolt(at=ctx.currentTime){hit(at,2100,.22,.035,'bandpass');hit(at+.045,420,.5,.13);ring(at+.045,212,.16,.22);ring(at+.045,633,.05,.16);},
+    /* AES Vault */
+    latch(at=ctx.currentTime){hit(at,900,.7,.05);hit(at,190,.6,.16);ring(at,286,.1,.3);ring(at,771,.05,.22);hit(at+.09,2600,.3,.03,'bandpass');hit(at+.1,520,.45,.09);ring(at+.1,1130,.035,.18);},
+    key(at=ctx.currentTime){for(let i=0;i<5;i++)hit(at+i*.055,3200+i*180,.07,.018,'bandpass');},
+    spring(at=ctx.currentTime){hit(at,1700,.4,.05,'bandpass');const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(210,at);o.frequency.exponentialRampToValueAtTime(420,at+.18);g.gain.setValueAtTime(.12,at);g.gain.exponentialRampToValueAtTime(.0001,at+.34);o.connect(g).connect(out);o.start(at);o.stop(at+.35);ring(at+.02,1240,.03,.5);},
+    refuse(at=ctx.currentTime){hit(at,240,.8,.12);hit(at,95,.7,.2);ring(at,118,.18,.13);},
+    scratch(at=ctx.currentTime){hit(at,4200,.13,.05,'bandpass');hit(at+.05,3500,.09,.06,'bandpass');}};
 }
 /* the switch in the top bar */
 export function soundSwitch(button){
@@ -26,5 +32,5 @@ export function soundSwitch(button){
     else if(s){s.out.gain.setTargetAtTime(0,s.ctx.currentTime,.04);setTimeout(()=>{if(!on)s.ctx.suspend();},260);}});
   document.addEventListener('visibilitychange',()=>{if(s&&on)document.hidden?s.ctx.suspend():s.ctx.resume();});
   let onChange=()=>{};
-  return {get on(){return on;},get ctx(){return s?.ctx;},set changed(f){onChange=f;},follow(...a){if(on)s.follow(...a);},slam(){if(on)s.slam();},bolt(){if(on)s.bolt();}};
+  return {get on(){return on;},get ctx(){return s?.ctx;},set changed(f){onChange=f;},follow(...a){if(on)s.follow(...a);},play(name){if(on)s[name]?.();},slam(){if(on)s.slam();},bolt(){if(on)s.bolt();}};
 }
