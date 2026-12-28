@@ -1,6 +1,6 @@
 /* The words beside each machine, and what its buttons do. Every result is computed here in the tab, for real.
    Works without the 3D scene: then `act` is empty and results simply appear. Hashing has its own file, panel.js. */
-import {lock,unlock,hex} from './work.js';
+import {lock,unlock,hex,shift} from './work.js';
 import {split} from './glyphs.js';
 import {difference} from './panel.js';
 const pair=n=>n.toString(16).padStart(2,'0');
@@ -25,4 +25,20 @@ export function aesTool(root,{announce,wake}){
     const done=()=>{if(id!==me)return;if(plain===null)tell('Refused. The bytes no longer match their seal, so AES-GCM gives back nothing.',true);else{open=true;show();tell(`Opened. It says: ${plain}`,true);}};
     if(act){tell('');act.turn(plain!==null,done);wake();}else done();});
   return{set,get text(){return text;},attach(a,clock){act=a;if(!a)return;a.clock=clock;a.on('locked',()=>tell(LOCKED));if(box)a.set({text,letters,hex:hex(box.data)},0);tell('');},detach(){act=null;if(box)tell(open?`Opened. It says: ${text}`:LOCKED);}};
+}
+
+/* Ciphers: a slider for keys and screen readers, the dial itself for mouse and finger. Both set the same number */
+export function ciphersTool(root,{announce,wake,screen,grab}){
+  const $=s=>root.querySelector(s),out=$('[data-out]'),num=$('[data-n]'),dial=$('input[type=range]');let text='',letters=[],n=3,act=null,later=0;
+  const job=()=>({text,letters,n,shifted:letters.map(c=>shift(c,n))});
+  function show(loud){const j=job();out.textContent=j.shifted.join('');num.textContent=n;dial.value=n;dial.setAttribute('aria-valuetext',`${n}, A becomes ${shift('A',n)}`);act?.set(j);wake();
+    if(loud){clearTimeout(later);later=setTimeout(()=>announce(`Shifted by ${n}. ${out.textContent}`),700);}}
+  dial.addEventListener('input',()=>{n=+dial.value;show(false);});
+  /* turning the dial: the ring follows the hand round its own middle */
+  let last=null,id=null;const at=e=>{const c=screen(act.centre());return[(e.clientX-c.x)/act.tilt,c.y-e.clientY,c.r];};
+  grab.addEventListener('pointerdown',e=>{if(!act||e.button)return;last=at(e);id=e.pointerId;grab.setPointerCapture(id);act.grab();grab.classList.add('held');});
+  grab.addEventListener('pointermove',e=>{if(e.pointerId!==id||!last)return;const p=at(e),r2=Math.max(p[0]**2+p[1]**2,2500),d=Math.asin(Math.max(-1,Math.min(1,(last[0]*p[1]-last[1]*p[0])/r2)));last=p;const m=act.pull(d/(Math.PI*2/26));if(m!==n){n=m;show(true);}else wake();});
+  const drop=e=>{if(e.pointerId!==id)return;id=last=null;act?.release();grab.classList.remove('held');wake();};
+  grab.addEventListener('pointerup',drop);grab.addEventListener('pointercancel',drop);
+  return{set(t,quiet){if(t===text)return;text=t;letters=split(t);show(!quiet);},line(){return act?.line();},attach(a){act=a;a?.set(job());},detach(){act=null;}};
 }

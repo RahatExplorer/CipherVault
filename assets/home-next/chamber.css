@@ -120,3 +120,13 @@ html:not(.live) .chamber:has(.shot) .pick{display:none}     /* the full list fol
 }
 html:not(.js) .chamber:has(.shot) :is(.field,dl,.act){display:none}
 @media(forced-colors:active){.shot{display:none}.tool .field input{background:Canvas}}
+
+/* the dial can be turned by hand. Up and down still scrolls the page */
+.grab{display:none}
+.live .grab{display:block;grid-column:4/span 5;grid-row:1;align-self:end;height:56svh;margin-bottom:8svh;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.live .grab.on{pointer-events:auto;cursor:grab}
+.live .grab.held{cursor:grabbing}
+.turn input{cursor:pointer}
+.tool .big{overflow-wrap:anywhere;min-height:2.8em}
+@media(max-width:1023px){.live .grab{grid-column:1/-1;height:auto;align-self:stretch;margin:150px 0 40px}.tool .turn{font-size:13px;line-height:18px}.tool .turn input{height:44px}.tool .big{font-size:17px;line-height:22px;min-height:44px}}
+.act .say{text-wrap:balance}

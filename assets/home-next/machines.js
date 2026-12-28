@@ -192,12 +192,18 @@ export function dial(k,m){
   add(lathe([[0,.2],[.42,.2],[.44,.24],[.76,.24],[.79,.21],[.79,.05]]),m.dark,n);put(new THREE.Mesh(new THREE.CircleGeometry(.76,96),mark(abc(.76,.088,.4))),n,0,0,.244);
   /* hub: spokes and a grip to pull it round */
   add(lathe([[0,.46],[.16,.46],[.2,.42],[.2,.32],[.36,.28],[.4,.24],[.4,.2]]),m.bright,n);
-  for(let i=0;i<3;i++){const a=i/3*TAU+.55,q=new THREE.Group();q.rotation.z=a;n.add(q);add(rod(.035,.4).rotateZ(-Math.PI/2),m.bright,q,.12,0,.4);add(lathe([[0,.3],[.055,.3],[.075,.27],[.075,.05],[.05,.02],[.05,-.04],[0,-.04]]),i?m.plate:m.brass,q,.5,0,.36);}
+  for(let i=0;i<3;i++){const a=i/3*TAU+.55,q=new THREE.Group();q.rotation.z=a;n.add(q);add(rod(.035,.26).rotateZ(-Math.PI/2),m.bright,q,.1,0,.4);add(lathe([[0,.3],[.055,.3],[.075,.27],[.075,.05],[.05,.02],[.05,-.04],[0,-.04]]),i?m.plate:m.brass,q,.345,0,.36);}
   /* reading window over the top pair of letters */
   const w=new THREE.Group();w.position.set(0,Y+.82,.06);g.add(w);
   for(const s of[-1,1])add(box(.05,.78,.12,.015,.02),m.bright,w,s*.2,0,.27);for(const y of[-.4,.4])add(box(.46,.06,.14,.015,.02),m.bright,w,0,y,.27);
   add(box(.24,.26,.5,.03,.04),m.dark,w,0,.5,.05);add(box(.1,.1,.03,.008,.02),m.brass,w,0,.5,.315);
-  g.userData={outer:D,inner:n,Y};return g;
+  /* a pawl rests on the teeth and jumps over each one */
+  const pawl=new THREE.Group();pawl.userData.move=true;pawl.position.set(1.16,.56,-.08);g.add(pawl);
+  add(lathe([[0,.1],[.07,.1],[.09,.08],[.09,-.08],[0,-.08]]),m.bright,pawl);{const q=new THREE.Shape();q.moveTo(-.07,0);q.lineTo(.06,.02);q.lineTo(.03,.36);q.lineTo(-.08,.44);q.lineTo(-.05,.3);q.closePath();add(k.grain(k.extrude(q,.09,.012)),m.brass,pawl,0,0,-.045);}
+  add(box(.26,.5,.34,.03,.05),m.dark,g,1.12,.4,-.24);screws(g,m,[[1.18,.28,-.07]],.035);
+  put(k.word('Shift 0 to 25',.8,.1,.72),g,0,.1,.704);
+  screws(g,m,[[-1.02,.18,.56],[1.02,.18,.56],[-1.02,.18,-.56],[1.02,.18,-.56]],.05,'y');
+  g.userData={outer:D,inner:n,pawl,Y};return g;
 }
 
 /* Passwords: twelve character wheels and a lever */

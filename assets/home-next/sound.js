@@ -17,6 +17,8 @@ export function makeSound(ctx){
     slam(at=ctx.currentTime){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(118,at);o.frequency.exponentialRampToValueAtTime(36,at+.16);g.gain.setValueAtTime(.95,at);g.gain.exponentialRampToValueAtTime(.0001,at+.5);o.connect(g).connect(out);o.start(at);o.stop(at+.5);
       hit(at,1500,.55,.07);hit(at,260,.6,.24);[[331,.09,.7],[547,.06,.5],[893,.04,.36],[1427,.02,.22]].forEach(q=>ring(at,...q));},
     bolt(at=ctx.currentTime){hit(at,2100,.22,.035,'bandpass');hit(at+.045,420,.5,.13);ring(at+.045,212,.16,.22);ring(at+.045,633,.05,.16);},
+    /* Ciphers: a light ratchet */
+    tick(at=ctx.currentTime){hit(at,5200,.16,.012,'bandpass');hit(at+.004,1500,.22,.022,'bandpass');ring(at,1980,.012,.05);},
     /* AES Vault */
     latch(at=ctx.currentTime){hit(at,900,.7,.05);hit(at,190,.6,.16);ring(at,286,.1,.3);ring(at,771,.05,.22);hit(at+.09,2600,.3,.03,'bandpass');hit(at+.1,520,.45,.09);ring(at+.1,1130,.035,.18);},
     key(at=ctx.currentTime){for(let i=0;i<5;i++)hit(at+i*.055,3200+i*180,.07,.018,'bandpass');},

@@ -7,6 +7,7 @@ import {at,from as holds,to as leaves,COUNT} from './stops.js';
 import {pressAct} from './act-press.js';
 import {encoderAct} from './act-encoder.js';
 import {aesAct} from './act-aes.js';
+import {ciphersAct} from './act-ciphers.js';
 import {DATA} from './scene.js';
 const TAU=Math.PI*2,MAX=48,AXIS=2.95,JOIN=32.7;         // where the passage meets the wall: height, and distance between the two origins
 /* a camera, a key light and a place for the blue light, for each machine */
@@ -24,7 +25,7 @@ export async function buildHall(THREE,renderer,lite,rest){
   L.key.shadow.autoUpdate=false;
   const abc=makeAtlas(THREE,FONT),mono=makeAtlas(THREE,MONO);
   const air=new THREE.Scene(),flying=makeInk(THREE,abc,MAX*2,DATA);air.add(flying.mesh);          // drawn last, over both rooms
-  const tools={THREE,C,abc,mono,lite,narrow:()=>phone,ink:(atlas,n,front)=>makeInk(THREE,atlas,n,DATA,front)},acts=[pressAct,encoderAct,aesAct].map((make,i)=>make({...tools,view:VIEW[i],...machines[i]}));
+  const tools={THREE,C,abc,mono,lite,narrow:()=>phone,ink:(atlas,n,front)=>makeInk(THREE,atlas,n,DATA,front)},acts=[pressAct,encoderAct,aesAct,ciphersAct].map((make,i)=>make({...tools,view:VIEW[i],...machines[i]}));
   let W=1,H=1,phone=false,views=[],msg=[],said=[],size=1,sizeTo=1,LINE=1,arcR=9,order=[],rank=[];
 
   /* ---- views and places, worked out from the page layout ---- */
@@ -119,7 +120,7 @@ export async function buildHall(THREE,renderer,lite,rest){
       flying.put(l.ch,st.x,st.y,st.z,-a*f,w,w,glide(s,.55+u*.05,.59+u*.05)*l.g*mix(.85,1,f)*(i===hot?1+lit:1-lit*.35)*(1-gone));
       /* a copy falls into the machine */
       if(!F||F.x<=0||F.x>=1||f<.9)continue;const near=Math.abs(i-hot);if(F.one&&near>=F.near||F.only&&!F.only(i))continue;
-      const k0=(F.one?near/F.near:rank[i])*F.spread,h=lin(F.x,.02+k0,.02+k0+F.fly);
+      const k0=F.delay?F.delay(i):(F.one?near/F.near:rank[i])*F.spread;if(k0<0)continue;const h=lin(F.x,.02+k0,.02+k0+F.fly);
       if(h>0&&h<1){
         /* one after another down a single line: they speed up all the way, so the distance between them grows instead of shrinking */
         const q=h*h;F.mouth(i,mouth);pt.set(mid.x+Math.sin(a)*R,mid.y+l.y*big,mid.z+(1-Math.cos(a))*R);
