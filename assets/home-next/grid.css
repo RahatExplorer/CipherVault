@@ -1,6 +1,6 @@
 /* One grid and one spacing scale for every page.
    12 columns on desktop, 8 on tablet, 4 on phone. Every size is a step below.
-   Press G, or add #grid to the address, to see the columns. */
+   Add #grid to the address to see the columns. */
 :root{
   --cols:12; --gutter:24px; --margin:48px; --max:1344px;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;

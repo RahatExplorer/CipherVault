@@ -81,7 +81,7 @@ html:not(.js) .send{display:none}
 .live .hero,.live .inside{position:absolute;inset:0 0 auto;height:100%;min-height:0}
 .live .hint{display:block}
 .live .inside{opacity:0;padding-block:calc(var(--bar) + var(--s6)) var(--s7);grid-template-rows:auto 1fr}
-.live .tools{align-content:center;margin-top:0}
+.live .tools{align-content:end;margin-top:0;padding-bottom:clamp(8px,6svh,64px)}
 .live .slot{background:none;height:auto;aspect-ratio:1;max-height:34svh;margin-bottom:var(--s6)}
 
 @media(max-width:1023px){

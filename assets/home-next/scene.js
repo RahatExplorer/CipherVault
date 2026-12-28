@@ -35,8 +35,9 @@ export function buildVault(THREE,renderer,lite){
     ring:steel('#566268',.5),            // turned faces of the door
     dark:steel('#3b454a',.56),           // plates and housings
     body:steel('#48535a',.54),           // door body, passage
-    bolt:steel('#87949a',.44),           // bare, polished: the parts that move
-    bay:steel('#39434a',.62,{vertexColors:true}),
+    bolt:steel('#6f7b81',.5),           // bare, polished: the parts that move
+    bay:new THREE.MeshStandardMaterial({color:'#4b565c',roughness:.62,metalness:.55,vertexColors:true}),
+    plinth:new THREE.MeshStandardMaterial({color:'#12181b',roughness:.62,metalness:.6,envMapIntensity:.7}), // stays dark: labels sit on it
     floor:new THREE.MeshStandardMaterial({color:'#11171a',roughness:.85,metalness:.5}),
     brass:new THREE.MeshStandardMaterial({color:'#d0a052',roughness:.28,metalness:1})};
   const add=(g,m,par,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;par.add(o);return o;};
@@ -94,7 +95,7 @@ export function buildVault(THREE,renderer,lite){
   for(const y of[-.62,.62]){add(plate(1.55,.34,.2,.03,.06),M.dark,door,2.72,y,.13);
     inst(new THREE.CylinderGeometry(.05,.05,.04,6).rotateX(Math.PI/2),M.bolt,door,3,(o,i)=>o.position.set(2.12+i*.24,y,.34));}
   const barrel=new THREE.CylinderGeometry(.2,.2,.44,40);
-  for(const y of[-.62,.62])add(barrel,M.bolt,hinge,0,y,.12);
+  for(const y of[-.62,.62])add(barrel,M.dark,hinge,0,y,.12);
   for(const y of[-1.08,0,1.08])add(new THREE.CylinderGeometry(.225,.225,y?.44:.76,40),M.dark,scene,HX,y,.22);
 
   /* ---- passage ---- */
@@ -121,7 +122,7 @@ export function buildVault(THREE,renderer,lite){
 
   /* ---- tools ---- */
   const tools=makeTools(THREE,{
-    body:new THREE.MeshStandardMaterial({color:'#9aa7ad',roughness:.36,metalness:1,envMapIntensity:1.5}),
+    body:new THREE.MeshStandardMaterial({color:'#9aa7ad',roughness:.52,metalness:1,envMapIntensity:1.7}),
     accent:new THREE.MeshStandardMaterial({color:'#d0a052',roughness:.3,metalness:1}),
     dark:new THREE.MeshStandardMaterial({color:'#39444a',roughness:.4,metalness:1,envMapIntensity:1.3})},lite);
   tools.forEach(t=>{t.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true;});scene.add(t);});
@@ -173,15 +174,16 @@ export function buildVault(THREE,renderer,lite){
     const w=bays[0].pitch,cols=[...new Set(bays.map(b=>+b.x.toFixed(3)))],x0=Math.min(...cols),x1=Math.max(...cols);
     const at=z=>(END_Z-z)/(END_Z-TOOL_Z),kf=at(TOOL_Z+.65),kn=at(TOOL_Z-.2),kb=at(backZ);
     /* steel gets darker towards the top, where the heading is */
-    const shade=(geo,y0)=>{const p=geo.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const y=p.getY(i)+y0,v=mix(1,.1,clamp((y+.3)/2.2));c.fill(v*v,i*3,i*3+3);}geo.setAttribute('color',new THREE.BufferAttribute(c,3));return geo;};
+    const shade=(geo,y0)=>{const p=geo.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const y=p.getY(i)+y0,v=mix(1,.16,clamp((y+.7)/2.6));c.fill(v*v,i*3,i*3+3);}geo.setAttribute('color',new THREE.BufferAttribute(c,3));return geo;};
     const tall=(ww,d,b)=>{const s=new THREE.BoxGeometry(ww,14,d,1,48,1).translate(0,0,d/2);return shade(grain(s),0);};
     const fin=tall(.07,1.5),xs=[];for(let x=x0-w/2-w*6;x<=x1+w/2+w*6+.01;x+=w)xs.push(x);
     inst(fin,M.bay,g,xs.length,(o,i)=>o.position.set(xs[i]*kn,0,TOOL_Z-1.7));
     const back=tall(w*kb*.93,.16);
     inst(back,M.bay,g,xs.length-1,(o,i)=>o.position.set((xs[i]+w/2)*kb,0,backZ-.16));
+    inst(new THREE.PlaneGeometry(w*kb*.93,.03),M.floor,g,(xs.length-1)*7,(o,i)=>o.position.set((xs[i/7|0]+w/2)*kb,-2.2+(i%7)*1.12,backZ+.004));
     for(const b of bays){
       const h=Math.max(.3,b.top-b.bottom);
-      add(plate(w*kf*.975,h,1.5,.025,.03),M.dark,g,b.x*kf,b.top-h/2,TOOL_Z-.85);
+      add(plate(w*kf*.975,h,1.5,.025,.03),M.plinth,g,b.x*kf,b.top-h/2,TOOL_Z-.85);
       add(plate(w*.5,.03,.5,.008,.01),M.dark,g,b.x*at(TOOL_Z),b.top+.012,TOOL_Z-.3);
     }
     cols.forEach(x=>{const list=bays.filter(b=>Math.abs(b.x-x)<.01),low=Math.min(...list.map(b=>b.top)),i=bays.indexOf(list[0]);
@@ -196,11 +198,13 @@ export function buildVault(THREE,renderer,lite){
   /* ---- camera ---- */
   const cam={x:0,y:0,z:0};
   function pose(camera,p,D,mx,my){
-    const push=glide(p,.08,.4),back=bump(p,.4,.48,.52,.62),fly=glide(p,.5,.88),near=mix(D,Math.min(D,D*.84),push)+back*.7;
-    const k=1-fly;
-    cam.z=mix(near,END_Z,fly);cam.x=mx*(.9*k+.22*fly);cam.y=my*(.5*k+.12*fly);
+    /* comes in low and close from the left while the locks turn, then steps back to let the door swing */
+    const fly=glide(p,.5,.88),k=1-fly,arc=glide(p,.08,.24)*(1-glide(p,.36,.52)),r=mix(D,D*.62,arc)-D*.12*glide(p,.1,.5)+bump(p,.4,.5,.52,.62)*1.1;
+    const yaw=-.62*arc+mx*.055*k,pitch=-.2*arc+my*.03*k,cy=Math.cos(pitch);
+    cam.x=Math.sin(yaw)*cy*r*k+mx*.22*fly;cam.y=Math.sin(pitch)*r*k+my*.12*fly;cam.z=mix(Math.cos(yaw)*cy*r,END_Z,fly);
     camera.position.set(cam.x,cam.y,cam.z);
-    camera.lookAt(cam.x*mix(.08,.5,fly),cam.y*mix(.08,.5,fly),cam.z-mix(D,9,fly));
+    camera.lookAt(cam.x*.5*fly+arc*.15,cam.y*.5*fly-arc*.1,cam.z-mix(Math.cos(yaw)*cy*r,9,fly));
+    camera.rotateZ(-.055*bump(p,.52,.68,.7,.87));             // leans into the flight, level at both ends
   }
 
   /* ---- everything that moves ---- */
@@ -223,22 +227,23 @@ export function buildVault(THREE,renderer,lite){
     /* light that the bytes throw on the steel */
     const core=on?bump(p,.255,.285,.355,.38):0;lens.material.emissiveIntensity=core*1.4;
     const c=tape.centre(wall.reach),q=c.at*wall.reach*STEP,u=Math.min(q,wall.P-3.4)-wall.P,typed=c.amount*(1-glide(p,.1,.2));
+    const deep=mix(-4.6,-11,glide(p,.64,.75));       // stays in front of the shutter until it opens
     const run=on?bump(p,.54,.6,.78,.83):0,falls=on?bump(p,.77,.82,.9,.94):0;
     dataA.position.set(0,0,.9);dataA.intensity=core*4;
     if(typed>0){dataA.position.set(wall.turned?0:u,wall.turned?u:0,.5);dataA.intensity=typed*5*(1-glide(c.at,.55,1));}
-    if(run>0){dataA.position.set(0,0,clamp(-1-(heads.bore-32)*STEP,-11,0));dataA.intensity=run*5;}
-    if(falls>0){dataA.position.set(mix(wall.x0,wall.x1,lin(p,.785,.925)),.6,TOOL_Z-.9);dataA.intensity=falls*5;}
+    if(run>0){dataA.position.set(0,0,clamp(-1-(heads.bore-32)*STEP,deep,0));dataA.intensity=run*5;}
+    if(falls>0){dataA.position.set(mix(wall.x0,wall.x1,lin(p,.785,.925)),1.2,TOOL_Z+1.5);dataA.intensity=falls*11;}
     dataB.position.set(0,0,1.1);dataB.intensity=ringHeat*4*(1-glide(p,.1,.2));
-    if(run>0){dataB.position.set(0,0,clamp(-1-heads.bore*STEP,-14,0));dataB.intensity=run*3;}
+    if(run>0){dataB.position.set(0,0,clamp(-1-heads.bore*STEP,deep,0));dataB.intensity=run*3;}
     /* plain light */
     const inRoom=p>.62;
     if(!inRoom){key.position.set(-5.5,7,10);key.target.position.set(.4,-.3,0);key.intensity=430*(1-glide(p,.5,.62));}
-    else{key.position.set(-3.2,5.4,-11.5);key.target.position.set(.3,-.4,TOOL_Z);key.intensity=300*glide(p,.7,.95);}
-    fill.position.set(cam.x+1.2,cam.y+1.4,Math.min(4,cam.z-1.5));fill.intensity=mix(0,34,bump(p,.42,.56,.78,.92));
-    scene.environmentRotation.set(my*.22,-mx*.4,0);scene.environmentIntensity=mix(.62,.5,glide(p,.6,.9));
+    else{key.position.set(-3.4,6.4,-12);key.target.position.set(.4,-1.1,TOOL_Z);key.intensity=(wall.turned?300:430)*glide(p,.66,.94);}
+    fill.position.set(cam.x+.9,cam.y+1.5,Math.min(4,cam.z-.6));fill.intensity=mix(0,200,bump(p,.62,.73,.79,.9));
+    scene.environmentRotation.set(my*.22,-mx*.4,0);scene.environmentIntensity=mix(.62,.8,glide(p,.5,.8))+.55*bump(p,.45,.54,.78,.88);
     /* tools: open until their bytes land, then they close into shape */
     tools.forEach((t,i)=>{const a=1-heavy(p,.8+i*.012,.925+i*.012,.05);
-      t.userData.act(a*1.25+hot[i]*(1-clamp(a)));t.rotation.set(.16-my*.1,-.3+mx*.22+a*.9,0);t.visible=p>.5;});
+      t.userData.act(a*1.25+hot[i]*(1-clamp(a)));t.rotation.set(.16-my*.1+Math.atan(t.position.y/9),-.3+mx*.22+a*.9-Math.atan(t.position.x/9)*.8,0);t.visible=p>.5;});
     door.visible=hinge.visible=p<.86;etch.visible=p<.7;
     const sk=inRoom+'|'+(p<.05?0:p>.99?1:p.toFixed(4))+hot.map(x=>x.toFixed(2)).join()+(inRoom?mx.toFixed(2):'');
     if(sk!==shadowKey){shadowKey=sk;key.shadow.needsUpdate=true;}

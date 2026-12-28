@@ -54,7 +54,7 @@ async function start(){
     W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;
     camera.aspect=W/H;const s=stage.getBoundingClientRect(),rel=e=>{const r=e.getBoundingClientRect();return{x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height};};
     const f=rel($('[data-focus]')),m=rel(input),bar=$('.bar').offsetHeight,turned=innerWidth<1024;let U,cx,cy,port;
-    if(turned){U=Math.max(26,Math.min(f.w/2/3.3,f.h/2/3.3));cx=f.x+f.w/2;cy=f.y+f.h/2;port=(m.y-cy)/U;}
+    if(turned){U=Math.max(26,Math.min(f.w/2/3.3,f.h/2/3.6));cx=f.x+f.w/2;cy=f.y+f.h/2;port=(m.y-cy)/U;}
     else{cy=clamp(m.y+m.h/2,H*.44,H*.6);U=Math.min(f.w/2/3.3,(H-bar)/2/3.7);cx=f.x+f.w/2+U*.15;port=(cx-(m.x+m.w))/U;}
     off={x:cx-W/2,y:cy-H/2};D=H/(2*U*tan);
     const at=(px,py,z)=>{const d=END_Z-z;return[(px/W*2-1)*tan*W/H*d,(1-py/H*2)*tan*d];},pp=2*tan*(END_Z-TOOL_Z)/H,F=TOOL_Z+.65,pf=2*tan*(END_Z-F)/H;
