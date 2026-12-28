@@ -73,7 +73,7 @@ html:not(.js) .send{display:none}
 .list a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 
 /* live: one pinned scene, driven by the scroll */
-.live .track{height:984vh}                         /* 660vh for the opening, as before, then the chamber */
+.live .track{height:1031vh}                         /* 660vh for the opening, as before, then the chamber */
 .live .stage{position:sticky;top:0;height:100svh;min-height:0;overflow:hidden}
 .live .stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s var(--ease)}
 .live.ready .stage canvas{opacity:1}

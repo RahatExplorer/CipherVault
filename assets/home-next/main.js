@@ -119,7 +119,7 @@ async function start(){
   let byKey=false;addEventListener('keydown',e=>byKey=e.key==='Tab');addEventListener('pointerdown',()=>byKey=false);
   hero.addEventListener('focusin',()=>{if(progress()>.02&&byKey)goTo(0);});
   const STOPS=[S.HASH,S.ENC],inView=i=>i?progress()>S.TURN1-.02:progress()>S.IN+.03&&progress()<S.TURN0+.02;
-  const visit=i=>goTo(STOPS[i],progress()>.8&&track.getBoundingClientRect().bottom>H-2?1500:0);
+  const visit=i=>goTo(STOPS[i],progress()>.8&&track.getBoundingClientRect().bottom>H-2?2500:0);
   tools.forEach((t,i)=>t.addEventListener('focusin',()=>{if(byKey&&!inView(i))visit(i);}));
   pick.addEventListener('focusin',()=>{if(byKey&&progress()<S.IN+.03)goTo(S.HASH);});
   names.slice(0,2).forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();visit(i);if(byKey||e.detail===0)tools[i].focus({preventScroll:true});}));

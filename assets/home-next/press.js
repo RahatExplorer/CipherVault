@@ -2,10 +2,10 @@
    Every position is a function of c, so it can also run backwards when the visitor scrolls back.
    There is no queue: new text replaces the text that is waiting. While someone types, the ram waits at the top. */
 import {clamp,mix,glide} from './parts.js';
-export const REST=.08,TOP=.45;
+export const REST=.08,TOP=.45,HIT=-.165;                    // HIT: the ram squeezes the letters flat, then lifts to REST so they can be read
 const SECONDS={first:[2.1,.1,1.1],edit:[.62,.09,.8]},PAUSE=.2;
 
-export const ramAt=c=>c<1?mix(REST,TOP,glide(c,.1,.97)):c<2?mix(TOP,-.005,(c-1)**2.6):mix(-.005,REST,glide(c,2.05,2.6))+.02*glide(c,2.3,2.5)*(1-glide(c,2.5,2.95));
+export const ramAt=c=>c<1?mix(REST,TOP,glide(c,.1,.97)):c<2?mix(TOP,HIT,(c-1)**2.6):mix(HIT,REST,glide(c,2.14,2.72))+.02*glide(c,2.5,2.72)*(1-glide(c,2.72,2.98));
 export const needleAt=c=>c<1?mix(.12,.62,glide(c,.1,.97)):c<2?mix(.62,1,c-1):mix(1,.12,glide(c,2,2.9));
 
 export class Press{

@@ -1,6 +1,6 @@
 /* The chamber in motion. The scroll (s) places the camera, the message and the ring of machines;
    the press has its own clock (press.js). Both are plain numbers, so everything also runs backwards. */
-import {clamp,mix,lin,glide,heavy} from './parts.js';
+import {clamp,mix,lin,glide} from './parts.js';
 import {buildChamber,RING} from './chamber.js';
 import {makeAtlas,makeInk,split} from './glyphs.js';
 import {ramAt,needleAt} from './press.js';
@@ -8,7 +8,7 @@ import {encode} from './work.js';
 import {DATA} from './scene.js';
 const TAU=Math.PI*2,MAX=48,AXIS=2.95,JOIN=32.7;         // where the passage meets the wall: height, and distance between the two origins
 /* s: 0 to 1 is the opening. Then Hashing holds, the ring turns, Encoder holds */
-export const S={IN:.86,OUT:.8,HASH:.945,TURN0:1,TURN1:1.25,ENC:1.295,END:1.34};
+export const S={IN:.86,OUT:.8,HASH:.945,TURN0:1,TURN1:1.32,ENC:1.365,END:1.41};
 const VIEW=[{h:3.9,look:1.9,fov:38,turn:.24,mid:1.75,key:[-5,7.4,5.6,205],b:1.2},{h:1.5,look:2.15,fov:40,turn:-.36,mid:1.75,key:[5.2,7.2,5.4,185],b:1.4}];
 const FONT='600 92px Archivo',MONO='600 100px "Martian Mono"';
 
@@ -69,33 +69,38 @@ export function buildHall(THREE,renderer,lite){
   }
 
   /* ---- the ring of machines ---- */
+  const smin=(a,b,k)=>{const h=clamp(.5+.5*(b-a)/k);return mix(b,a,h)-k*h*(1-h);},GAP=.62;
+  /* a heavy ring: slow to start, slow to stop, then one small rock against the stop */
+  const roll=(s,d,l)=>{const x=lin(s,S.TURN0+d,S.TURN1-l),k=lin(x,0,.9),b=Math.sin(Math.PI*lin(x,.88,1));return k*k*(3-2*k)+.007*b*b*(x<1?1:0);};
   let ringKey='',lastA=0;
   function turn(s,cam){
     const key=s<=S.TURN0?0:s>=S.TURN1?1:s;if(key===ringKey)return false;ringKey=key;
     const [a,b]=views;
-    machines.forEach((q,i)=>{const from=i,to=(i+5)%6;let t=heavy(s,S.TURN0+.008*((i+1)%6),S.TURN1-.04+.008*((i+1)%6),.014);if(!i&&t<1)t=Math.max(0,t)**1.8;   // the one in front has furthest to go: it leaves last
+    const lead=mix(a.a[1],b.a[0],roll(s,0,.03));                 // Encoder's angle: it pushes the press out of the front, so the front is never empty
+    machines.forEach((q,i)=>{const from=i,to=(i+5)%6,t=i===1?roll(s,0,.03):i?roll(s,.008*i,.04-.008*i):roll(s,.06,0);
       let A=a.a[from],B=b.a[to];while(B>A)B-=TAU;
-      const an=mix(A,B,t),r=mix(a.r[from],b.r[to],clamp(t));q.g.position.set(Math.sin(an)*r,0,Math.cos(an)*r);
+      let an=mix(A,B,t);if(!i&&t<1)an=smin(an,lead-mix(Math.min(GAP,a.a[1]-.25),GAP,lin(s,S.TURN0,S.TURN0+.12)),.25);
+      const r=mix(a.r[from],b.r[to],clamp(t));q.g.position.set(Math.sin(an)*r,0,Math.cos(an)*r);
       const face=(v,n)=>{const an=v.a[n],x=Math.sin(an)*v.r[n],z=Math.cos(an)*v.r[n];return n?Math.atan2(v.pos.x-x,v.pos.z-z)+(n%2?.3:-.3):null;};
       let ra=face(a,from)??VIEW[0].turn,rb=face(b,to)??VIEW[1].turn;while(rb-ra>Math.PI)rb-=TAU;while(ra-rb>Math.PI)rb+=TAU;
       q.g.rotation.y=mix(ra,rb,t);q.g.updateMatrixWorld(true);
       const f=clamp(i===0?1-t:i===1?t:0);C.dim(i,mix(.7,1,f));q.rim.rimK.value=mix(.55,1.15,f);q.rim.rimD.value.set(mix(.55,.72,f),.5,mix(-.3,-.42,f)).normalize();});
-    lastA=heavy(s,S.TURN0+.008,S.TURN1-.032,.014);return true;
+    lastA=roll(s,0,.03);return true;
   }
 
   /* ---- letters: born from the bytes in the passage, flown with the camera, gathered in the chamber ---- */
   const mouth=new V3(),c1=new V3(),c2=new V3(),pt=new V3(),st=new V3();
-  const smin=(a,b,k)=>{const h=clamp(.5+.5*(b-a)/k);return mix(b,a,h)-k*h*(1-h);};
   function message(s,cam,run,jolt){
     flying.begin();if(s<.55||!msg.length){flying.end();return;}
     const t=glide(s,S.TURN0,S.TURN1),n=msg.length,v=views[0];mid.copy(v.mid).lerp(views[1].mid,t);
     cam.getWorldDirection(fwd);right.set(1,0,0).applyQuaternion(cam.quaternion);upv.set(0,1,0).applyQuaternion(cam.quaternion);
     /* in the passage: a line ahead of the camera that waits at the shutter until it opens */
-    const z=smin(JOIN-5.4,cam.position.z-7,2.4),d1=cam.position.z-z,span=Math.min(3.5,2*.287*7*W/H*.8),s1=span/v.wide*size,lines=Math.min(...msg.map(l=>l.ty));
-    const c=run.c,x=clamp(c),pour=run.inside||c>0,edit=run.mode==='edit';
+    const z=smin(JOIN-5.4,cam.position.z-7,2.4),d1=cam.position.z-z,span=Math.min(3.5,2*.287*7*W/H*.8),s1=span/v.wide*size,lines=Math.min(...msg.map(l=>l.ty)),wideHalf=Math.max(1,...msg.map(l=>Math.abs(l.x)));
+    const c=run.c,x=clamp(c),pour=run.inside||c>0,edit=run.mode==='edit',job=run.cur,one=edit&&job?.at!==undefined,
+      hot=one?job.letters.slice(0,job.at).filter(q=>q!==' ').length:-1,lit=one?1-glide(c,2.3,3)*.6:0;   // one letter changed: it glows, and only it and its neighbours fall
     mouth.set(0,P.throat-.1,0);press.localToWorld(mouth);
     for(let i=0;i<n;i++){
-      const l=msg[i],u=i/n,e=glide(s,.555+u*.05,.655+u*.05),f=glide(s,.7+u*.012,.84+u*.012),a=l.x*size/arcR,lane=((i*3)%8+.5)/8*TAU;
+      const l=msg[i],u=i/n,e=glide(s,.555+u*.05,.655+u*.05),side=(l.x/wideHalf)**2,f=glide(s,.672+side*.006,.81+side*.006),a=l.x*size/arcR,lane=((i*3)%8+.5)/8*TAU;
       /* seam -> line */
       st.set(Math.cos(lane)*2.55,AXIS+Math.sin(lane)*2.55,Math.min(JOIN-1.6,z+1.5+(i%5)*.5));
       pt.set(cam.position.x,0,z);pt.y=mix(AXIS,cam.position.y+fwd.y/Math.max(.2,-fwd.z)*d1,glide(s,.66,.8))-(lines/2)*s1;pt.x+=l.x*s1;pt.y+=l.y*s1;
@@ -103,13 +108,14 @@ export function buildHall(THREE,renderer,lite){
       /* line -> arc */
       pt.set(mid.x+Math.sin(a)*arcR,mid.y+l.y*size,mid.z+(1-Math.cos(a))*arcR);
       const y=Math.sin(Math.PI*f)*1.1,w=mix(s1,size,f);st.lerp(pt,f);st.y+=y+(jolt?Math.sin(jolt*26-Math.abs(a)*16)*Math.exp(-jolt*7-Math.abs(a)*2)*.07*clamp(jolt*20):0);
-      flying.put(l.ch,st.x,st.y,st.z,-a*f,w,w,glide(s,.55+u*.05,.59+u*.05)*l.g*mix(.85,1,f));
+      flying.put(l.ch,st.x,st.y,st.z,-a*f,w,w,glide(s,.55+u*.05,.59+u*.05)*l.g*mix(.85,1,f)*(i===hot?1+lit:1-lit*.35));
       /* a copy falls into the press */
-      if(pour&&x<1&&f>.9){const k0=rank[i]*(edit?.3:.5),h=lin(x,.02+k0,(edit?.42:.36)+k0);
+      const from=Math.abs(i-hot);
+      if(pour&&x<1&&f>.9&&(!one||from<4)){const k0=(one?from/4:rank[i])*(edit?.3:.5),h=lin(x,.02+k0,(edit?.42:.36)+k0);
         if(h>0&&h<1){const q=h*h*(2.6-1.6*h);pt.set(mid.x+Math.sin(a)*arcR,mid.y+l.y*size,mid.z+(1-Math.cos(a))*arcR);
           c1.copy(pt).lerp(mouth,.2);c1.y=pt.y-(pt.y-mouth.y)*.25;c2.copy(mouth);c2.y+=(pt.y-mouth.y)*.55;
           const o=1-q,b0=o*o*o,b1=3*o*o*q,b2=3*o*q*q,b3=q*q*q,w=mix(size*.8,.3,q)*(1-.5*glide(q,.9,1));
-          flying.put(l.ch,pt.x*b0+c1.x*b1+c2.x*b2+mouth.x*b3,pt.y*b0+c1.y*b1+c2.y*b2+mouth.y*b3,pt.z*b0+c1.z*b1+c2.z*b2+mouth.z*b3,-a*o,w,w,glide(h,0,.15)*(1-glide(h,.93,1))*.85,0,(l.x>0?-1:1)*.5*Math.sin(q*3.1));}}
+          flying.put(l.ch,pt.x*b0+c1.x*b1+c2.x*b2+mouth.x*b3,pt.y*b0+c1.y*b1+c2.y*b2+mouth.y*b3,pt.z*b0+c1.z*b1+c2.z*b2+mouth.z*b3,-a*o,w,w,glide(h,.05,.28)*(1-glide(h,.93,1))*.9*(1-glide(t,0,.08)),0,(l.x>0?-1:1)*.5*Math.sin(q*3.1));}}
     }
     flying.end();
   }
@@ -127,9 +133,9 @@ export function buildHall(THREE,renderer,lite){
     const ring0=c>=2?(c-2)*1.1:-1,shake=ring0>=0&&ring0<.5?Math.sin(ring0*75)*Math.exp(-ring0*11):0;press.position.x=shake*.016;press.rotation.z=shake*.0035;   // the frame rings when the ram lands
     crushed.begin();if(run.cur!==dieOf){dieOf=run.cur;dieA=run.cur?die(run.cur):[];}if(run.old!==dieOld){dieOld=run.old;dieB=run.old?die(run.old):[];}
     const x=clamp(c),hit=clamp(c-1),after=clamp(c-2);
-    const y0=1.045,sq=mix(1.3,.66,hit)+.2*glide(after,.05,.5),fat=mix(1,1.16,hit)-.08*glide(after,.05,.5);   // stand tall, then crushed flat
+    const y0=1.045,sq=Math.min(c<2?1.3:mix(.4,.86,glide(after,.14,.6)),(P.gap[1]+ram-y0)/.31),fat=mix(1.2,1,clamp((sq-.4)/.5));   // the letters stand tall until the ram touches them
     const row=(job,list,k,spread)=>list.forEach(([i,a],j)=>{const e=spread?glide(x,.5+j/list.length*.2,.74+j/list.length*.2):1,r=mix(.12,R,e),an=a-T,h=.35*mix(.5,1,e);if(e<=0)return;
-      crushed.put(job.letters[i],Math.sin(an)*r,y0+.15*sq+(1-e)*.1,Math.cos(an)*r,an,h*fat,h*sq,k*e*(i===job.at&&job.at!==undefined?1.9:1));});
+      crushed.put(job.letters[i],Math.sin(an)*r,y0+.15*sq+(1-e)*.1,Math.cos(an)*r,an,h*fat,h*sq,k*e*(job.at===undefined?1:i===job.at?1.7:.55));});
     if(c>0){
       if(run.old&&x<.4)row(run.old,dieB,.6*(1-glide(x,.0,.3)),false);
       if(run.cur)row(run.cur,dieA,c<1?.7:mix(.7,1.7,hit)*(1-after)+.46*after,true);
@@ -162,11 +168,13 @@ export function buildHall(THREE,renderer,lite){
     /* a machine's writing shines only while it is the one at work */
     crushed.k=ring.k=1-.88*t;eIn.k=eOut.k=eBand.k=mix(.07,1,glide(t,.45,.95));
     message(s,cam,run,sinceSlam);
-    const mixK=i=>mix(A.key[i],B.key[i],t);from.set(mixK(0),mixK(1)+Math.sin(t*Math.PI)*1.5,RING+mixK(2));
-    C.shine(from,to,mixK(3)*p*mix(.45,1,glide(s,.64,.86))*(1-.45*Math.sin(t*Math.PI)),.27);C.beam.material.uniforms.k.value=.075*glide(s,.7,.9);
+    const mixK=i=>mix(A.key[i],B.key[i],t);
+    /* the light goes with the press, then waits for Encoder */
+    const w=glide(t,.18,.5);to.set(mix(machines[0].g.position.x,machines[1].g.position.x,w),1.7,mix(machines[0].g.position.z,machines[1].g.position.z,w));from.set(mixK(0),mixK(1)+Math.sin(t*Math.PI)*1.5,RING+mixK(2));from.x+=to.x*.6;
+    C.shine(from,to,mixK(3)*p*mix(.45,1,glide(s,.64,.86))*(1-.12*Math.sin(t*Math.PI)),.27);C.beam.material.uniforms.k.value=.075*glide(s,.7,.9);
     L.wash.position.set(-2,5,2);L.wash.target.position.set(7,5.5,-20);L.wash.intensity=125*mix(.5,1,glide(s,.62,.86));L.up.position.set(0,8,-6);L.up.intensity=22;
     L.dataA.position.copy(mid);L.dataA.position.y-=.3;L.dataA.position.z+=.6;L.dataA.intensity=11*glide(s,.76,.88);
-    L.dataB.position.set(mix(.25,-.4,t),mix(A.b,B.b,t)+.5,RING+1.25);L.dataB.intensity=mix(.25*clamp(run.c>2?1:run.c)+flash*9+.55*glide(run.c,.6,1),.8,t);
+    L.dataB.position.set(mix(.25,-.4,t),mix(A.b,B.b,t)+.5,RING+1.25);L.dataB.intensity=mix(.25*clamp(run.c>2?1:run.c)+flash*6+.55*glide(run.c,.6,1),.8,t);
     mirror.on.value=mirrorK*glide(s,.8,.9);
     const sk=ringKey+'|'+P.ram.position.y.toFixed(3)+(t>0&&t<1?s:'');if(sk!==shadow){shadow=sk;L.key.shadow.needsUpdate=true;}
   }
