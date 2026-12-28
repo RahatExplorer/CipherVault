@@ -57,7 +57,7 @@ export function press(k,m){
   /* the ring that the fingerprint is written on */
   add(turned([[1.0,.62],[1.2,.62],[1.23,.59],[1.23,.56],[1.2,.545],[1.2,.335],[1.23,.32],[1.23,.3],[1.2,.27]]),m.dark,g);
   add(turned([[0,.99],[.66,.99],[.7,.95],[.7,.9],[.66,.87],[.66,.8],[.78,.74],[.86,.66],[.98,.61],[1.02,.56],[1.02,.3]]),m.plate,g);
-  add(turned([[0,1.035],[.55,1.035],[.58,1.01],[.58,.98]]),m.dark,g);
+  add(turned([[0,1.035],[.55,1.035],[.58,1.01],[.58,.98]]),new THREE.MeshStandardMaterial({color:'#0b0f11',roughness:.85,metalness:.3}),g);   // blackened, so the light letters stand out on it
   const C=[[.93,.62],[-.93,.62],[.93,-.62],[-.93,-.62]];
   for(const [x,z] of C){
     add(rod(.125,1.95),m.bright,g,x*.86,.3,z*.86);

@@ -68,7 +68,8 @@
 @media(min-width:1024px) and (max-width:1700px){.tool .field input{font-size:15px;padding:0 10px;letter-spacing:-.012em}}
 
 /* ---- moving page ---- */
-@media(max-width:1023px){.live .chamber::before{opacity:var(--shade,0)}}
+@media(max-width:1023px){.live .chamber::before,.live .chamber::after{opacity:var(--shade,0)}
+  .live .chamber::after{content:"";position:absolute;inset:0 calc(-1*var(--margin)) auto;height:80px;background:linear-gradient(rgb(8 11 13/.86) 55%,transparent)}}
 .sound .on{display:none}.sound[aria-pressed=true] .on{display:inline}.sound[aria-pressed=true] .off{display:none}
 .sound[aria-pressed=false] span::after{content:" off"}.sound[aria-pressed=true] span::after{content:" on"}
 html:not(.live) .sound{display:none}                /* nothing moves there, so there is nothing to hear */

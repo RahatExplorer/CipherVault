@@ -135,10 +135,10 @@ export function buildHall(THREE,renderer,lite){
     const x=clamp(c),hit=clamp(c-1),after=clamp(c-2);
     const y0=1.045,sq=Math.min(c<2?1.3:mix(.4,.86,glide(after,.14,.6)),(P.gap[1]+ram-y0)/.31),fat=mix(1.2,1,clamp((sq-.4)/.5));   // the letters stand tall until the ram touches them
     const row=(job,list,k,spread)=>list.forEach(([i,a],j)=>{const e=spread?glide(x,.5+j/list.length*.2,.74+j/list.length*.2):1,r=mix(.12,R,e),an=a-T,h=.35*mix(.5,1,e);if(e<=0)return;
-      crushed.put(job.letters[i],Math.sin(an)*r,y0+.15*sq+(1-e)*.1,Math.cos(an)*r,an,h*fat,h*sq,k*e*(job.at===undefined?1:i===job.at?1.7:.55));});
+      crushed.put(job.letters[i],Math.sin(an)*r,y0+.15*sq+(1-e)*.1,Math.cos(an)*r,an,h*fat,h*sq,k*e*(job.at===undefined?1:i===job.at?1.9:.75));});
     if(c>0){
       if(run.old&&x<.4)row(run.old,dieB,.6*(1-glide(x,.0,.3)),false);
-      if(run.cur)row(run.cur,dieA,c<1?.7:mix(.7,1.7,hit)*(1-after)+.46*after,true);
+      if(run.cur)row(run.cur,dieA,c<1?.7:mix(.7,1.7,hit)*(1-after)+.6*after,true);
     }
     crushed.end();
     /* the fingerprint: 64 characters pressed into the ring, starting in front and running round both ways */
