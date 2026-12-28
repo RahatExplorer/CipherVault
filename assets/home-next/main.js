@@ -3,7 +3,7 @@
 import {canEncrypt,encrypt,fit,Tape,CELLS} from './cipher.js';
 import {clamp,mix,lin,glide} from './parts.js';
 import {makePanel} from './panel.js';
-import {aesTool,ciphersTool,rsaTool} from './tools.js';
+import {aesTool,ciphersTool,rsaTool,encoderTool} from './tools.js';
 import {soundSwitch} from './sound.js';
 import {S,COUNT,stop as spot,from as holds,to as leaves,at} from './stops.js';
 const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -21,8 +21,8 @@ async function seal(text,quiet){
 const IDS=['hashing','encoder','aes','ciphers','passwords','rsa'];
 let asked=0,wakeUp=()=>{};
 /* the other machines. The one whose field was used speaks; the rest follow quietly */
-const announce=t=>{clearTimeout(say);say=setTimeout(()=>status.textContent=t,300);},kit={announce,wake:()=>wakeUp(),screen:v=>toScreen(v),grab:$('.grab')};let toScreen=null;
-const others={2:aesTool($('#aes'),kit),3:ciphersTool($('#ciphers'),kit),5:rsaTool($('#rsa'),kit)},share=me=>{for(const [i,t] of Object.entries(others))t.set(message,!me||!$('#'+IDS[i]).contains(me));};
+const announce=t=>{clearTimeout(say);say=setTimeout(()=>status.textContent=t,300);},kit={announce,wake:()=>wakeUp(),screen:v=>toScreen(v),grab:$('.grab'),air:(x,y,r)=>airAt(x,y,r),front:()=>inFront===1};let toScreen=null,airAt=()=>null,inFront=-1;
+const others={1:encoderTool($('#encoder'),kit),2:aesTool($('#aes'),kit),3:ciphersTool($('#ciphers'),kit),5:rsaTool($('#rsa'),kit)},share=me=>{for(const [i,t] of Object.entries(others))t.set(message,!me||!$('#'+IDS[i]).contains(me));};
 async function print(text,quiet){
   const me=++asked,next=await panel.job(text);if(me!==asked)return;   // only the newest result is ever shown
   if(onJob)onJob(next);                                              // the press decides when colour and count appear
@@ -165,11 +165,11 @@ async function start(parts){
   const take=next=>{
     press.set(next,clock);
     if(press.next!==next)panel.compare(next,press.base);
-    panel.show(next,press.printed);if(press.mode==='first'&&!press.printed)panel.hide(true);later=clock+.3;wake();};
+    panel.show(next,press.printed);if(press.mode==='first'&&!press.printed)panel.hide(true);wake();};
   /* the line in the air: the message, and at Ciphers what the dial makes of it */
   let lineKey='';const line=q=>{const l=(q.t>.5?q.j+1:q.j)===3&&others[3].line()||press.cur?.letters||[],k=l.join('');if(k!==lineKey){lineKey=k;hall.letters(l);}};
+  airAt=(x,y,r)=>hall?.near(x,y,toScreen,r)??null;
   toScreen=v=>{const s=stage.getBoundingClientRect();v.project(camera);return{x:s.left+(v.x+1)/2*W,y:s.top+(1-v.y)/2*H};};
-  let later=0;
 
   /* ---- loop: draws only while something changes ---- */
   let raf=0,last=0,visible=true,acc=0,n=0,drawn='',hidden=null,now0=-1,ringWas=0,bolted=0;
@@ -180,7 +180,7 @@ async function start(parts){
     const h=1-lin(p,.045,.13);hero.style.opacity=Math.min(h,.999);hero.style.pointerEvents=h>.5?'auto':'none';hero.style.transform=`translateY(${(1-h)*-24}px)`;   // never quite 1: the browser then has the layer ready, and phones do not stall when the fade starts
     const q=at(p),t=glide(q.t,0,1);
     tools.forEach((e,i)=>e&&show(e,lin(p,i?holds(i)-.05:.85,i?holds(i)-.01:.9)*(i<COUNT-1?1-lin(p,leaves(i)+.01,leaves(i)+.05):1)));
-    show(pick,lin(p,.85,.9));grab.classList.toggle('on',q.j===3&&q.t<.02);chamber.style.setProperty('--shade',lin(p,.84,.9)*(1-.6*Math.sin(Math.PI*t)));
+    show(pick,lin(p,.85,.9));grab.classList.toggle('on',q.j===3&&q.t<.02);inFront=p>.9&&q.t<.02?q.j:-1;chamber.style.setProperty('--shade',lin(p,.84,.9)*(1-.6*Math.sin(Math.PI*t)));
     const x=glide(p,.62,.86)*barShift;brand.style.transform=`translateX(${-x}px)`;nav.style.transform=`translateX(${x}px)`;
     const a=cols[q.j],b=cols[Math.min(q.j+1,COUNT-1)];if(a)needle.style.transform=`translateX(${mix(a[0],b[0],t)}px) scaleX(${mix(a[1],b[1],t)/100})`;
     const now=q.j+(t>.5?1:0);if(now!==now0){now0=now;names.forEach((a,i)=>i===now?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
@@ -202,7 +202,6 @@ async function start(parts){
       if(press.moving){press.step(dt,clock);busy=true;}if(p>.55){line(at(p));if(hall.ease(dt))busy=true;}
       hall.acts.forEach((a,i)=>{if(!a.step)return;if(a.waiting&&p>holds(i)-.05&&p<leaves(i)+.05)a.enter();if(a.step(dt,clock))busy=true;});}if(clock-slammed<1.2)busy=true;
     const mk=LEVELS[level].mirror?1:0;if(mirror!==mk){mirror=ease(mirror,mk,5);busy=true;}
-    if(later&&clock>later){later=0;hall.acts[1].set(message);busy=true;}else if(later)busy=true;
     if(sound.on&&hall){const a=hall.ringTurn,sp=Math.abs(a-ringWas)/dt;sound.follow(visible?glide(p,.72,.88):0,sp*1.1,press.inside&&press.c<1&&press.c>ram?(press.c-ram)/dt*1.2:0);if(sp>.02)bolted=1;else if(bolted&&sp<.004&&Math.abs(a-Math.round(a))<.01){bolted=0;sound.bolt();}ringWas=a;}
     tape.step(dt,vault.reach,leave,put);if(tape.dirty){vault.live.image.data.set(tape.data);vault.live.needsUpdate=true;tape.dirty=false;}
     let warm=false;for(let k=0;k<CELLS;k++)if(heat[k]>0){heat[k]=Math.max(0,heat[k]-dt/.9);vault.ringData[k*4+1]=heat[k]**1.6*255;warm=true;}
@@ -234,7 +233,7 @@ async function start(parts){
   /* the chamber, in small steps. Each place is drawn once out of sight, so scrolling never stalls later */
   const h=await buildHall(THREE,renderer,lite,breathe);if(!ready)return;
   const run=h.acts[0].run,quiet=f=>{hall=h;post.silent=true;f();post.silent=false;hall=null;};   // not open yet: between two steps the page goes on with the door
-  if(job)run.set(job);h.acts[1].set(message);let built3;quiet(()=>{resize();hall.letters(job?.letters??[],true);pose(1);built3=compile([hall.scene,camera],[hall.air,camera]);});await built3;await breathe();quiet(()=>{pose(1);hall.C.bake();});
+  if(job)run.set(job);let built3;quiet(()=>{resize();hall.letters(job?.letters??[],true);pose(1);built3=compile([hall.scene,camera],[hall.air,camera]);});await built3;await breathe();quiet(()=>{pose(1);hall.C.bake();});
   for(const s of[.12,.19,.3,.45,.55,.58,.63,.7,.8,.95,...Array(5).keys()].map(s=>Number.isInteger(s)?1.14+S.STEP*s:s)){await breathe();if(!ready)return;quiet(()=>{run.c=s>.9?2.5:0;pose(s);draw(s);run.c=0;});}
-  hall=h;enter();resize();lineKey=(job?.letters??[]).join('');h.letters(job?.letters??[],true);h.acts[1].set(message);hidden=null;dirty=true;root.classList.add('open');stats.open=performance.now();wake();
+  hall=h;enter();resize();lineKey=(job?.letters??[]).join('');h.letters(job?.letters??[],true);hidden=null;dirty=true;root.classList.add('open');stats.open=performance.now();wake();
 }

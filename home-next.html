@@ -62,7 +62,9 @@
       <article class="tool" id="encoder" aria-labelledby="t-encoder" tabindex="-1">
         <h3 id="t-encoder">Encoder</h3>
         <p class="what">Cuts the same bits into new groups and writes them as Base64</p>
-        <dl><div><dt>Your message in Base64</dt><dd class="result mono wrap" data-b64></dd></div></dl>
+        <form class="field" novalidate><label for="m-encoder">Your message</label><input id="m-encoder" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key" data-msg></form>
+        <dl><div><dt>In Base64</dt><dd class="result mono wrap" data-out></dd></div></dl>
+        <div class="act"><label class="turn">Point at a letter, or slide to one<input type="range" min="0" max="47" value="0"></label><p class="pair"><span class="mono bits" data-bits></span> <span class="say" data-say></span></p></div>
         <a class="btn main" href="toolkit.html" aria-label="Open tool: Encoder">Open tool</a>
         <img class="shot" src="assets/home-next/stills/encoder.jpg" alt="" width="1280" height="800" loading="lazy">
       </article>

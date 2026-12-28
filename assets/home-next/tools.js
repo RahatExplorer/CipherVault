@@ -1,6 +1,6 @@
 /* The words beside each machine, and what its buttons do. Every result is computed here in the tab, for real.
    Works without the 3D scene: then `act` is empty and results simply appear. Hashing has its own file, panel.js. */
-import {lock,unlock,hex,shift,rsaLock,rsaOpen,makeKeys,b64} from './work.js';
+import {lock,unlock,hex,shift,rsaLock,rsaOpen,makeKeys,b64,encode} from './work.js';
 import {split} from './glyphs.js';
 import {difference} from './panel.js';
 const pair=n=>n.toString(16).padStart(2,'0');
@@ -58,4 +58,26 @@ export function rsaTool(root,{announce,wake}){
     if(act){tell('');act.turn(right,plain!==null,done);wake();}else done();}
   bWrong.addEventListener('click',()=>use(false));bRight.addEventListener('click',()=>use(true));root.addEventListener('focusin',begin);
   return{set(t,quiet){if(t===want)return;want=t;if(awake)make(!quiet);},begin,attach(a,clock){act=a;if(!a)return;a.clock=clock;a.on('locked',()=>tell(LOCKED));if(box){a.set({text,letters:split(text),code:b64(box)},0);tell('');}},detach(){act=null;if(box)tell(open?`Opened. It says: ${text}`:LOCKED);}};
+}
+
+/* Encoder: which bits belong to which letter, and in which characters they end up */
+export function encoderTool(root,{announce,wake,screen,air,front}){
+  const $=s=>root.querySelector(s),out=$('[data-out]'),say=$('[data-say]'),bits=$('[data-bits]'),dial=$('input[type=range]'),enc=new TextEncoder();
+  let text=null,job=null,i=0,act=null,later=0;const name=c=>c===' '?'Space':c;
+  function show(loud){
+    const a=job.at[i],b=job.at[i+1]??job.bytes.length,own=job.bytes.subarray(a,b),lo=Math.floor(a*8/6),hi=Math.ceil(b*8/6),o=job.out;
+    out.replaceChildren(o.slice(0,lo),Object.assign(document.createElement('b'),{textContent:o.slice(lo,hi)}),o.slice(hi));
+    bits.textContent=Array.from(own,x=>x.toString(2).padStart(8,'0')).join(' ');say.textContent=`${name(job.letters[i])} goes into ${[...o.slice(lo,hi)].join(' and ').replace(/ and (?=.* and )/g,', ')}`;
+    dial.max=job.letters.length-1;dial.value=i;dial.setAttribute('aria-valuetext',`${name(job.letters[i])}, bits ${bits.textContent}, ${say.textContent}`);
+    if(loud){clearTimeout(later);later=setTimeout(()=>announce(say.textContent),500);}}
+  function choose(n,loud){if(!job||n===null||n<0||n===i&&!act?.running)return;i=n;act?.choose(i);show(loud);wake();}
+  dial.addEventListener('input',()=>choose(+dial.value));
+  /* pointing: at a letter in the air or at a block on the machine. A finger taps, a mouse only has to be there */
+  const find=(x,y,r)=>{let n=air(x,y,r);if(n===null)for(const q of act.blocks()){const s=screen(q.v);if(Math.hypot(s.x-x,s.y-y)<r*1.6)n=q.i;}return n;};let down=null;
+  addEventListener('pointermove',e=>{if(act&&e.pointerType==='mouse'&&front()&&!e.buttons&&!e.target.closest?.('a,button,input,label'))choose(find(e.clientX,e.clientY,22));},{passive:true});
+  addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];},{passive:true});
+  addEventListener('pointerup',e=>{if(act&&down&&front()&&e.pointerType!=='mouse'&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<10&&!e.target.closest?.('a,button,input,label'))choose(find(e.clientX,e.clientY,30),true);down=null;},{passive:true});
+  return{set(t,quiet){if(t===text)return;const letters=split(t),d=job?difference(job.letters,letters):null;text=t;let n=0;const at=letters.map(c=>{const q=n;n+=enc.encode(c).length;return q;});job={letters,at,bytes:enc.encode(t),out:encode(t)};
+      i=Math.min(letters.length-1,d?.at??0);show(!quiet);act?.set(job,i);wake();},
+    attach(a){act=a;if(job)a?.set(job,i);},detach(){act=null;}};
 }

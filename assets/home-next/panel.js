@@ -1,5 +1,5 @@
 /* The words beside the press: the visitor's message, its real fingerprint and what changed. Works without the 3D scene. */
-import {hash,hex,bitsChanged,encode} from './work.js';
+import {hash,hex,bitsChanged} from './work.js';
 import {split} from './glyphs.js';
 const $=s=>document.querySelector(s);
 
@@ -9,7 +9,7 @@ export function difference(a,b){
   const gone=x-i+1,came=y-i+1;return{at:Math.min(i,Math.max(0,b.length-1)),one:gone<=1&&came<=1&&gone+came>0};}
 
 export function makePanel(){
-  const out=$('[data-print]'),say=$('[data-say]'),b64=$('[data-b64]'),cells=[];
+  const out=$('[data-print]'),say=$('[data-say]'),cells=[];
   for(let g=0;g<8;g++){const s=document.createElement('span');for(let i=0;i<8;i++){const c=document.createElement('i');s.append(c);cells.push(c);}out.append(s);}
   let shown=null;
   return {
@@ -21,7 +21,7 @@ export function makePanel(){
     /* the characters change at once; the colour and the count arrive with the slam */
     show(job,landed){
       shown=job;for(let i=0;i<64;i++){const c=cells[i],v=job.hex[i];if(c.textContent!==v)c.textContent=v;c.className=landed&&job.marks?.[i]?'on':'';}
-      b64.textContent=encode(job.text);say.textContent=landed?this.words(job):'';},
+      say.textContent=landed?this.words(job):'';},
     hide(on){for(const c of cells)c.className=on?'wait':'';if(on)say.textContent='';},
     words(job){return job.bits===null||job.bits===undefined?'Change one letter and see what happens':job.bits===0?'Same message, same fingerprint':job.one?`One letter changed: ${job.bits} of 256 bits are different`:`Message changed: ${job.bits} of 256 bits are different`;},
     get shown(){return shown;}};

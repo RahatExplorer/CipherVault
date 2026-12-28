@@ -128,8 +128,9 @@ export function encoder(k,m){
   add(slab(2.86,1.06,.17,.04,.1),m.plate,g,0,1.92,0);screws(g,m,[[-1.3,2.005,.53],[1.3,2.005,.53]],.045);
   /* letters in: three blocks, each clamped in a cradle */
   const ins=[0,1,2].map(i=>up(i*8+3.5));
-  for(const x of ins){add(box(.62,.62,.62,.045,.07),m.bright,g,x,2.42,.08);add(box(.48,.48,.03,.01,.05),m.black,g,x,2.42,.392);
-    for(const s of[-1,1])add(box(.05,.3,.5,.012,.02),m.dark,g,x+s*.35,2.22,.08);screws(g,m,[-1,1].flatMap(a=>[-1,1].map(b=>[x+a*.265,2.42+b*.265,.39])),.018);}
+  const keys=[],drawers=[],part=l=>{const q=new THREE.Group();q.userData.move=true;g.add(q);l.push(q);return q;};
+  for(const x of ins){const q=part(keys);add(box(.62,.62,.62,.045,.07),m.bright,q,x,2.42,.08);add(box(.48,.48,.03,.01,.05),m.black,q,x,2.42,.392);
+    for(const s of[-1,1])add(box(.05,.3,.5,.012,.02),m.dark,g,x+s*.35,2.22,.08);screws(q,m,[-1,1].flatMap(a=>[-1,1].map(b=>[x+a*.265,2.42+b*.265,.39])),.018);}
   /* groups of eight above, groups of six below, 24 rails between */
   const frame=(x,y,w,h,mat)=>{for(const s of[-1,1]){add(box(w+.07,.035,.16,.01,.01),mat,g,x,y+s*h/2,.12);add(box(.035,h,.16,.01,.01),mat,g,x+s*(w/2+.018),y,.12);}};
   for(let i=0;i<3;i++)frame(up(i*8+3.5),1.72,8*bit+.03,.24,m.bright);
@@ -138,10 +139,15 @@ export function encoder(k,m){
     add(new THREE.TubeGeometry(c,18,.012,6),m.pipe,g);for(const y of[1.72,1.0])add(box(.05,.17,.05,.008,.01),m.dark,g,y>1.5?a:b,y,.08);}
   /* letters out: four drawers */
   const outs=[0,1,2,3].map(i=>down(i*6+2.5));
-  for(const x of outs){add(box(.48,.52,.8,.04,.06),m.plate,g,x,.52,.3);add(box(.36,.38,.03,.01,.04),m.black,g,x,.52,.702);screws(g,m,[-1,1].flatMap(a=>[-1,1].map(b=>[x+a*.205,.52+b*.225,.7])),.016);
+  for(const x of outs){const q=part(drawers);add(box(.48,.52,.8,.04,.06),m.plate,q,x,.52,.3);add(box(.36,.38,.03,.01,.04),m.black,q,x,.52,.702);screws(q,m,[-1,1].flatMap(a=>[-1,1].map(b=>[x+a*.205,.52+b*.225,.7])),.016);
     add(box(.12,.12,.2,.015,.02),m.dark,g,x,.86,.1);}
   for(const s of[-1,1])add(rod(.05,2.3).rotateZ(Math.PI/2),m.bright,g,1.15,1.36,-.2+s*.0);
-  g.userData={ins,outs,up,down};return g;
+  /* what each row counts, engraved where the eye passes */
+  k.put(k.word('6',.1,.1,.8),g,-1.26,.86,.462);k.put(k.word('8',.1,.1,.8),g,-1.26,1.76,.462);
+  /* ribbon cables down the back, and a motor with its belt cover on the side */
+  for(let i=0;i<5;i++)add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[1.36,1.75-i*.05,-.2],[1.52+i*.02,1.5,-.24],[1.5+i*.02,.9,-.24],[1.36,.5,-.2]].map(q=>new THREE.Vector3(...q))),24,.018,6),i%2?m.black:m.pipe,g);
+  add(k.lathe([[0,.32],[.17,.32],[.2,.29],[.2,0],[0,0]]).rotateZ(-Math.PI/2),m.dark,g,1.36,.98,.12);add(k.lathe([[0,.02],[.07,.02],[.08,0]]).rotateZ(-Math.PI/2),m.brass,g,1.68,.98,.12);
+  g.userData={ins,outs,up,down,keys,drawers};return g;
 }
 
 /* AES Vault: a laminated padlock. The message goes in through the shackle; only ciphertext shows in the window */

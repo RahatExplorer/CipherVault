@@ -51,8 +51,8 @@ export async function buildHall(THREE,renderer,lite,rest){
   function letters(list,snap){
     said=list;if(!views[0])return;
     abc.use(list);const lines=wrap(list),most=Math.max(1,...lines.map(wide)),full=views[0].wide/Math.max(...wrap(SAMPLE).map(wide));
-    sizeTo=Math.min(views[0].wide/most,full*1.2);LINE=.98;const next=[];
-    lines.forEach((l,r)=>{let x=-wide(l)/2;for(const ch of l){const w=abc.width(ch);if(ch!==' ')next.push({ch,tx:x+w/2,ty:-r*LINE});x+=w;}});
+    sizeTo=Math.min(views[0].wide/most,full*1.2);LINE=.98;const next=[];let n=0;                       // n: place in the message, spaces counted
+    lines.forEach((l,r)=>{let x=-wide(l)/2;if(r&&list[n]===' ')n++;for(const ch of l){const w=abc.width(ch);if(ch!==' ')next.push({ch,n,tx:x+w/2,ty:-r*LINE});x+=w;n++;}});
     msg=next.map((n,i)=>{const o=msg[i];return snap||!o?{...n,x:n.tx,y:n.ty,g:snap?1:0}:{...n,x:o.x,y:o.y,g:o.ch===n.ch?o.g:.15};});
     if(snap)size=sizeTo;arcR=views[0].wide*1.05;
     order=msg.map((l,i)=>[Math.abs(l.tx),i]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);rank=[];order.forEach((i,n)=>rank[i]=n/Math.max(1,order.length));
@@ -118,7 +118,7 @@ export async function buildHall(THREE,renderer,lite,rest){
       /* line -> arc */
       pt.set(mid.x+Math.sin(a)*R,mid.y+l.y*big,mid.z+(1-Math.cos(a))*R);
       const y=Math.sin(Math.PI*f)*1.1,w=mix(s1,big,f);st.lerp(pt,f);st.y+=y+(jolt?Math.sin(jolt*26-Math.abs(a)*16)*Math.exp(-jolt*7-Math.abs(a)*2)*.07*clamp(jolt*20):0);
-      flying.put(l.ch,st.x,st.y,st.z,-a*f,w,w,glide(s,.55+u*.05,.59+u*.05)*l.g*mix(.85,1,f)*(i===hot?1+lit:1-lit*.35)*(1-gone));
+      flying.put(l.ch,st.x,st.y,st.z,-a*f,w,w,glide(s,.55+u*.05,.59+u*.05)*l.g*mix(.85,1,f)*(i===hot?1+lit:1-lit*.35)*(1-gone)*shine(act,l.n,x0));(l.at??=new V3()).copy(st);
       /* a copy falls into the machine */
       if(!F||F.x<=0||F.x>=1||f<.9)continue;const near=Math.abs(i-hot);if(F.one&&near>=F.near||F.only&&!F.only(i))continue;
       const k0=F.delay?F.delay(i):(F.one?near/F.near:rank[i])*F.spread;if(k0<0)continue;const h=lin(F.x,.02+k0,.02+k0+F.fly);
@@ -131,7 +131,9 @@ export async function buildHall(THREE,renderer,lite,rest){
     }
     flying.end();
   }
-  const S_IN=.8;
+  const S_IN=.8,shine=(act,n,x)=>{const k=act?.glow?.(n);return k===undefined?1:mix(mix(.62,1.75,k),1,glide(x,0,.3));};
+  /* the letter in the air nearest to a point on the screen */
+  function near(X,Y,screen,most){let best=null,d=most;for(const l of msg)if(l.at){const q=screen(v1.copy(l.at)),e=Math.hypot(q.x-X,(q.y-Y)*.8);if(e<d){d=e;best=l.n;}}return best;}
 
   /* ---- everything together ---- */
   let shadow='';const from=new V3(),to=new V3(0,1.7,RING);
@@ -153,6 +155,6 @@ export async function buildHall(THREE,renderer,lite,rest){
     mirror.on.value=mirrorK*glide(s,.8,.9);
     const sk=ringKey+'|'+acts.map(q=>q.pose?.()??'').join();if(sk!==shadow){shadow=sk;L.key.shadow.needsUpdate=true;}
   }
-  return {C,scene,air,acts,views,layout,letters,ease,place,update,endZ,abc,mono,get ringTurn(){return lastA;},get phone(){return phone;},get view(){return views;},reset(){ringKey='';shadow='';}};
+  return {C,scene,air,acts,views,near,layout,letters,ease,place,update,endZ,abc,mono,get ringTurn(){return lastA;},get phone(){return phone;},get view(){return views;},reset(){ringKey='';shadow='';}};
 }
 export {AXIS,JOIN};
