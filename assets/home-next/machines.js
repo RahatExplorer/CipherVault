@@ -10,10 +10,21 @@ export function machineKit(THREE,lite,env){
   for(let i=0;i<15000;i++){const v=95+rnd()*160|0,y=rnd()*1024|0,x=rnd()*1024,w=80+rnd()*700;cx.fillStyle=`rgba(${v},${v},${v},${.12+rnd()*.38})`;cx.fillRect(x,y,w,1);cx.fillRect(x-1024,y,w,1);}
   const brush=new THREE.CanvasTexture(cv);brush.wrapS=brush.wrapT=THREE.RepeatWrapping;brush.anisotropy=16;brush.repeat.set(.18,.8);
   const steel=(color,roughness,bump=.5)=>new THREE.MeshPhysicalMaterial({color,roughness,metalness:1,roughnessMap:brush,bumpMap:brush,bumpScale:bump*.35,anisotropy:lite?0:.7,envMap:env});
-  const set=()=>({plate:steel('#7f8b91',.5),dark:steel('#3f494e',.52),bright:steel('#a3adb1',.4,.3),
+  const set=()=>({plate:steel('#7f8b91',.5),dark:steel('#3f494e',.52),base:new THREE.MeshStandardMaterial({color:'#262d31',roughness:.46,metalness:.95,roughnessMap:brush,bumpMap:brush,bumpScale:.15,envMap:env}),bright:steel('#a3adb1',.4,.3),
     pipe:new THREE.MeshStandardMaterial({color:'#5d686e',roughness:.34,metalness:1,envMap:env}),
     black:new THREE.MeshStandardMaterial({color:'#0b0f11',roughness:.6,metalness:.6,envMap:env}),
     brass:new THREE.MeshPhysicalMaterial({color:'#b98a42',roughness:.36,metalness:1,roughnessMap:brush,envMap:env})});
+  /* thin light along the edges that face the back light. Cheaper and cleaner than another lamp */
+  const rimmed=(ms,u)=>{for(const q of Object.values(ms))q.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float rimK;uniform vec3 rimD;').replace('#include <opaque_fragment>',`{float e=1.-saturate(dot(normal,normalize(vViewPosition)));outgoingLight+=vec3(.86,.94,1.)*rimK*pow(e,3.2)*smoothstep(.05,.7,dot(normal,rimD))*(1.-smoothstep(.55,.92,dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)));}
+      #include <opaque_fragment>`);};return ms;};
+  /* join everything that shares a material and never moves: a few draws instead of a hundred */
+  const join=root=>{root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),by=new Map();
+    const walk=o=>{if(o!==root&&o.userData.move){join(o);return;}if(o.isMesh&&!o.isInstancedMesh&&!o.material.transparent){if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(o);}[...o.children].forEach(walk);};[...root.children].forEach(walk);
+    for(const [mat,list] of by){if(list.length<2)continue;const parts=list.map(o=>{const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inv.clone().multiply(o.matrixWorld));if(!g.attributes.tangent)base.grain(g);return g;});
+      const g=new THREE.BufferGeometry();for(const [n,z] of [['position',3],['normal',3],['uv',2],['tangent',4]]){const a=new Float32Array(parts.reduce((s,p)=>s+p.attributes[n].array.length,0));let at=0;for(const p of parts){a.set(p.attributes[n].array,at);at+=p.attributes[n].array.length;}g.setAttribute(n,new THREE.BufferAttribute(a,z));}
+      list.forEach(o=>o.removeFromParent());const o=new THREE.Mesh(g,mat);o.castShadow=o.receiveShadow=true;root.add(o);}
+    return root;};
   const add=(g,m,par,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;par.add(o);return o;};
   const inst=(g,m,par,n,fn)=>{const o=K.many(g,m,n,fn);o.castShadow=o.receiveShadow=true;par.add(o);return o;};
   /* solid of revolution round the vertical. Points run from the top centre, out, and down */
@@ -23,9 +34,9 @@ export function machineKit(THREE,lite,env){
     return base.grain(base.extrude(s,h,b,lite?2:5,lite?6:16)).rotateX(-Math.PI/2);};           // lies flat, bottom at y 0
   const rod=(r,h)=>turned([[0,h],[r-.012,h],[r,h-.012],[r,.012],[r-.012,0],[0,0]]);
   /* socket screws: list of [x,y,z], facing z or y */
-  const head=K.lathe([[0,.03],[.55,.03],[.56,.62],[.62,.7],[.9,.7],[1,.6],[1,0]]);
+  const head=new THREE.LatheGeometry([[1,0],[1,.6],[.9,.7],[.62,.7],[.56,.62],[.55,.03],[0,.03]].map(p=>new THREE.Vector2(...p)),18).rotateX(Math.PI/2);
   const screws=(par,m,list,r=.045,dir='z')=>{const f=(o,i)=>{o.position.set(...list[i]);o.scale.setScalar(r);if(dir==='y')o.rotation.x=-Math.PI/2;if(dir==='x')o.rotation.y=Math.PI/2;};
-    inst(head,m.bright,par,list.length,f);inst(new THREE.CylinderGeometry(.5,.5,.1,6).rotateX(Math.PI/2).translate(0,0,.05),m.black,par,list.length,f);};
+    inst(head,m.pipe,par,list.length,f).layers.set(1);inst(new THREE.CylinderGeometry(.5,.5,.1,6).rotateX(Math.PI/2).translate(0,0,.05),m.black,par,list.length,f).layers.set(1);};   // layer 1: too small to show in the floor
   /* engraving: dark cut with a thin lit lower edge */
   const cut=(w,h,draw,px=256,pale)=>{const c=document.createElement('canvas');c.width=Math.round(w*px);c.height=Math.round(h*px);const x=c.getContext('2d');
     const run=(style,dy)=>{x.save();x.translate(0,dy);x.fillStyle=x.strokeStyle=style;draw(x,c.width,c.height);x.restore();};
@@ -34,7 +45,7 @@ export function machineKit(THREE,lite,env){
   const mark=t=>new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.75,metalness:.35,envMap:env,envMapIntensity:.35,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   const word=(text,w,h,size=.72,font='600 {}px Archivo')=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),mark(cut(w,h,(x,W,H)=>{x.font=font.replace('{}',H*size);if('fontStretch' in x)x.fontStretch='expanded';x.textAlign='center';x.textBaseline='middle';x.fillText(text,W/2,H*.54);},320,true)));
   const put=(o,par,x,y,z)=>{o.position.set(x,y,z);par.add(o);o.receiveShadow=true;return o;};
-  return {...K,THREE,set,add,inst,turned,box,slab,rod,screws,cut,mark,word,put,steel,brush};
+  return {...K,THREE,set,rimmed,join,add,inst,turned,box,slab,rod,screws,cut,mark,word,put,steel,brush};
 }
 
 const MONO='600 {}px "Martian Mono"';
@@ -63,7 +74,7 @@ export function press(k,m){
   add(turned([[.3,2.2],[.3,2.72],[.52,2.93],[.56,2.95],[.62,2.95],[.65,2.92],[.65,2.84],[.6,2.8],[.6,2.7],[.66,2.66],[.66,2.6]]),m.bright,g);
   inst(box(.05,.16,.05,.01,.01),m.dark,g,24,(o,i)=>{const a=i/24*TAU;o.position.set(Math.cos(a)*.61,2.75,Math.sin(a)*.61);o.rotation.y=-a;});
   /* ram */
-  const ram=new THREE.Group();g.add(ram);
+  const ram=new THREE.Group();ram.userData.move=true;g.add(ram);
   add(rod(.34,.72),m.bright,ram,0,1.62,0);
   add(turned([[0,.3],[.42,.3],[.46,.26],[.46,.18],[.7,.14],[.76,.1],[.76,.02],[.73,0],[0,0]]),m.plate,ram,0,1.36,0);
   inst(box(.1,.16,.05,.012,.02),m.dark,ram,20,(o,i)=>{const a=i/20*TAU;o.position.set(Math.cos(a)*.47,1.58,Math.sin(a)*.47);o.rotation.y=Math.PI/2-a;});
@@ -72,7 +83,7 @@ export function press(k,m){
   for(const s of[-1,1]){const c=new THREE.CatmullRomCurve3([[s*1.12,2.3,-.1],[s*1.33,2.28,-.1],[s*1.36,2.05,-.1],[s*1.36,1.0,-.1],[s*1.33,.7,-.1],[s*1.22,.5,-.15]].map(p=>new THREE.Vector3(...p)));
     add(new THREE.TubeGeometry(c,64,.045,16),m.pipe,g);for(const y of[1.95,1.1])add(rod(.068,.1),m.brass,g,s*1.36,y,-.1);}
   /* pressure gauge */
-  const d=new THREE.Group();d.position.set(1.08,1.62,.78);g.add(d);
+  const d=new THREE.Group();d.userData.move=true;d.position.set(1.08,1.62,.78);g.add(d);
   add(k.lathe([[0,.02],[.17,.02],[.18,.07],[.215,.07],[.225,.05],[.225,-.05],[0,-.05]]),m.bright,d);
   add(rod(.03,.32),m.dark,d,-.1,-.28,-.06);
   const face=k.cut(.36,.36,(x,W)=>{x.lineWidth=W*.018;for(let i=0;i<=10;i++){const a=Math.PI*.75+i/10*Math.PI*1.5;x.beginPath();x.moveTo(W/2+Math.cos(a)*W*.32,W/2+Math.sin(a)*W*.32);x.lineTo(W/2+Math.cos(a)*W*.42,W/2+Math.sin(a)*W*.42);x.stroke();}},700);
@@ -82,89 +93,130 @@ export function press(k,m){
   g.userData={ram,gap:[1.04,1.36],throat:2.95,ring:[1.206,.44]};return g;
 }
 
-/* Encoder: 24 bits, three bytes. The rows regroup them from 3 x 8 into 4 x 6 */
+/* Encoder: three letters on top become 24 bits, the bits are cut again into four groups of six,
+   and four new letters come out below */
 export function encoder(k,m){
-  const {THREE,add,inst,box,slab,rod,screws,word,put}=k,g=new THREE.Group();
-  add(slab(2.7,1.3,.26,.04,.12),m.plate,g);
-  for(const s of[-1,1]){add(box(.2,2.36,1.0,.035,.05),m.plate,g,s*1.2,1.44,0);add(box(.34,.2,1.1,.03,.04),m.dark,g,s*1.14,.36,0);
-    screws(g,m,[[s*1.2,.75,.5],[s*1.2,1.44,.5],[s*1.2,2.13,.5]],.05);}
-  add(slab(2.62,1.1,.2,.035,.08),m.plate,g,0,2.62,0);put(word('Base64',.9,.17,.85),g,0,2.72,.553);
-  screws(g,m,[[-1.05,2.72,.55],[1.05,2.72,.55]],.045);
-  const bits='010011010110010101100101',rows=[0,.12,-.1,0];
-  for(let r=0;r<4;r++){const y=2.3-r*.53;for(const z of[-.3,.3])add(rod(.045,2.24).rotateZ(Math.PI/2),m.bright,g,1.12,y,z);
-    const row=new THREE.Group();row.position.set(rows[r],y,0);g.add(row);
-    for(let c=0;c<6;c++){const on=bits[r*6+c]==='1';add(box(.3,.42,.78,.03,.045),on?m.bright:m.dark,row,(c-2.5)*.335,0,on?.12:0);
-      put(word(bits[r*6+c],.2,.26,.8,MONO),row,(c-2.5)*.335,0,(on?.12:0)+.394);}}
-  add(box(.1,.5,.06,.012,.03),m.brass,g,1.2,1.1,.53);
-  return g;
+  const {THREE,add,box,slab,rod,screws}=k,g=new THREE.Group(),bit=.072;
+  const up=i=>(i-11.5)*bit+((i/8|0)-1)*.2,down=i=>(i-11.5)*bit+((i/6|0)-1.5)*.135;
+  add(slab(2.62,1.4,.2,.04,.12),m.base,g);
+  for(const s of[-1,1]){add(box(.2,1.72,.86,.035,.05),m.plate,g,s*1.26,1.06,0);add(box(.3,.2,1.0,.03,.04),m.dark,g,s*1.24,.3,0);add(box(.06,1.3,.05,.012,.02),m.dark,g,s*1.26,1.1,.43);
+    screws(g,m,[[s*1.26,.6,.455],[s*1.26,1.1,.455],[s*1.26,1.6,.455]],.034);}
+  add(box(2.36,1.66,.12,.02,.03),m.black,g,0,1.06,-.02);
+  add(slab(2.86,1.06,.17,.04,.1),m.plate,g,0,1.92,0);screws(g,m,[[-1.3,2.005,.53],[1.3,2.005,.53]],.045);
+  /* letters in: three blocks, each clamped in a cradle */
+  const ins=[0,1,2].map(i=>up(i*8+3.5));
+  for(const x of ins){add(box(.62,.62,.62,.045,.07),m.bright,g,x,2.42,.08);add(box(.48,.48,.03,.01,.05),m.black,g,x,2.42,.392);
+    for(const s of[-1,1])add(box(.05,.3,.5,.012,.02),m.dark,g,x+s*.35,2.22,.08);screws(g,m,[-1,1].flatMap(a=>[-1,1].map(b=>[x+a*.265,2.42+b*.265,.39])),.018);}
+  /* groups of eight above, groups of six below, 24 rails between */
+  const frame=(x,y,w,h,mat)=>{for(const s of[-1,1]){add(box(w+.07,.035,.16,.01,.01),mat,g,x,y+s*h/2,.12);add(box(.035,h,.16,.01,.01),mat,g,x+s*(w/2+.018),y,.12);}};
+  for(let i=0;i<3;i++)frame(up(i*8+3.5),1.72,8*bit+.03,.24,m.bright);
+  for(let i=0;i<4;i++)frame(down(i*6+2.5),1.0,6*bit+.03,.24,m.bright);
+  for(let i=0;i<24;i++){const a=up(i),b=down(i),c=new THREE.CatmullRomCurve3([[a,1.6],[a,1.5],[(a+b)/2,1.36],[b,1.22],[b,1.12]].map(([x,y])=>new THREE.Vector3(x,y,.1)));
+    add(new THREE.TubeGeometry(c,18,.012,6),m.pipe,g);for(const y of[1.72,1.0])add(box(.05,.17,.05,.008,.01),m.dark,g,y>1.5?a:b,y,.08);}
+  /* letters out: four drawers */
+  const outs=[0,1,2,3].map(i=>down(i*6+2.5));
+  for(const x of outs){add(box(.48,.52,.8,.04,.06),m.plate,g,x,.52,.3);add(box(.36,.38,.03,.01,.04),m.black,g,x,.52,.702);screws(g,m,[-1,1].flatMap(a=>[-1,1].map(b=>[x+a*.205,.52+b*.225,.7])),.016);
+    add(box(.12,.12,.2,.015,.02),m.dark,g,x,.86,.1);}
+  for(const s of[-1,1])add(rod(.05,2.3).rotateZ(Math.PI/2),m.bright,g,1.15,1.36,-.2+s*.0);
+  g.userData={ins,outs,up,down};return g;
 }
 
-/* AES Vault: a laminated padlock */
+/* AES Vault: a laminated padlock. The message goes in through the shackle; only ciphertext shows in the window */
 export function padlock(k,m){
-  const {THREE,add,slab,rod,screws,lathe,box,word,put}=k,g=new THREE.Group();
-  add(slab(2.3,1.35,.16,.035,.2),m.dark,g);
-  for(let i=0;i<9;i++)add(slab(i%2?1.98:2.06,i%2?1.0:1.08,.15,.024,.24),i%2?m.dark:m.plate,g,0,.16+i*.155,0);
-  const s=new THREE.Group();g.add(s);
-  add(new THREE.TorusGeometry(.6,.17,32,80,Math.PI),m.pipe,s,0,2.08,0);for(const x of[-.6,.6]){add(rod(.17,.62),m.bright,s,x,1.47,0);add(k.turned([[.17,.1],[.27,.1],[.3,.07],[.3,0]]),m.dark,g,x,1.555,0);}
-  add(box(1.16,.9,.08,.02,.1),m.plate,g,0,.86,.545);
-  screws(g,m,[[-.48,1.2,.585],[.48,1.2,.585],[-.48,.52,.585],[.48,.52,.585]],.045);
-  add(lathe([[.06,.02],[.13,.02],[.15,.06],[.24,.06],[.27,.03],[.27,-.02]]),m.brass,g,0,.93,.6);
-  add(new THREE.CircleGeometry(.14,40),m.black,g,0,.93,.622);add(box(.07,.24,.02,.004,.02),m.black,g,0,.82,.63);
-  put(word('AES-256',.62,.12,.85),g,0,.55,.59);
-  return g;
+  const {THREE,add,slab,rod,lathe,box,screws,turned,inst}=k,g=new THREE.Group();
+  add(slab(2.5,1.4,.14,.035,.2),m.base,g);
+  for(let i=0;i<10;i++)add(slab(i%2?2.12:2.22,i%2?1.02:1.1,.155,.026,.26),i%2?m.dark:m.plate,g,0,.14+i*.16,0);
+  for(const x of[-.92,.92])for(const z of[-.38,.38])add(turned([[0,.07],[.07,.06],[.1,.03],[.11,0]]),m.bright,g,x,1.74,z);
+  const s=new THREE.Group();s.userData.move=true;g.add(s);
+  add(new THREE.TorusGeometry(.66,.17,36,96,Math.PI),m.pipe,s,0,2.12,0);
+  for(const x of[-.66,.66]){add(rod(.17,.7),m.pipe,s,x,1.43,0);add(turned([[.17,.13],[.27,.13],[.31,.09],[.31,0]]),m.dark,g,x,1.735,0);}
+  add(turned([[.2,.0],[.2,.1],[.3,.17],[.36,.17],[.38,.13],[.38,0]]),m.bright,g,0,1.735,0);
+  /* front: window with bars over the ciphertext, and the keyway */
+  add(box(1.72,1.34,.1,.03,.12),m.plate,g,0,.94,.56);
+  add(box(1.44,.52,.03,.008,.03),m.black,g,0,1.25,.61);
+  for(const y of[.965,1.535])add(box(1.52,.06,.09,.015,.02),m.bright,g,0,y,.65);for(const x of[-.74,.74])add(box(.06,.6,.09,.015,.02),m.bright,g,x,1.25,.65);
+  for(const x of[-.348,0,.348])add(rod(.017,.52),m.bright,g,x,.99,.685);
+  screws(g,m,[[-.77,1.52,.61],[.77,1.52,.61],[-.77,.36,.61],[.77,.36,.61]].map(([x,y,z])=>[x*.99,y>1?1.6-.05:y,z]),.034);
+  add(lathe([[.215,.04],[.23,.08],[.275,.08],[.3,.05],[.3,-.02]]),m.brass,g,0,.6,.62);
+  inst(box(.03,.05,.04,.006,.006),m.dark,g,20,(o,i)=>{const a=i/20*TAU;o.position.set(Math.cos(a)*.3,.6+Math.sin(a)*.3,.63);o.rotation.z=a;});
+  add(lathe([[0,.05],[.2,.05],[.22,.03],[.22,-.02]]),m.bright,g,0,.6,.62);add(new THREE.CircleGeometry(.068,32),m.black,g,0,.655,.673);{const q=new THREE.Shape();q.moveTo(-.03,.06);q.lineTo(.03,.06);q.lineTo(.055,-.13);q.lineTo(-.055,-.13);add(new THREE.ShapeGeometry(q),m.black,g,0,.6,.673);}
+  g.userData={throat:1.9,shackle:s,window:[1.25,.667]};return g;
 }
 
-/* Ciphers: two rings of letters. The inner one turns */
+/* Ciphers: two rings of letters with a reading window. The inner ring turns by its handle */
 export function dial(k,m){
-  const {THREE,add,inst,slab,box,lathe,screws,cut,mark,put}=k,g=new THREE.Group(),Y=1.62;
-  add(slab(2.3,1.3,.22,.04,.16),m.plate,g);
-  for(const s of[-1,1]){const a=add(box(.26,1.55,.42,.035,.07),m.dark,g,s*.86,.86,-.2);a.rotation.z=s*-.16;screws(g,m,[[s*.93,.42,.02],[s*.8,1.12,.02]],.05);}
-  const D=new THREE.Group();D.position.set(0,Y,.06);g.add(D);
-  add(lathe([[.8,.1],[.84,.14],[1.2,.14],[1.27,.09],[1.27,.04],[1.23,.01],[1.23,-.04],[1.27,-.07],[1.27,-.16],[1.2,-.2],[0,-.2]]),m.plate,D);
-  inst(box(.05,.05,.14,.01,.01),m.dark,D,78,(o,i)=>{const a=i/78*TAU;o.position.set(Math.cos(a)*1.265,Math.sin(a)*1.265,-.115);o.rotation.z=a;});
-  const abc=(R,size,off)=>cut(R*2,R*2,(x,W)=>{x.font=`600 ${size*W}px Archivo`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=W*.0022;
-    for(let i=0;i<26;i++){x.save();x.translate(W/2,W/2);x.rotate(i/26*TAU);x.fillText(String.fromCharCode(65+i),0,-W*off);x.rotate(TAU/52);x.beginPath();x.moveTo(0,-W*(off+.03));x.lineTo(0,-W*(off-.03));x.stroke();x.restore();}},lite(k)?300:640);
-  put(new THREE.Mesh(new THREE.CircleGeometry(1.2,96),mark(abc(1.2,.056,.425))),D,0,0,.144);
-  const n=new THREE.Group();n.rotation.z=TAU*3/26;D.add(n);
-  add(lathe([[0,.2],[.44,.2],[.46,.23],[.76,.23],[.79,.2],[.79,.05]]),m.dark,n);put(new THREE.Mesh(new THREE.CircleGeometry(.76,96),mark(abc(.76,.075,.415))),n,0,0,.234);
-  add(lathe([[0,.5],[.2,.5],[.24,.46],[.24,.34],[.3,.3],[.34,.24],[.34,.2]]),m.bright,n);
-  inst(box(.05,.035,.12,.008,.01),m.dark,n,28,(o,i)=>{const a=i/28*TAU;o.position.set(Math.cos(a)*.243,Math.sin(a)*.243,.4);o.rotation.z=a;});
-  add(box(.05,.3,.03,.008,.02),m.brass,n,0,.6,.245);
-  add(box(.16,.2,.36,.03,.04),m.brass,g,0,Y+1.3,.02);
-  return g;
+  const {THREE,add,inst,slab,box,lathe,screws,cut,mark,put,rod}=k,g=new THREE.Group(),Y=1.56;
+  add(slab(2.3,1.4,.18,.04,.16),m.base,g);
+  for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.84,.84,-.24);a.rotation.z=s*-.2;g.add(a);add(box(.34,1.5,.56,.04,.08),m.dark,a);add(box(.2,.5,.04,.01,.03),m.plate,a,0,-.42,.28);screws(a,m,[[0,-.58,.3],[0,-.26,.3]],.045);}
+  add(box(1.5,.2,.4,.03,.05),m.dark,g,0,.26,-.2);
+  const D=new THREE.Group();D.position.set(0,Y,.06);D.userData.move=true;g.add(D);
+  add(lathe([[.8,.1],[.84,.14],[1.2,.14],[1.27,.09],[1.27,.04],[1.23,.01],[1.23,-.04],[1.27,-.07],[1.27,-.22],[1.2,-.26],[0,-.26]]),m.plate,D);
+  inst(box(.05,.06,.14,.01,.01),m.dark,D,78,(o,i)=>{const a=i/78*TAU;o.position.set(Math.cos(a)*1.265,Math.sin(a)*1.265,-.14);o.rotation.z=a;});
+  const abc=(R,size,off)=>cut(R*2,R*2,(x,W)=>{x.font=`600 ${size*W}px Archivo`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=W*.0025;
+    for(let i=0;i<26;i++){x.save();x.translate(W/2,W/2);x.rotate(i/26*TAU);x.fillText(String.fromCharCode(65+i),0,-W*off);x.rotate(TAU/52);x.beginPath();x.moveTo(0,-W*(off+.03));x.lineTo(0,-W*(off-.03));x.stroke();x.restore();}},lite(k)?300:700,true);
+  put(new THREE.Mesh(new THREE.CircleGeometry(1.2,96),mark(abc(1.2,.062,.425))),D,0,0,.144);
+  const n=new THREE.Group();n.position.set(0,Y,.06);n.userData.move=true;g.add(n);
+  add(lathe([[0,.2],[.42,.2],[.44,.24],[.76,.24],[.79,.21],[.79,.05]]),m.dark,n);put(new THREE.Mesh(new THREE.CircleGeometry(.76,96),mark(abc(.76,.088,.4))),n,0,0,.244);
+  /* hub: spokes and a grip to pull it round */
+  add(lathe([[0,.46],[.16,.46],[.2,.42],[.2,.32],[.36,.28],[.4,.24],[.4,.2]]),m.bright,n);
+  for(let i=0;i<3;i++){const a=i/3*TAU+.55,q=new THREE.Group();q.rotation.z=a;n.add(q);add(rod(.035,.4).rotateZ(-Math.PI/2),m.bright,q,.12,0,.4);add(lathe([[0,.3],[.055,.3],[.075,.27],[.075,.05],[.05,.02],[.05,-.04],[0,-.04]]),i?m.plate:m.brass,q,.5,0,.36);}
+  /* reading window over the top pair of letters */
+  const w=new THREE.Group();w.position.set(0,Y+.82,.06);g.add(w);
+  for(const s of[-1,1])add(box(.05,.78,.12,.015,.02),m.bright,w,s*.2,0,.27);for(const y of[-.4,.4])add(box(.46,.06,.14,.015,.02),m.bright,w,0,y,.27);
+  add(box(.24,.26,.5,.03,.04),m.dark,w,0,.5,.05);add(box(.1,.1,.03,.008,.02),m.brass,w,0,.5,.315);
+  g.userData={outer:D,inner:n,Y};return g;
 }
 
-/* Passwords: five character wheels on one axle */
+/* Passwords: twelve character wheels and a lever */
 export function wheels(k,m){
-  const {THREE,add,inst,slab,box,lathe,screws,cut,rod,mark}=k,g=new THREE.Group(),Y=1.5,R=.98;
-  add(slab(2.7,1.5,.24,.04,.14),m.plate,g);
-  for(const s of[-1,1]){add(box(.2,1.75,.95,.035,.3),m.plate,g,s*1.2,1.1,0);const h=add(lathe([[0,.1],[.22,.1],[.25,.07],[.25,0]]),m.bright,g,s*1.3,Y,0);h.rotation.y=s*Math.PI/2;screws(g,m,[[s*1.2,.5,.475],[s*1.2,1.0,.475]],.05);}
-  add(rod(.16,2.7).rotateZ(Math.PI/2),m.bright,g,1.35,Y,0);
-  const sets=['ABCDEFGHJKLM','246789#%&+=?','npqrstuvwxyz','QRSTUVWXYZ34','abcdefghkm59'];
-  sets.forEach((ch,i)=>{const w=new THREE.Group();w.position.set((i-2)*.43,Y,0);w.rotation.x=[.1,-.16,.3,.02,-.3][i];g.add(w);
-    const b=add(lathe([[.2,.19],[.7,.19],[.74,.165],[R-.05,.165],[R,.13],[R,-.13],[R-.05,-.165],[.74,-.165],[.7,-.19],[.2,-.19]]),i%2?m.dark:m.plate,w);b.rotation.y=Math.PI/2;
-    const t=cut(TAU*R,.24,(x,W,H)=>{x.font=`600 ${H*.78}px "Martian Mono"`;x.textAlign='center';x.textBaseline='middle';[...ch].forEach((c,j)=>{x.save();x.translate((j+.5)/ch.length*W,H/2);x.rotate(Math.PI/2);x.fillText(c,0,H*.04);x.restore();});},256);
-    const band=new THREE.Mesh(new THREE.CylinderGeometry(R+.003,R+.003,.24,96,1,true).rotateZ(Math.PI/2),mark(t));w.add(band);
-    inst(box(.05,.06,.05,.01,.01),m.black,w,24,(o,j)=>{const a=j/24*TAU;o.position.set(.168,Math.sin(a)*.86,Math.cos(a)*.86);o.rotation.x=-a;});});
-  add(box(2.2,.035,.05,.01,.01),m.brass,g,0,Y+.21,R+.03);add(box(2.2,.035,.05,.01,.01),m.brass,g,0,Y-.21,R+.03);
-  for(const s of[-1,1])add(box(.05,.5,.9,.01,.02),m.dark,g,s*1.08,Y,.62);
-  return g;
+  const {THREE,add,inst,slab,box,lathe,screws,cut,rod,mark,turned}=k,g=new THREE.Group(),Y=1.42,R=.86,P=.186,n=12;
+  add(slab(2.75,1.6,.22,.04,.14),m.base,g);
+  for(const s of[-1,1]){const c=add(lathe([[0,.2],[.92,.2],[.98,.15],[.98,.03],[.93,0],[0,0]]),m.plate,g,s*1.14,Y,0);c.rotation.y=s*Math.PI/2;
+    add(box(.2,1.2,1.3,.035,.06),m.plate,g,s*1.24,.78,0);screws(g,m,[[s*1.24,.45,.65],[s*1.24,1.0,.65]],.045);
+    screws(g,m,[...Array(8)].map((_,i)=>{const a=(i+.5)/8*TAU;return[s*1.34,Y+Math.sin(a)*.78,Math.cos(a)*.78];}),.04,'x');}
+  add(rod(.16,2.9).rotateZ(Math.PI/2),m.bright,g,1.45,Y,0);
+  const all='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789#%&+=?@!',W=[];
+  const rim=lathe([[.2,.088],[R-.1,.088],[R-.06,.07],[R-.02,.07],[R,.05],[R,-.05],[R-.02,-.07],[R-.06,-.07],[R-.1,-.088],[.2,-.088]]);
+  for(let i=0;i<n;i++){const w=new THREE.Group();w.position.set((i-(n-1)/2)*P,Y,0);w.userData.move=true;g.add(w);W.push(w);
+    const b=add(rim,i%2?m.dark:m.plate,w);b.rotation.y=Math.PI/2;
+    const t=cut(TAU*R,.15,(x,L,H)=>{x.font=`600 ${H*.92}px "Martian Mono"`;x.textAlign='center';x.textBaseline='middle';for(let j=1;j<16;j++){x.save();x.translate((j+.5)/16*L,H/2);x.rotate(Math.PI/2);x.fillText(all[(j*7+i*11)%all.length],0,H*.04);x.restore();}},260,true);
+    w.add(new THREE.Mesh(new THREE.CylinderGeometry(R+.003,R+.003,.15,96,1,true).rotateZ(Math.PI/2),mark(t)));}
+  /* reading line, cowl and lever */
+  for(const s of[-1,1])add(box(2.3,.05,.07,.012,.012),m.pipe,g,0,Y+.17+s*.135,R+.03);
+  const cowl=k.arc(R+.05,R+.15,2.6,.04,2.24,.02,40);const c=add(cowl,m.dark,g,1.12,Y,0);c.rotation.set(0,-Math.PI/2,0);c.rotation.order='YXZ';c.rotation.set(0,-Math.PI/2,Math.PI*.72);
+  const L=new THREE.Group();L.position.set(1.5,Y,0);L.userData.move=true;g.add(L);
+  const hub=add(lathe([[0,.18],[.2,.18],[.26,.13],[.26,0],[0,0]]),m.bright,L,-.06,0,0);hub.rotation.y=Math.PI/2;
+  add(rod(.05,1.35),m.bright,L,.05,.05,0);add(turned([[.05,.1],[.09,.08],[.09,.02],[.05,0]]),m.dark,L,.05,1.2,0);add(new THREE.SphereGeometry(.15,48,24),m.brass,L,.05,1.46,0);
+  L.rotation.x=.32;g.userData={wheels:W,lever:L,R,Y,P};return g;
 }
 
-/* RSA Keys: one lock, two keys */
+/* RSA Keys: a lock cut open. One key goes in from each side; only a matching profile lifts the pins */
 export function keys(k,m){
-  const {THREE,add,slab,box,lathe,rod,screws,turned,word,put}=k,g=new THREE.Group();
-  add(slab(2.6,1.3,.2,.04,.14),m.dark,g);add(slab(2.3,1.05,.78,.05,.12),m.plate,g,0,.2,0);
-  add(box(1.3,.34,.05,.014,.04),m.dark,g,0,.6,.53);put(word('RSA-OAEP',1.0,.19,.8),g,0,.6,.558);
-  screws(g,m,[[-.98,.8,.525],[.98,.8,.525],[-.98,.4,.525],[.98,.4,.525]],.05);
-  const key=(x,lift,accent)=>{const q=new THREE.Group();q.position.set(x,lift,0);g.add(q);
-    add(turned([[.14,.12],[.26,.12],[.3,.08],[.3,0]]),m.dark,g,x,.98,0);
-    add(rod(.12,1.5),m.bright,q,0,.7,0);for(const y of[1.5,1.95,2.08])add(turned([[.1,.07],[.17,.07],[.19,.05],[.19,.02],[.17,0],[.1,0]]),y>2?accent:m.plate,q,0,y,0);
-    add(lathe([[.24,.08],[.26,.11],[.42,.11],[.46,.07],[.46,-.07],[.42,-.11],[.26,-.11],[.24,-.08],[.24,.08]]),m.plate,q,0,2.55,0);
-    add(lathe([[.3,.125],[.385,.125]]),accent,q,0,2.55,0);
-    [[.95,.34],[1.12,.24],[1.29,.34]].forEach(([y,w])=>add(box(w,.13,.12,.02,.02),m.bright,q,.1+w/2,y,0));};
-  key(-.58,-.12,m.dark);key(.58,.22,m.brass);
-  return g;
+  const {THREE,add,inst,slab,box,lathe,rod,screws,extrude,grain}=k,g=new THREE.Group(),Y=1.34,F=.34;
+  add(slab(2.3,1.4,.2,.04,.14),m.base,g);add(slab(1.3,.95,.26,.05,.1),m.dark,g,0,.2,0);
+  /* housing with an open front */
+  add(box(1.5,2.0,.4,.03,.1),m.dark,g,0,1.46,-.3);add(box(1.3,1.62,.03,.004,.04),m.black,g,0,1.44,-.09);
+  for(const y of[.56,2.38]){add(box(1.66,.2,.92,.05,.07),m.plate,g,0,y,.02);add(box(1.3,.07,.05,.012,.02),m.dark,g,0,y,.485);}
+  for(const s of[-1,1])for(const [y,h] of[[.87,.42],[1.94,.68]]){add(box(.15,h,.9,.03,.04),m.dark,g,s*.74,y,.02);screws(g,m,[[s*.74,y,.47]],.036);}
+  screws(g,m,[[-.74,2.38,.48],[.74,2.38,.48],[-.74,.56,.48],[.74,.56,.48]],.045);
+  /* pins on springs, resting in the notches */
+  const prof=[.17,.05,.22,.12,.06,.2],n=6,px=i=>(i-2.5)*.205,pins=[];
+  for(let i=0;i<n;i++){const x=px(i),y0=Y+prof[i],p=new THREE.Group();p.position.set(x,y0,F);p.userData.move=true;g.add(p);pins.push(p);
+    add(k.turned([[0,.3],[.066,.3],[.072,.28],[.072,.07],[.012,0],[0,0]]),i%2?m.brass:m.bright,p);add(k.turned([[0,.2],[.066,.2],[.072,.18],[.072,.02],[.066,0],[0,0]]),m.plate,p,0,.31,0);
+    const top=2.28,b=y0+.52,pts=[];for(let q=0;q<=96;q++){const t=q/96;pts.push(new THREE.Vector3(Math.cos(t*TAU*6)*.056,b+(top-b)*t,Math.sin(t*TAU*6)*.056));}
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),160,.012,7),m.pipe,g,x,0,F);}
+  for(let i=0;i<=n;i++)add(box(.03,.5,.24,.007,.01),m.dark,g,px(i)-.1025,1.98,.2);
+  add(box(1.3,.07,.3,.015,.02),m.plate,g,0,Y-.24,.3);add(box(1.3,.36,.06,.015,.03),m.plate,g,0,.88,.36);add(box(1.18,.26,.02,.004,.02),m.black,g,0,.88,.395);
+  /* a key: notched blade, collar, ring */
+  const key=(s,part,ring)=>{const q=new THREE.Group();q.position.set(0,Y,F);q.userData.move=true;g.add(q);
+    const h=new THREE.Shape();h.moveTo(s*1.12,-.17);h.lineTo(s*.012,-.17);h.lineTo(s*.012,-.02);
+    for(let i=0;i<3;i++){const j=s>0?3+i:2-i,x=Math.abs(px(j)),v=prof[j];h.lineTo(s*(x-.08),v+.07);h.lineTo(s*(x-.015),v);h.lineTo(s*(x+.015),v);h.lineTo(s*(x+.08),v+.07);}
+    h.lineTo(s*.7,.17);h.lineTo(s*1.12,.17);h.closePath();
+    add(grain(extrude(h,.12,.014)),part,q,0,0,-.06);add(box(1.0,.03,.02,.004,.004),m.dark,q,s*.56,-.1,.062);
+    for(const [x,r] of[[.9,.21],[1.12,.23]]){const c=add(lathe([[0,.08],[r-.03,.08],[r,.05],[r,.02],[r-.03,0],[0,0]]),x>1?ring:part,q,s*x,0,0);c.rotation.y=s*Math.PI/2;}
+    add(lathe([[.24,.07],[.27,.1],[.45,.1],[.5,.05],[.5,-.05],[.45,-.1],[.27,-.1],[.24,-.07],[.24,.07]]),part,q,s*1.66,0,0);add(lathe([[.325,.108],[.395,.108],[.4,.09]]),ring,q,s*1.66,0,0);return q;};
+  const a=key(-1,m.bright,m.dark),b=key(1,m.bright,m.brass);
+  g.scale.setScalar(.92);g.userData={pins,a,b,Y,F};return g;
 }
 const lite=k=>k.N<100;
 export const MACHINES=[press,encoder,padlock,dial,wheels,keys];

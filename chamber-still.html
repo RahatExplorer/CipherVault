@@ -15,18 +15,60 @@
 <body>
 <main class="room">
   <canvas aria-hidden="true"></canvas>
-  <header class="bar grid"><a class="brand" href="index.html">CipherVault</a><nav aria-label="Primary"><a href="toolkit.html">Toolkit</a><a href="learn.html">Learn</a><a href="news.html">News</a></nav></header>
-  <section class="grid" aria-labelledby="six">
-    <nav class="pick" aria-labelledby="six"><h2 id="six">Six tools inside the vault</h2>
-      <ul><li><a href="#hashing" aria-current="true"><span>Hashing</span><i>Hash</i></a></li><li><a href="#encoder"><span>Encoder</span><i>Encode</i></a></li><li><a href="#aes"><span>AES Vault</span><i>AES</i></a></li><li><a href="#ciphers"><span>Ciphers</span><i>Cipher</i></a></li><li><a href="#passwords"><span>Passwords</span><i>Pass</i></a></li><li><a href="#rsa"><span>RSA Keys</span><i>RSA</i></a></li></ul></nav>
+  <header class="bar grid"><a class="brand" href="index.html">CipherVault</a><nav aria-label="Primary"><a href="toolkit.html">Toolkit</a><a href="learn.html">Learn</a><a href="news.html">News</a>
+    <button class="sound" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 7.5h3L10.5 4v12L6 12.500H3z"/><path d="m13.500 7.500 4 5m0-5-4 5"/></svg><span>Sound off</span></button></nav></header>
+  <section class="grid chamber" aria-labelledby="six">
+    <h2 class="sr" id="six">Six tools inside the vault</h2>
     <div class="front" data-front></div>
-    <article class="tool" id="hashing">
-      <h3>Hashing</h3>
+    <article class="tool" id="hashing" aria-labelledby="t-hashing">
+      <h3 id="t-hashing">Hashing</h3>
       <p class="what">Crushes any message into 64 characters that cannot be turned back</p>
-      <dl><div class="said"><dt>Your message</dt><dd data-message>Meet me at the north gate at nine, bring the key</dd></div>
-      <div><dt>Its SHA-256 fingerprint</dt><dd class="result"></dd></div></dl>
+      <div class="field"><label for="m-hashing">Your message</label><input id="m-hashing" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-msg></div>
+      <dl><div><dt>Its SHA-256 fingerprint</dt><dd class="result mono" data-out></dd></div></dl>
+      <div class="act"><p class="say" data-say></p></div>
       <a class="btn main" href="toolkit.html" aria-label="Open tool: Hashing">Open tool</a>
     </article>
+    <article class="tool" id="encoder" aria-labelledby="t-encoder">
+      <h3 id="t-encoder">Encoder</h3>
+      <p class="what">Cuts the same bits into new groups and writes them as Base64</p>
+      <div class="field"><label for="m-encoder">Your message</label><input id="m-encoder" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-msg></div>
+      <dl><div><dt>In Base64</dt><dd class="result mono wrap" data-out></dd></div></dl>
+      <div class="act"><p class="say">Point at a letter to light up its bits</p><p class="mono bits" data-bits></p></div>
+      <a class="btn main" href="toolkit.html" aria-label="Open tool: Encoder">Open tool</a>
+    </article>
+    <article class="tool" id="aes" aria-labelledby="t-aes">
+      <h3 id="t-aes">AES Vault</h3>
+      <p class="what">Locks the message so that only its key can open it</p>
+      <div class="field"><label for="m-aes">Your message</label><input id="m-aes" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-msg></div>
+      <dl><div><dt>Locked with AES-256-GCM</dt><dd class="result mono wrap" data-out></dd></div></dl>
+      <div class="act"><div class="row"><button class="btn quiet" type="button">Tamper with one byte</button><button class="btn quiet" type="button">Open the lock</button></div><p class="say" data-say></p></div>
+      <a class="btn main" href="toolkit.html" aria-label="Open tool: AES Vault">Open tool</a>
+    </article>
+    <article class="tool" id="ciphers" aria-labelledby="t-ciphers">
+      <h3 id="t-ciphers">Ciphers</h3>
+      <p class="what">Turns the dial to swap every letter for one further along the alphabet</p>
+      <div class="field"><label for="m-ciphers">Your message</label><input id="m-ciphers" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-msg></div>
+      <dl><div><dt>Shifted by <span data-n>3</span></dt><dd class="big" data-out></dd></div></dl>
+      <div class="act"><label class="turn">Turn the dial<input type="range" min="0" max="25" value="3"></label></div>
+      <a class="btn main" href="toolkit.html" aria-label="Open tool: Ciphers">Open tool</a>
+    </article>
+    <article class="tool" id="passwords" aria-labelledby="t-passwords">
+      <h3 id="t-passwords">Passwords</h3>
+      <p class="what">Ignores your message and spins up a random password</p>
+      
+      <dl><div><dt>New password</dt><dd class="result mono" data-out></dd></div></dl>
+      <div class="act"><button class="btn quiet" type="button">Pull the lever</button><p class="say">12 random characters from a set of 64: 72 bits</p></div>
+      <a class="btn main" href="toolkit.html" aria-label="Open tool: Passwords">Open tool</a>
+    </article>
+    <article class="tool" id="rsa" aria-labelledby="t-rsa">
+      <h3 id="t-rsa">RSA Keys</h3>
+      <p class="what">One key locks the message, and only its partner opens it</p>
+      <div class="field"><label for="m-rsa">Your message</label><input id="m-rsa" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-msg></div>
+      <dl><div><dt>Locked with the public key</dt><dd class="result mono wrap" data-out></dd></div></dl>
+      <div class="act"><div class="row"><button class="btn quiet" type="button">Try a wrong key</button><button class="btn quiet" type="button">Use the private key</button></div><p class="say" data-say></p></div>
+      <a class="btn main" href="toolkit.html" aria-label="Open tool: RSA Keys">Open tool</a>
+    </article>
+    <nav class="pick" aria-labelledby="six"><ul><li><a href="#hashing">Hashing</a></li><li><a href="#encoder">Encoder</a></li><li><a href="#aes">AES Vault</a></li><li><a href="#ciphers">Ciphers</a></li><li><a href="#passwords">Passwords</a></li><li><a href="#rsa">RSA Keys</a></li></ul></nav>
   </section>
 </main>
 </body>
