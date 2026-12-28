@@ -1,6 +1,6 @@
 # The chamber: stills, plan and numbers
 
-Second round of stills. Nothing moves yet, and the buttons in the stills do not work yet.
+The approved stills. Hashing now moves in `home-next.html`, see `hashing.md`. The buttons in the stills do not work.
 Every result shown is really computed in the browser (`assets/home-next/work.js`). Nothing is sent or stored.
 
 Open `chamber-still.html` and add `#hashing`, `#encoder`, `#aes`, `#ciphers`, `#passwords` or `#rsa`.

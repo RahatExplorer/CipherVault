@@ -28,10 +28,30 @@ is why scrolling back is an exact reverse.
 | Bolts pull back | Unlocked | Scroll | 33-44%, 0.5% apart |
 | Door comes forward, then swings | Open | Scroll | 40-48%, 44-66% |
 | Shutter blades part | You may come in | Scroll | 62-74%, 0.5% apart |
-| Byte-wide bus drops into a bay | This tool is being given data | Scroll | 76-94%, left to right |
-| Tool closes into shape | Ready | Scroll | 80-99%, 1.2% apart |
-| Tool plays its own action | What the tool does | Hover or focus | about 0.4 s |
 | Reflections slide over the steel | You moved the mouse | Mouse | follows, about 0.3 s |
+
+## In the chamber
+
+100% is where the camera reaches Hashing. The turn uses the scroll after that.
+
+| Move | Means | Driven by | Range |
+|---|---|---|---|
+| Letters leave the seams and form a line | These bytes were your message | Scroll | 55-70% |
+| The line rises over the press as the camera enters | The message comes in with you | Scroll | 67-82% |
+| Letters fall into the press | It is being read | Time | first 2.1 s, starts at 86% |
+| Ram rises slowly, then drops | All of it is crushed at once | Time | drop takes 0.1 s |
+| Letters flatten when the ram touches them | It cannot be undone | Time | same moment |
+| Fingerprint appears from the front round both sides | The result | Time | 1.1 s |
+| One changed letter glows and falls again | This is what you changed | Typing | whole strike 1.5 s |
+| The ring of machines turns | Next tool | Scroll | 100-132% |
+
+The press has its own clock, because a slam cannot follow a slow finger. It takes 3.3 seconds, then stops.
+Scroll back below 80% and it runs backwards. Scroll on and it finishes out of sight; it never holds the page.
+
+While someone types, the ram waits at the top and strikes 0.2 s after the last key. New text replaces waiting text, so there is no queue.
+
+The turn uses its own curve: slow start, slow stop, then a small rock against the stop (under 1%).
+Encoder pushes the press out of the front, so one machine is always there.
 
 ## Rules
 
