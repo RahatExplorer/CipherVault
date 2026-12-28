@@ -58,11 +58,11 @@ async function start(){
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=true;
   root.classList.add('live');
   const lite=innerWidth<1024||matchMedia('(pointer:coarse)').matches;
-  const camera=new THREE.PerspectiveCamera(FOV,1,.1,110),door=new THREE.PerspectiveCamera(),mark=t=>marksT.push([t,Math.round(performance.now())]),marksT=[];mark('three');camera.layers.enable(1);const vault=buildVault(THREE,renderer,lite),post=makePost(THREE,renderer),tape=new Tape();
+  const camera=new THREE.PerspectiveCamera(FOV,1,.1,110),door=new THREE.PerspectiveCamera();camera.layers.enable(1);const vault=buildVault(THREE,renderer,lite),post=makePost(THREE,renderer),tape=new Tape();
   await Promise.all([document.fonts.load('600 20px "Martian Mono"','0123456789abcdef'),document.fonts.load('600 20px Archivo'),document.fonts.ready]);
   await new Promise(r=>setTimeout(r));                          // let the page answer between the two big steps
-  mark('vault+fonts');const hall=buildHall(THREE,renderer,lite),sound=soundSwitch($('.sound'));let slammed=-9,clock=0;
-  mark('hall');const press=new Press(p=>{slammed=clock;panel.show(p.cur,true);sound.slam();});
+  const hall=buildHall(THREE,renderer,lite),sound=soundSwitch($('.sound'));let slammed=-9,clock=0;
+  const press=new Press(p=>{slammed=clock;panel.show(p.cur,true);sound.slam();});
   const tan=Math.tan(FOV*Math.PI/360);
 
   /* quality: five levels, only ever goes down. The floor's mirror image is the first thing to go */
@@ -119,7 +119,7 @@ async function start(){
   let byKey=false;addEventListener('keydown',e=>byKey=e.key==='Tab');addEventListener('pointerdown',()=>byKey=false);
   hero.addEventListener('focusin',()=>{if(progress()>.02&&byKey)goTo(0);});
   const STOPS=[S.HASH,S.ENC],inView=i=>i?progress()>S.TURN1-.02:progress()>S.IN+.03&&progress()<S.TURN0+.02;
-  const visit=i=>goTo(STOPS[i],progress()>.8&&track.getBoundingClientRect().bottom>H-2?2500:0);
+  const visit=i=>goTo(STOPS[i],progress()>.8&&track.getBoundingClientRect().bottom>H-2?(byKey?1100:2500):0);
   tools.forEach((t,i)=>t.addEventListener('focusin',()=>{if(byKey&&!inView(i))visit(i);}));
   pick.addEventListener('focusin',()=>{if(byKey&&progress()<S.IN+.03)goTo(S.HASH);});
   names.slice(0,2).forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();visit(i);if(byKey||e.detail===0)tools[i].focus({preventScroll:true});}));
@@ -136,7 +136,7 @@ async function start(){
 
   /* ---- loop: draws only while something changes ---- */
   let raf=0,last=0,visible=true,acc=0,n=0,drawn='',hidden=null,at=-1,ringWas=0,bolted=0;
-  const stats=window.__stage={marksT,frames:[],renderer,camera,vault,hall,press,tape,sound,goTo,S,get p(){return p;},get level(){return level;},set level(x){level=x;applyQuality();wake();},get running(){return !!raf;},get mirror(){return mirror;},draws:0,hold:false};
+  const stats=window.__stage={frames:[],renderer,camera,vault,hall,press,tape,sound,goTo,S,get p(){return p;},get level(){return level;},set level(x){level=x;applyQuality();wake();},get running(){return !!raf;},get mirror(){return mirror;},draws:0,hold:false};
   const show=(e,k)=>{e.style.opacity=k;e.classList.toggle('show',k>.5);};
   function apply(){
     let ringHeat=0;for(const h of heat)ringHeat+=h;ringHeat=Math.min(1,ringHeat/12);
@@ -189,7 +189,7 @@ async function start(){
 
   vault.drawGlyphs();if(job)press.set(job);hall.letters(press.cur?.letters??[]);resize();hall.encoder(message);
   /* compile and upload everything before the first frame, so scrolling never stalls */
-  const tmp=p;for(const q of [0,.3,.55,.58,.7,.8,.95,1.08,1.2]){p=q;press.c=q>.9?2.5:0;apply();if(!q){renderer.setRenderTarget(post.target);await Promise.all([renderer.compileAsync(vault.scene,door),renderer.compileAsync(hall.scene,camera),renderer.compileAsync(hall.air,camera)]);}draw(q);mark(q);await new Promise(r=>setTimeout(r));}
+  const tmp=p;for(const q of [0,.3,.55,.58,.7,.8,.95,1.08,1.2]){p=q;press.c=q>.9?2.5:0;apply();if(!q){renderer.setRenderTarget(post.target);await Promise.all([renderer.compileAsync(vault.scene,door),renderer.compileAsync(hall.scene,camera),renderer.compileAsync(hall.air,camera)]);}draw(q);await new Promise(r=>setTimeout(r));}
   p=tmp;press.c=0;hidden=null;
   new ResizeObserver(()=>{resize();wake();}).observe(stage);
   ready=true;wake();

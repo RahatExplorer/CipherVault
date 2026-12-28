@@ -32,7 +32,7 @@ export function buildHall(THREE,renderer,lite){
       const near=Math.atan2(3.25,RING-2.1),nr=Math.hypot(3.25,RING-2.1);
       const a=phone?[0,near,2.3,Math.PI,-2.3,-near]:[0,find(low?.845:.868,1,low?2.1:1.65),find(.765,1.65,2.5),find(.675,2.1,2.8),find(.6,2.5,3.1),find(.325,-3.1,-2.2)];
       const mz=phone?RING-3.2:RING-5,spot=(X,Y)=>{const p=new V3(X/W*2-1,1-Y/H*2,.5).unproject(cam).sub(cam.position);return p.multiplyScalar((mz-cam.position.z)/p.z).add(cam.position);};
-      return{pos:cam.position.clone(),q:cam.quaternion.clone(),fov,ox,oy,tan,a,r:a.map((_,i)=>phone&&(i===1||i===5)?nr:RING),mid:phone?spot(W/2,88):spot(W*.6,H*.17),wide:(phone?W-56:W*.52)*(cam.position.z-mz)*2*tan/H};});
+      return{pos:cam.position.clone(),q:cam.quaternion.clone(),fov,ox,oy,tan,a,r:a.map((_,i)=>phone&&(i===1||i===5)?nr:RING),mid:phone?spot(W/2,W>=600?104:H<=640?72:88):spot(W*.6,H*.17),wide:(phone?Math.min(W-56,480):W*.52)*(cam.position.z-mz)*2*tan/H};});
     letters(said,true);
   }
 
@@ -114,7 +114,7 @@ export function buildHall(THREE,renderer,lite){
       if(pour&&x<1&&f>.9&&(!one||from<4)){const k0=(one?from/4:rank[i])*(edit?.3:.5),h=lin(x,.02+k0,(edit?.42:.36)+k0);
         if(h>0&&h<1){const q=h*h*(2.6-1.6*h);pt.set(mid.x+Math.sin(a)*arcR,mid.y+l.y*size,mid.z+(1-Math.cos(a))*arcR);
           c1.copy(pt).lerp(mouth,.2);c1.y=pt.y-(pt.y-mouth.y)*.25;c2.copy(mouth);c2.y+=(pt.y-mouth.y)*.55;
-          const o=1-q,b0=o*o*o,b1=3*o*o*q,b2=3*o*q*q,b3=q*q*q,w=mix(size*.8,.3,q)*(1-.5*glide(q,.9,1));
+          const o=1-q,b0=o*o*o,b1=3*o*o*q,b2=3*o*q*q,b3=q*q*q,w=mix(size*(phone?.62:.8),phone?.2:.3,q)*(1-.5*glide(q,.9,1));
           flying.put(l.ch,pt.x*b0+c1.x*b1+c2.x*b2+mouth.x*b3,pt.y*b0+c1.y*b1+c2.y*b2+mouth.y*b3,pt.z*b0+c1.z*b1+c2.z*b2+mouth.z*b3,-a*o,w,w,glide(h,.05,.28)*(1-glide(h,.93,1))*.9*(1-glide(t,0,.08)),0,(l.x>0?-1:1)*.5*Math.sin(q*3.1));}}
     }
     flying.end();
