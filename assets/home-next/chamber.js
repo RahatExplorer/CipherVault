@@ -17,10 +17,11 @@ export function buildChamber(THREE,renderer,lite){
   const wallM=k.steel('#4c575d',.6),ribM=k.steel('#59656b',.5),dark=new THREE.MeshStandardMaterial({color:'#090c0e',roughness:.8,metalness:.4});wallM.envMapIntensity=.16;ribM.envMapIntensity=.22;
   const room=new THREE.Group();scene.add(room);
   add(new THREE.CylinderGeometry(R+.5,R+.5,TOP+3,128,1,true),new THREE.MeshStandardMaterial({color:'#070a0c',roughness:.9,side:THREE.BackSide}),room,0,TOP/2,0);
-  const course=(y,h,n,off,r=R)=>{const g=arc(r,r+.35,n,.07,h-.05,.035,8).rotateX(-Math.PI/2);inst(g,wallM,room,n,(o,i)=>{o.position.y=y;o.rotation.y=(i+off)/n*TAU;});
+  /* door: plates left out where the passage comes in, always behind the camera once inside */
+  const course=(y,h,n,off,door=false,r=R)=>{const list=[];for(let i=0;i<n;i++){const d=Math.abs((i+off)/n*TAU-TAU*.75);if(!door||d>.3)list.push(i+off);}const c=list.length;const g=arc(r,r+.35,n,.07,h-.05,.035,8).rotateX(-Math.PI/2);inst(g,wallM,room,c,(o,i)=>{o.position.y=y;o.rotation.y=list[i]/n*TAU;});
     /* four bolts on every plate */
-    const b=new THREE.CylinderGeometry(.045,.045,.04,10).rotateZ(Math.PI/2);inst(b,ribM,room,n*4,(o,i)=>{const a=((i>>2)+off+(i&1?.44:-.44))/n*TAU;o.position.set(Math.cos(a)*(r-.01),y+(i&2?h-.2:.15),-Math.sin(a)*(r-.01));o.rotation.y=a;}).layers.set(1);};
-  course(.7,2.2,20,0);course(2.95,2.2,20,.5);course(6.1,1.9,20,0);course(8.05,1.9,20,.5);
+    const b=new THREE.CylinderGeometry(.045,.045,.04,10).rotateZ(Math.PI/2);inst(b,ribM,room,c*4,(o,i)=>{const a=(list[i>>2]+(i&1?.44:-.44))/n*TAU;o.position.set(Math.cos(a)*(r-.01),y+(i&2?h-.2:.15),-Math.sin(a)*(r-.01));o.rotation.y=a;}).layers.set(1);};
+  course(.7,2.2,20,0,true);course(2.95,2.2,20,.5,true);course(6.1,1.9,20,0);course(8.05,1.9,20,.5);
   /* rings that show the curve: skirting, gallery, cornice */
   const ring=(y,h,d)=>add(turned([[R+.3,y+h],[R-d+.05,y+h],[R-d,y+h-.05],[R-d,y+.05],[R-d+.05,y],[R+.3,y]].reverse()),ribM,room);
   ring(0,.3,.5);ring(.3,.34,.24);ring(5.2,.3,.6);ring(5.56,.46,.2);ring(10,.24,.4);ring(10.3,.6,.95);
@@ -38,16 +39,16 @@ export function buildChamber(THREE,renderer,lite){
     for(const r of [3.1,3.3,6.4,12.6,12.9,17])line(w,c,()=>fx.arc(0,0,r*u,0,TAU));
     for(let i=0;i<24;i++){const a=i/24*TAU+.06;line(w,c,()=>{fx.moveTo(Math.cos(a)*12.9*u,Math.sin(a)*12.9*u);fx.lineTo(Math.cos(a)*R*u,Math.sin(a)*R*u);});}
     for(let i=0;i<12;i++){const a=i/12*TAU+.13;line(w,c,()=>{fx.moveTo(Math.cos(a)*3.3*u,Math.sin(a)*3.3*u);fx.lineTo(Math.cos(a)*12.6*u,Math.sin(a)*12.6*u);});}}
-  const ft=new THREE.CanvasTexture(fc);ft.anisotropy=16;
+  const ft=new THREE.CanvasTexture(fc);ft.anisotropy=16;ft.onUpdate=()=>{ft.onUpdate=null;fc.width=fc.height=1;};   // the graphics card has it now, free the copy
   const mirror={tex:{value:null},mat:{value:new THREE.Matrix4()},on:{value:1}};
   const floorM=new THREE.MeshStandardMaterial({color:'#161c20',map:ft,roughness:.62,metalness:.7,envMap:env,envMapIntensity:.12});
   floorM.onBeforeCompile=s=>{Object.assign(s.uniforms,{mTex:mirror.tex,mMat:mirror.mat,mOn:mirror.on});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 mMat;varying vec4 mUv;varying vec3 mW;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 mq=modelMatrix*vec4(transformed,1.);mW=mq.xyz;mUv=mMat*mq;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D mTex;uniform float mOn;varying vec4 mUv;varying vec3 mW;')
-      .replace('#include <opaque_fragment>',`if(mOn>.5){vec2 q=mUv.xy/mUv.w;vec3 c=vec3(0.);float t=0.;
+      .replace('#include <opaque_fragment>',`if(mOn>0.){vec2 q=mUv.xy/mUv.w;vec3 c=vec3(0.);float t=0.;
         for(int i=0;i<16;i++){float f=(float(i)+.5)/16.,a=float(i)*2.39996;vec2 o=vec2(cos(a)*.45,sin(a)*1.5)*sqrt(f)*.011;float w=1.-f*.6;c+=min(textureLod(mTex,q+o,1.6).rgb,vec3(.42))*w;t+=w;}
         float g=texture2D(map,vMapUv).r;vec3 V=normalize(cameraPosition-mW);float F=.2+.6*pow(1.-max(V.y,0.),4.);
-        outgoingLight+=c/t*F*smoothstep(.0,.55,g);}
+        outgoingLight+=c/t*F*smoothstep(.0,.55,g)*mOn;}
         #include <opaque_fragment>`);};
   const floor=add(new THREE.CircleGeometry(R,128).rotateX(-Math.PI/2),floorM,scene);floor.castShadow=false;
   /* the rails the machines ride on */

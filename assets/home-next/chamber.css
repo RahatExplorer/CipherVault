@@ -1,4 +1,5 @@
-/* The chamber: words on the left, the machine beside them, all six names along the bottom */
+/* The chamber: words on the left, the machine beside them, all six names along the bottom.
+   .room is the page with the stills, .live is the moving home page, without either it is a plain page. */
 .room{--margin:clamp(24px,3.8vw,112px);--max:100%;position:relative;height:100svh;min-height:600px;overflow:hidden}
 .room canvas{position:absolute;inset:0;width:100%;height:100%}
 .room .bar{position:absolute}
@@ -7,15 +8,17 @@
 .sound{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;padding:0;font:inherit;font-size:15px;color:var(--ink);background:none;border:0;cursor:pointer}
 .sound svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 .sound:hover span{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
-.chamber{position:relative;height:100%;grid-template-rows:minmax(0,1fr) auto;padding-top:var(--bar);z-index:1}
+.chamber{--margin:clamp(24px,3.8vw,112px);--max:100%;position:relative;z-index:1}
+.room .chamber,.live .chamber{height:100%;grid-template-rows:minmax(0,1fr) auto;padding-top:var(--bar)}
 .front{grid-column:4/span 5;grid-row:1;height:62svh;align-self:end;margin-bottom:2.5svh;pointer-events:none}
-.tool{grid-column:1/span 3;grid-row:1;align-self:center;display:none}
-.tool.now{display:block}
+.tool{grid-column:1/span 3;grid-row:1;align-self:center;outline:0}
+.room .tool{display:none}
+.room .tool.now{display:block}
 .tool h3{margin:0;font-size:clamp(32px,2.9vw,76px);line-height:1;font-weight:560;font-stretch:125%;letter-spacing:-.02em;white-space:nowrap}
 .tool .what{font-size:clamp(16px,.94vw,24px);line-height:1.5;margin-top:var(--s4);text-wrap:balance}
 .tool .field{margin-top:var(--s6)}
 .tool .field label,.tool dt,.tool .turn{display:block;font-size:clamp(14px,.74vw,19px);line-height:1.5;color:var(--ink-2)}
-.tool .field input{width:100%;height:clamp(44px,2.2vw,60px);margin-top:var(--s1);padding:0 var(--s3);font:inherit;font-size:clamp(16px,.82vw,21px);color:var(--ink);background:#0a0e10;border:1px solid var(--edge);border-radius:var(--r)}
+.tool .field input{display:block;width:100%;height:clamp(44px,2.2vw,60px);margin-top:var(--s1);padding:0 var(--s3);font:inherit;font-size:clamp(16px,.82vw,21px);color:var(--ink);background:#0a0e10;border:1px solid var(--edge);border-radius:var(--r)}
 .tool dl{margin:var(--s5) 0 0}
 .tool dd{margin:var(--s1) 0 0}
 .mono{font:500 clamp(15px,.98vw,25px)/1.55 "Martian Mono",monospace;font-stretch:87.5%}
@@ -39,11 +42,12 @@
 .pick a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--ink)}
 @media(max-width:1023px){
   .bar nav a{font-size:15px}
-  .chamber{grid-template-rows:minmax(0,1fr) auto auto}
-  .chamber::before{content:"";position:absolute;inset:auto calc(-1*var(--margin)) 0;height:42%;background:linear-gradient(transparent,rgb(8 11 13/.92) 26%)}  /* one machine only behind the words here */
+  .chamber{--margin:32px}
+  .room .chamber,.live .chamber{grid-template-rows:minmax(0,1fr) auto auto}
+  .room .chamber::before,.live .chamber::before{content:"";position:absolute;inset:auto calc(-1*var(--margin)) 0;height:42%;background:linear-gradient(transparent,rgb(8 11 13/.92) 26%)}  /* one machine only behind the words here */
   .front{grid-column:1/-1;height:auto;align-self:stretch;margin:132px 0 8px}
   .tool{grid-column:1/-1;grid-row:2;z-index:1}
-  .tool.now{display:grid;grid-template-columns:1fr auto;column-gap:var(--s4);align-items:center}
+  .room .tool.now,.live .tool{display:grid;grid-template-columns:1fr auto;column-gap:var(--s4);align-items:center}
   .tool h3{font-size:30px}
   .tool .what,.tool .field,.tool dl,.act{grid-column:1/-1}
   .tool .what{font-size:15px;line-height:20px;margin-top:var(--s2)}
@@ -59,3 +63,53 @@
   .pick a{min-height:44px;font-size:16px;padding:0;margin:0}
 }
 @media(max-width:639px){.sound span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sound{min-width:44px;justify-content:flex-end}.bar nav,.room .bar nav{gap:var(--s4)}.room .brand{font-size:17px}}
+@media(max-width:639px){.chamber{--margin:24px}}
+
+@media(min-width:1024px) and (max-width:1700px){.tool .field input{font-size:15px;padding:0 10px;letter-spacing:-.012em}}
+
+/* ---- moving page ---- */
+@media(max-width:1023px){.live .chamber::before{opacity:var(--shade,0)}}
+.sound .on{display:none}.sound[aria-pressed=true] .on{display:inline}.sound[aria-pressed=true] .off{display:none}
+.sound[aria-pressed=false] span::after{content:" off"}.sound[aria-pressed=true] span::after{content:" on"}
+html:not(.live) .sound{display:none}                /* nothing moves there, so there is nothing to hear */
+.live .shot{display:none}
+.live .front{height:62svh}
+.live .chamber{pointer-events:none}
+.live .tool,.live .pick{opacity:0}
+.live .show{pointer-events:auto}
+.tool .field input:hover{border-color:var(--ink-2)}
+.tool .field input:focus{outline:2px solid var(--ink);outline-offset:2px;border-color:var(--ink)}
+.tool .field input::placeholder{color:var(--ink-2);opacity:1}
+.live .result i{transition:opacity .24s var(--ease)}
+.live .result i.wait{opacity:0;transition:none}
+.result i{font-style:normal}
+.result i.on{color:var(--data)}
+.act .say{min-height:1.5em}
+.needle{display:none}
+.live .pick{position:relative}
+.live .pick ul{grid-template-columns:repeat(6,1fr) auto}
+.live .pick .past a{color:var(--ink-2);padding:0}
+.live .pick a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+html:not(.live) .past{display:none}
+@media(min-width:1024px){
+  .live .needle{display:block;position:absolute;left:0;top:0;height:2px;width:100px;background:var(--ink);transform-origin:0 0}
+  .live .pick a[aria-current]{border-color:transparent}
+}
+@media(max-width:1023px){.live .front{height:auto}.live .pick ul{position:relative}}
+
+/* ---- still page: the same tools with a picture each. Everything works except the movement ---- */
+html:not(.live) .chamber{padding-block:var(--s9) 0;row-gap:var(--s9)}
+html:not(.live):not(.room) .front{display:none}
+html:not(.live) article.tool{grid-column:1/-1;grid-row:auto;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter)}
+html:not(.live) .chamber:has(.shot) article.tool{display:grid;align-items:start}
+html:not(.live) .chamber:has(.shot) .tool>*{grid-column:1/span 4}
+html:not(.live) .chamber:has(.shot) .tool>.shot{grid-column:5/-1;grid-row:1/span 7;width:100%;height:auto;border-radius:var(--r);align-self:center}
+html:not(.live) .chamber:has(.shot) .tool .btn{justify-self:start}
+html:not(.live) .chamber:has(.shot) .pick{grid-row:auto}
+@media(max-width:1023px){
+  html:not(.live) .chamber:has(.shot) .tool>*,html:not(.live) .chamber:has(.shot) .tool>.shot{grid-column:1/-1;grid-row:auto}
+  html:not(.live) .chamber:has(.shot) .tool>.shot{order:-1;margin-bottom:var(--s4)}
+  html:not(.live) .chamber:has(.shot) .tool .btn.main{grid-area:auto/1/auto/-1;margin-top:var(--s4)}
+}
+html:not(.js) .tool .field,html:not(.js) .tool dl,html:not(.js) .tool .act{display:none}
+@media(forced-colors:active){.shot{display:none}.tool .field input{background:Canvas}}

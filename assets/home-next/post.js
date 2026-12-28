@@ -27,14 +27,16 @@ export function makePost(THREE,renderer){
   let main,chain=[],on=true;
   const pass=(m,target)=>{quad.material=m;renderer.setRenderTarget(target);renderer.render(scene,cam);};
   return {
+    get target(){return main;},
     size(w,h,samples,bloom){
       main?.dispose();chain.forEach(c=>c.dispose());on=bloom;
       main=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples});
       chain=[];for(let i=0,a=w,b=h;i<5&&on;i++){a=Math.max(2,a>>1);b=Math.max(2,b>>1);chain.push(new THREE.WebGLRenderTarget(a,b,half));}
     },
-    render(s,c){
-      renderer.setRenderTarget(main);renderer.clear();renderer.render(s,c);
-      const auto=renderer.autoClear;renderer.autoClear=false;
+    /* list: [scene, camera] pairs. They share one depth buffer, so rooms join without a seam */
+    render(...list){
+      const auto=renderer.autoClear;renderer.setRenderTarget(main);renderer.autoClear=true;renderer.clear();renderer.autoClear=false;
+      for(let i=0;i<list.length;i+=2)renderer.render(list[i],list[i+1]);
       if(on){
         chain.forEach((r,i)=>{const src=i?chain[i-1]:main;down.uniforms.t.value=src.texture;down.uniforms.px.value.set(1/src.width,1/src.height);down.uniforms.first.value=i?0:1;pass(down,r);});
         for(let i=chain.length-1;i>0;i--){up.uniforms.t.value=chain[i].texture;up.uniforms.px.value.set(1/chain[i].width,1/chain[i].height);pass(up,chain[i-1]);}

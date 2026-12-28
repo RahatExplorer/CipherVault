@@ -1,16 +1,15 @@
-/* The vault: wall, door, passage and the room with the six tools.
+/* The vault: wall, door and passage. The chamber behind it is in hall.js.
    Everything that depends on the scroll is a pure function of p (0 to 1). */
 import {clamp,mix,lin,glide,heavy,kit,seams,tapeTexture,pathLength,STEP} from './parts.js';
-import {makeTools} from './tools3d.js';
 import {CELLS} from './cipher.js';
 
 const TAU=Math.PI*2,EIGHTH=TAU/8,HALF=EIGHTH/2;
-export const DATA='#8fdcff',BG='#0f1417',FOV=32,TOOL_Z=-21,END_Z=-11.9;
-const bump=(p,a,b,c,d)=>glide(p,a,b)*(1-glide(p,c,d));
+export const DATA='#8fdcff',BG='#0f1417',FOV=32;
+export const bump=(p,a,b,c,d)=>glide(p,a,b)*(1-glide(p,c,d));
 
 export function buildVault(THREE,renderer,lite){
   const scene=new THREE.Scene(),{N,grain,extrude,plate,arc,lathe,many}=kit(THREE,lite);
-  scene.background=new THREE.Color(BG).multiplyScalar(.55);scene.fog=new THREE.Fog(scene.background,16,46);
+  const back=scene.background=new THREE.Color(BG).multiplyScalar(.55);scene.fog=new THREE.Fog(back.clone(),16,46);
 
   /* ---- light in the room, baked for reflections: long soft strips, almost no colour ---- */
   {
@@ -116,22 +115,15 @@ export function buildVault(THREE,renderer,lite){
 
   /* ---- lights: a fixed number, so nothing recompiles while you scroll ---- */
   const key=new THREE.SpotLight('#f3f8ff',0,60,.5,.8,1.6);scene.add(key,key.target);
-  key.castShadow=true;key.shadow.mapSize.set(lite?1024:2048,lite?1024:2048);key.shadow.bias=-.0004;key.shadow.normalBias=.025;key.shadow.camera.near=3;key.shadow.camera.far=34;key.shadow.radius=3;
+  key.castShadow=true;key.shadow.autoUpdate=false;key.shadow.mapSize.set(lite?1024:2048,lite?1024:2048);key.shadow.bias=-.0004;key.shadow.normalBias=.025;key.shadow.camera.near=3;key.shadow.camera.far=34;key.shadow.radius=3;
   const fill=new THREE.PointLight('#dce8f0',0,14,1.6),dataA=new THREE.PointLight(DATA,0,7,1.9),dataB=new THREE.PointLight(DATA,0,7,1.9);scene.add(fill,dataA,dataB);
   scene.add(new THREE.HemisphereLight('#b9c8d0','#0b0f11',.35));
-
-  /* ---- tools ---- */
-  const tools=makeTools(THREE,{
-    body:new THREE.MeshStandardMaterial({color:'#9aa7ad',roughness:.52,metalness:1,envMapIntensity:1.7}),
-    accent:new THREE.MeshStandardMaterial({color:'#d0a052',roughness:.3,metalness:1}),
-    dark:new THREE.MeshStandardMaterial({color:'#39444a',roughness:.4,metalness:1,envMapIntensity:1.3})},lite);
-  tools.forEach(t=>{t.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true;});scene.add(t);});
 
   /* ---- things that depend on the page layout ---- */
   const live=tapeTexture(THREE,new Uint8Array(512)),stored=tapeTexture(THREE,new Uint8Array(512));
   let wall=null,L=null;const flows={};
   const drop=g=>{scene.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.isMesh&&o.material.isShaderMaterial)o.material.dispose();});};
-  function layout(v){                                // v: {U px per unit, port distance, turned, rows of bays}
+  function layout(v){                                // v: {U px per unit, port distance, turned}
     L=v;if(wall)drop(wall.g);wall={g:new THREE.Group()};scene.add(wall.g);
     const front=new THREE.Group();front.rotation.z=v.turned?Math.PI/2:0;wall.g.add(front);
     const P=v.port,GAP=.43,R=3.98,T=.3;
@@ -167,37 +159,12 @@ export function buildVault(THREE,renderer,lite){
     wall.g.add(D,Dh);door.attach?.(D);door.add(D,Dh);wall.door=[D,Dh];flows.door=[D,Dh];
     const tp=entry.map(([a,lane])=>({lane,up:[-Math.cos(a),-Math.sin(a),0],pts:[-1,-11].map(z=>[Math.cos(a)*2.79,Math.sin(a)*2.79,z])}));
     const Q=seams(THREE,tp,.08,stored,{color:DATA}),Qh=seams(THREE,tp.map(q=>({...q,pts:q.pts.map(([x,y,z])=>[x*.925,y*.925,z])})),.7,stored,{halo:.03,color:DATA});wall.g.add(Q,Qh);flows.bore=[Q,Qh];
-    room(v);
-  }
-  function room({bays}){
-    const g=wall.g,backZ=TOOL_Z-1.7,fall=[];
-    const w=bays[0].pitch,cols=[...new Set(bays.map(b=>+b.x.toFixed(3)))],x0=Math.min(...cols),x1=Math.max(...cols);
-    const at=z=>(END_Z-z)/(END_Z-TOOL_Z),kf=at(TOOL_Z+.65),kn=at(TOOL_Z-.2),kb=at(backZ);
-    /* steel gets darker towards the top, where the heading is */
-    const shade=(geo,y0)=>{const p=geo.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const y=p.getY(i)+y0,v=mix(1,.16,clamp((y+.7)/2.6));c.fill(v*v,i*3,i*3+3);}geo.setAttribute('color',new THREE.BufferAttribute(c,3));return geo;};
-    const tall=(ww,d,b)=>{const s=new THREE.BoxGeometry(ww,14,d,1,48,1).translate(0,0,d/2);return shade(grain(s),0);};
-    const fin=tall(.07,1.5),xs=[];for(let x=x0-w/2-w*6;x<=x1+w/2+w*6+.01;x+=w)xs.push(x);
-    inst(fin,M.bay,g,xs.length,(o,i)=>o.position.set(xs[i]*kn,0,TOOL_Z-1.7));
-    const back=tall(w*kb*.93,.16);
-    inst(back,M.bay,g,xs.length-1,(o,i)=>o.position.set((xs[i]+w/2)*kb,0,backZ-.16));
-    inst(new THREE.PlaneGeometry(w*kb*.93,.03),M.floor,g,(xs.length-1)*7,(o,i)=>o.position.set((xs[i/7|0]+w/2)*kb,-2.2+(i%7)*1.12,backZ+.004));
-    for(const b of bays){
-      const h=Math.max(.3,b.top-b.bottom);
-      add(plate(w*kf*.975,h,1.5,.025,.03),M.plinth,g,b.x*kf,b.top-h/2,TOOL_Z-.85);
-      add(plate(w*.5,.03,.5,.008,.01),M.dark,g,b.x*at(TOOL_Z),b.top+.012,TOOL_Z-.3);
-    }
-    cols.forEach(x=>{const list=bays.filter(b=>Math.abs(b.x-x)<.01),low=Math.min(...list.map(b=>b.top)),i=bays.indexOf(list[0]);
-      for(let k=0;k<8;k++)fall.push({lane:7-k,up:[0,0,1],s0:i*(bays.length>cols.length?1.6:.9),pts:[[x*kb+(k-3.5)*w*.052,5.2,0],[x*kb+(k-3.5)*w*.052,low,0]]});});
-    const F=seams(THREE,fall,w*.02,stored,{color:DATA}),Fh=seams(THREE,fall,w*.2,stored,{halo:.05,color:DATA});
-    F.position.z=backZ+.012;Fh.position.z=backZ+.05;g.add(F,Fh);flows.fall=[F,Fh];
-    wall.fallEnd=68+(Math.max(...fall.map(q=>q.s0))+5.2-Math.min(...bays.map(b=>b.top)))/STEP;wall.x0=x0;wall.x1=x1;
-    bays.forEach((b,i)=>{tools[i].position.set(b.x,b.y,TOOL_Z);tools[i].scale.setScalar(b.size);});
   }
   const clearDoor=()=>{if(wall?.door)wall.door.forEach(o=>{door.remove(o);o.geometry.dispose();o.material.dispose();});};
 
   /* ---- camera ---- */
   const cam={x:0,y:0,z:0};
-  function pose(camera,p,D,mx,my){
+  function pose(camera,p,D,mx,my,END_Z){          // END_Z: where the flight ends, inside the chamber
     /* comes in low and close from the left while the locks turn, then steps back to let the door swing */
     const fly=glide(p,.5,.88),k=1-fly,arc=glide(p,.08,.24)*(1-glide(p,.36,.52)),r=mix(D,D*.62,arc)-D*.12*glide(p,.1,.5)+bump(p,.4,.5,.52,.62)*1.1;
     const yaw=-.62*arc+mx*.055*k,pitch=-.2*arc+my*.03*k,cy=Math.cos(pitch);
@@ -208,8 +175,8 @@ export function buildVault(THREE,renderer,lite){
   }
 
   /* ---- everything that moves ---- */
-  const heads={door:-1,bore:-1,fall:-1};let shadowKey='';
-  function update({p,mx,my,tape,ringHeat,hot}){
+  const heads={door:-1,bore:-1};let shadowKey='';
+  function update({p,mx,my,tape,ringHeat}){
     /* locks: each ring starts off its line and turns onto it */
     ringB.rotation.z=-EIGHTH*2.5*(1-heavy(p,.08,.24,.03));
     ringC.rotation.z=EIGHTH*4.5*(1-heavy(p,.12,.27,.025));
@@ -220,34 +187,28 @@ export function buildVault(THREE,renderer,lite){
     /* stored bytes: collar to core, through the passage, into the bays */
     const on=stored.image.data.some(Boolean);
     const set=(k,h)=>flows[k].forEach(m=>{m.material.uniforms.head.value=on?h:-1;m.visible=true;});
-    heads.door=lin(p,.24,.37)*(64+21);heads.bore=lin(p,.5,.83)*(64+63);heads.fall=lin(p,.755,.94)*wall.fallEnd;
-    set('door',heads.door||-1);set('bore',heads.bore||-1);set('fall',heads.fall||-1);
+    heads.door=lin(p,.24,.37)*(64+21);heads.bore=lin(p,.5,.83)*(64+63);
+    set('door',heads.door||-1);set('bore',heads.bore||-1);
     flows.live.forEach(m=>{m.material.uniforms.head.value=tape.moving?tape.head:-1;});
     etch.material.uniforms.read.value=on&&p<.6?heads.door||-1:-1;etch.material.uniforms.shade.value=1-glide(p,.45,.6)*.6;
     /* light that the bytes throw on the steel */
     const core=on?bump(p,.255,.285,.355,.38):0;lens.material.emissiveIntensity=core*1.4;
     const c=tape.centre(wall.reach),q=c.at*wall.reach*STEP,u=Math.min(q,wall.P-3.4)-wall.P,typed=c.amount*(1-glide(p,.1,.2));
     const deep=mix(-4.6,-11,glide(p,.64,.75));       // stays in front of the shutter until it opens
-    const run=on?bump(p,.54,.6,.78,.83):0,falls=on?bump(p,.77,.82,.9,.94):0;
+    const run=on?bump(p,.54,.6,.78,.83):0;
     dataA.position.set(0,0,.9);dataA.intensity=core*4;
     if(typed>0){dataA.position.set(wall.turned?0:u,wall.turned?u:0,.5);dataA.intensity=typed*5*(1-glide(c.at,.55,1));}
     if(run>0){dataA.position.set(0,0,clamp(-1-(heads.bore-32)*STEP,deep,0));dataA.intensity=run*5;}
-    if(falls>0){dataA.position.set(mix(wall.x0,wall.x1,lin(p,.785,.925)),1.2,TOOL_Z+1.5);dataA.intensity=falls*11;}
     dataB.position.set(0,0,1.1);dataB.intensity=ringHeat*4*(1-glide(p,.1,.2));
     if(run>0){dataB.position.set(0,0,clamp(-1-heads.bore*STEP,deep,0));dataB.intensity=run*3;}
     /* plain light */
-    const inRoom=p>.62;
-    if(!inRoom){key.position.set(-5.5,7,10);key.target.position.set(.4,-.3,0);key.intensity=(wall.turned?320:430)*(1-glide(p,.5,.62));}
-    else{key.position.set(-3.4,6.4,-12);key.target.position.set(.4,-1.1,TOOL_Z);key.intensity=(wall.turned?300:430)*glide(p,.66,.94);}
+    key.position.set(-5.5,7,10);key.target.position.set(.4,-.3,0);key.intensity=(wall.turned?320:430)*(1-glide(p,.5,.62));
     fill.position.set(cam.x+.9,cam.y+1.5,Math.min(4,cam.z-.6));fill.intensity=mix(0,200,bump(p,.62,.73,.79,.9));
     scene.environmentRotation.set(my*.22,-mx*.4,0);scene.environmentIntensity=mix(.62,.8,glide(p,.5,.8))+.55*bump(p,.45,.54,.78,.88);
-    /* tools: open until their bytes land, then they close into shape */
-    tools.forEach((t,i)=>{const a=1-heavy(p,.8+i*.012,.925+i*.012,.05);
-      t.userData.act(a*1.25+hot[i]*(1-clamp(a)));t.rotation.set(.16-my*.1+Math.atan(t.position.y/9),-.3+mx*.22+a*.9-Math.atan(t.position.x/9)*.8,0);t.visible=p>.5;});
     door.visible=hinge.visible=p<.86;etch.visible=p<.7;
-    const sk=inRoom+'|'+(p<.05?0:p>.99?1:p.toFixed(4))+hot.map(x=>x.toFixed(2)).join()+(inRoom?mx.toFixed(2):'');
-    if(sk!==shadowKey){shadowKey=sk;key.shadow.needsUpdate=true;}
+    const sk=p<.05?0:p>.62?1:p.toFixed(4);if(sk!==shadowKey){shadowKey=sk;key.shadow.needsUpdate=true;}
+    if(scene.background&&p>.6)scene.background=null;else if(!scene.background&&p<=.6)scene.background=back;   // from here the chamber is what lies behind
   }
-  const relayout=v=>{clearDoor();layout(v);};
-  return {scene,tools,layout:relayout,pose,update,drawGlyphs,ringData,ringTex,live,stored,get reach(){return wall.reach;}};
+  const relayout=v=>{clearDoor();layout(v);shadowKey='';};
+  return {scene,layout:relayout,pose,update,drawGlyphs,ringData,ringTex,live,stored,get reach(){return wall.reach;}};
 }

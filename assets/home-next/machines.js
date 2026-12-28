@@ -90,7 +90,7 @@ export function press(k,m){
   add(new THREE.CircleGeometry(.17,48),m.plate,d,0,0,.024);put(new THREE.Mesh(new THREE.PlaneGeometry(.36,.36),k.mark(face)),d,0,0,.027);
   const nd=add(box(.16,.016,.01,.003,.004),m.brass,d,.03,.04,.045);nd.rotation.z=.9;
   screws(g,m,[...Array(12)].map((_,i)=>{const a=(i+.5)/12*TAU;return[Math.cos(a)*1.29,.27,Math.sin(a)*1.29];}),.045,'y');
-  g.userData={ram,gap:[1.04,1.36],throat:2.95,ring:[1.206,.44]};return g;
+  g.userData={ram,needle:nd,gap:[1.04,1.36],throat:2.95,ring:[1.206,.44]};return g;
 }
 
 /* Encoder: three letters on top become 24 bits, the bits are cut again into four groups of six,

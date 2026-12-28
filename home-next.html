@@ -12,16 +12,19 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230f1417'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23dfe6e8' stroke-width='4' stroke-dasharray='5.46 2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23dfe6e8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/home-next/grid.css">
 <link rel="stylesheet" href="assets/home-next/home.css">
+<link rel="stylesheet" href="assets/home-next/chamber.css">
 <link rel="preload" href="assets/home-next/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script type="module" src="assets/home-next/main.js"></script>
 </head>
 <body>
-<a class="skip" href="#tools">Skip to the six tools</a>
+<a class="skip" href="#tools">Skip to the list of tools</a>
 <header class="bar grid">
   <a class="brand" href="index.html">CipherVault</a>
-  <nav aria-label="Primary"><a href="toolkit.html">Toolkit</a><a href="learn.html">Learn</a><a href="news.html">News</a></nav>
+  <nav aria-label="Primary"><a href="toolkit.html">Toolkit</a><a href="learn.html">Learn</a><a href="news.html">News</a>
+    <button class="sound" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 7.5h3L10.5 4v12L6 12.500H3z"/><path class="off" d="m13.500 7.500 4 5m0-5-4 5"/><path class="on" d="M13 7.500a3.500 3.500 0 0 1 0 5M15.300 5.500a6.500 6.500 0 0 1 0 9"/></svg><span>Sound</span></button></nav>
 </header>
 <main>
+<p class="sr" role="status"></p>
 <div class="track" data-track>
   <div class="stage" data-stage>
     <picture class="still"><source media="(max-width:1023px)" srcset="assets/home-next/stills/hero-phone.jpg"><img src="assets/home-next/stills/hero-desktop.jpg" alt=""></picture>
@@ -37,27 +40,46 @@
           <input id="msg" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" aria-describedby="note" placeholder="Meet me at the north gate at nine, bring the key">
           <p class="hex" aria-hidden="true"></p>
           <p class="note" id="note">Encrypted in this tab with AES-256-GCM. Nothing you type is stored or sent.</p>
-          <p class="sr" role="status"></p>
         </form>
         <div class="actions"><a class="btn main" href="toolkit.html">Open the toolkit</a><a class="btn quiet" href="learn.html">Learn the concepts</a></div>
       </div>
       <div class="focus" data-focus></div>
-      <p class="hint">Scroll to unlock the vault</p>
+      <p class="hint">Scroll to unlock the vault, or <a href="#tools">skip to the tools</a></p>
     </section>
-    <section class="grid inside" id="tools" aria-labelledby="six" tabindex="-1">
-      <h2 id="six">Six tools inside the vault</h2>
-      <p class="sub">Each one does real work and explains what it is doing</p>
-      <ul class="tools">
-        <li><a href="toolkit.html"><span class="slot s1"></span><b>Hashing</b><small>Fingerprint any text</small></a></li>
-        <li><a href="toolkit.html"><span class="slot s2"></span><b>Encoder</b><small>Base64, hex, URL and binary</small></a></li>
-        <li><a href="toolkit.html"><span class="slot s3"></span><b>AES Vault</b><small>Lock a message with a passphrase</small></a></li>
-        <li><a href="toolkit.html"><span class="slot s4"></span><b>Ciphers</b><small>Caesar, Vigenère and more</small></a></li>
-        <li><a href="toolkit.html"><span class="slot s5"></span><b>Passwords</b><small>Score, generate and breach-check</small></a></li>
-        <li><a href="toolkit.html"><span class="slot s6"></span><b>RSA Keys</b><small>Encrypt and sign with a key pair</small></a></li>
-      </ul>
+    <section class="grid chamber" id="chamber" aria-labelledby="six">
+      <h2 class="sr" id="six">Inside the vault</h2>
+      <div class="front" data-front></div>
+      <article class="tool" id="hashing" aria-labelledby="t-hashing" tabindex="-1">
+        <h3 id="t-hashing">Hashing</h3>
+        <p class="what">Crushes any message into 64 characters that cannot be turned back</p>
+        <form class="field" novalidate><label for="m-hashing">Your message. Change one letter</label><input id="m-hashing" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key"></form>
+        <dl><div><dt>Its SHA-256 fingerprint</dt><dd class="result mono" data-print></dd></div></dl>
+        <div class="act"><p class="say" data-say></p></div>
+        <a class="btn main" href="toolkit.html" aria-label="Open tool: Hashing">Open tool</a>
+        <img class="shot" src="assets/home-next/stills/hashing.jpg" alt="" width="1280" height="800" loading="lazy">
+      </article>
+      <article class="tool" id="encoder" aria-labelledby="t-encoder" tabindex="-1">
+        <h3 id="t-encoder">Encoder</h3>
+        <p class="what">Cuts the same bits into new groups and writes them as Base64</p>
+        <dl><div><dt>Your message in Base64</dt><dd class="result mono wrap" data-b64></dd></div></dl>
+        <a class="btn main" href="toolkit.html" aria-label="Open tool: Encoder">Open tool</a>
+        <img class="shot" src="assets/home-next/stills/encoder.jpg" alt="" width="1280" height="800" loading="lazy">
+      </article>
+      <nav class="pick" aria-label="Tools in the vault"><ul><li><a href="#hashing">Hashing</a></li><li><a href="#encoder">Encoder</a></li><li><a href="#tool-aes">AES Vault</a></li><li><a href="#tool-ciphers">Ciphers</a></li><li><a href="#tool-passwords">Passwords</a></li><li><a href="#tool-rsa">RSA Keys</a></li><li class="past"><a href="#tools">Skip the chamber</a></li></ul><i class="needle" aria-hidden="true"></i></nav>
     </section>
   </div>
 </div>
+<section class="grid list" id="tools" aria-labelledby="all" tabindex="-1">
+  <h2 id="all">All six tools</h2>
+  <ul>
+    <li><a href="toolkit.html"><b>Hashing</b><span>Fingerprint any text</span></a></li>
+    <li><a href="toolkit.html"><b>Encoder</b><span>Base64, hex, URL and binary</span></a></li>
+    <li><a href="toolkit.html" id="tool-aes"><b>AES Vault</b><span>Lock a message with a passphrase</span></a></li>
+    <li><a href="toolkit.html" id="tool-ciphers"><b>Ciphers</b><span>Caesar, Vigenère and more</span></a></li>
+    <li><a href="toolkit.html" id="tool-passwords"><b>Passwords</b><span>Score, generate and breach-check</span></a></li>
+    <li><a href="toolkit.html" id="tool-rsa"><b>RSA Keys</b><span>Encrypt and sign with a key pair</span></a></li>
+  </ul>
+</section>
 </main>
 </body>
 </html>
