@@ -1,0 +1,17 @@
+/* One grid and one spacing scale for every page.
+   12 columns on desktop, 8 on tablet, 4 on phone. Every size is a step below.
+   Press G, or add #grid to the address, to see the columns. */
+:root{
+  --cols:12; --gutter:24px; --margin:48px; --max:1344px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --s7:48px; --s8:64px; --s9:96px; --s10:128px;
+  --bar:64px; --control:48px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+@media(max-width:1023px){:root{--cols:8;--margin:32px}}
+@media(max-width:639px){:root{--cols:4;--gutter:16px;--margin:24px}}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--gutter);
+  width:min(100% - 2*var(--margin),var(--max));margin-inline:auto}
+.grid-overlay{position:fixed;inset:0;z-index:99;pointer-events:none}
+.grid-overlay .grid{height:100%}
+.grid-overlay i{background:rgb(0 160 255/.16);outline:1px solid rgb(0 160 255/.5)}
