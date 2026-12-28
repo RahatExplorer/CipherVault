@@ -18,7 +18,7 @@ export function makeTools(THREE,{body,accent,dark},lite){
   }
   { // Encoder: eight blocks, eight bits in a byte. They separate
     const g=G(),b=[],geo=rounded(THREE,.78,.78,.78,.1,.05,lite?1:3);
-    for(let i=0;i<8;i++){const v=[i&1?1:-1,i&2?1:-1,i&4?1:-1];b.push([M(geo,[1,6].includes(i)?accent:body,g),v]);}
+    for(let i=0;i<8;i++){const v=[i&1?1:-1,i&2?1:-1,i&4?1:-1];b.push([M(geo,i===6?accent:body,g),v]);}
     g.userData.act=h=>b.forEach(([m,v])=>m.position.set(...v.map(c=>c*(.42+.16*h))));all.push(g);
   }
   { // AES Vault: a padlock. The shackle lifts

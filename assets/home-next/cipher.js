@@ -20,7 +20,7 @@ export function fit(text){
 /* A tape moves past the field at a steady speed. Each new byte is written at the head;
    the shader reads the tape to know which bits are where. It stops when it is empty. */
 export class Tape{
-  constructor(size=512){this.data=new Uint8Array(size);this.head=0;this.queue=null;this.qi=0;this.flying=[];this.rate=30;this.moving=false;this.dirty=false;}
+  constructor(size=512){this.data=new Uint8Array(size);this.head=0;this.queue=null;this.qi=0;this.flying=[];this.rate=40;this.moving=false;this.dirty=false;}
   send(bytes){this.queue=bytes;this.qi=0;this.moving=true;}
   /* reach: tape positions between the field and the vault */
   step(dt,reach,onLeave,onArrive){

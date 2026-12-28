@@ -190,7 +190,7 @@ export function buildVault(THREE,renderer,lite){
       for(let k=0;k<8;k++)fall.push({lane:7-k,up:[0,0,1],s0:i*(bays.length>cols.length?1.6:.9),pts:[[x*kb+(k-3.5)*w*.052,5.2,0],[x*kb+(k-3.5)*w*.052,low,0]]});});
     const F=seams(THREE,fall,w*.02,stored,{color:DATA}),Fh=seams(THREE,fall,w*.2,stored,{halo:.05,color:DATA});
     F.position.z=backZ+.012;Fh.position.z=backZ+.05;g.add(F,Fh);flows.fall=[F,Fh];
-    wall.fallEnd=64+(Math.max(...fall.map(q=>q.s0))+5.2-Math.min(...bays.map(b=>b.top)))/STEP;wall.x0=x0;wall.x1=x1;
+    wall.fallEnd=68+(Math.max(...fall.map(q=>q.s0))+5.2-Math.min(...bays.map(b=>b.top)))/STEP;wall.x0=x0;wall.x1=x1;
     bays.forEach((b,i)=>{tools[i].position.set(b.x,b.y,TOOL_Z);tools[i].scale.setScalar(b.size);});
   }
   const clearDoor=()=>{if(wall?.door)wall.door.forEach(o=>{door.remove(o);o.geometry.dispose();o.material.dispose();});};
@@ -220,7 +220,7 @@ export function buildVault(THREE,renderer,lite){
     /* stored bytes: collar to core, through the passage, into the bays */
     const on=stored.image.data.some(Boolean);
     const set=(k,h)=>flows[k].forEach(m=>{m.material.uniforms.head.value=on?h:-1;m.visible=true;});
-    heads.door=lin(p,.24,.37)*(64+17);heads.bore=lin(p,.5,.83)*(64+59);heads.fall=lin(p,.755,.94)*wall.fallEnd;
+    heads.door=lin(p,.24,.37)*(64+21);heads.bore=lin(p,.5,.83)*(64+63);heads.fall=lin(p,.755,.94)*wall.fallEnd;
     set('door',heads.door||-1);set('bore',heads.bore||-1);set('fall',heads.fall||-1);
     flows.live.forEach(m=>{m.material.uniforms.head.value=tape.moving?tape.head:-1;});
     etch.material.uniforms.read.value=on&&p<.6?heads.door||-1:-1;etch.material.uniforms.shade.value=1-glide(p,.45,.6)*.6;
@@ -237,7 +237,7 @@ export function buildVault(THREE,renderer,lite){
     if(run>0){dataB.position.set(0,0,clamp(-1-heads.bore*STEP,deep,0));dataB.intensity=run*3;}
     /* plain light */
     const inRoom=p>.62;
-    if(!inRoom){key.position.set(-5.5,7,10);key.target.position.set(.4,-.3,0);key.intensity=430*(1-glide(p,.5,.62));}
+    if(!inRoom){key.position.set(-5.5,7,10);key.target.position.set(.4,-.3,0);key.intensity=(wall.turned?320:430)*(1-glide(p,.5,.62));}
     else{key.position.set(-3.4,6.4,-12);key.target.position.set(.4,-1.1,TOOL_Z);key.intensity=(wall.turned?300:430)*glide(p,.66,.94);}
     fill.position.set(cam.x+.9,cam.y+1.5,Math.min(4,cam.z-.6));fill.intensity=mix(0,200,bump(p,.62,.73,.79,.9));
     scene.environmentRotation.set(my*.22,-mx*.4,0);scene.environmentIntensity=mix(.62,.8,glide(p,.5,.8))+.55*bump(p,.45,.54,.78,.88);
