@@ -1,24 +1,29 @@
-/* The chamber in motion. The scroll (s) places the camera, the message and the ring of machines;
-   the press has its own clock (press.js). Both are plain numbers, so everything also runs backwards. */
+/* The chamber in motion. The scroll (s) places the camera, the message and the ring of machines.
+   Each machine has its own clock. All of it is plain numbers, so everything also runs backwards. */
 import {clamp,mix,lin,glide} from './parts.js';
 import {buildChamber,RING} from './chamber.js';
 import {makeAtlas,makeInk,split} from './glyphs.js';
-import {ramAt,needleAt} from './press.js';
-import {encode} from './work.js';
+import {at,from as holds,to as leaves,COUNT} from './stops.js';
+import {pressAct} from './act-press.js';
+import {encoderAct} from './act-encoder.js';
 import {DATA} from './scene.js';
 const TAU=Math.PI*2,MAX=48,AXIS=2.95,JOIN=32.7;         // where the passage meets the wall: height, and distance between the two origins
-/* s: 0 to 1 is the opening. Then Hashing holds, the ring turns, Encoder holds */
-export const S={IN:.86,OUT:.8,HASH:.945,TURN0:1,TURN1:1.32,ENC:1.365,END:1.41};
-const VIEW=[{h:3.9,look:1.9,fov:38,turn:.24,mid:1.75,key:[-5,7.4,5.6,205],b:1.2},{h:1.5,look:2.15,fov:40,turn:-.36,mid:1.75,key:[5.2,7.2,5.4,185],b:1.4}];
-const FONT='600 92px Archivo',MONO='600 100px "Martian Mono"';
+/* a camera, a key light and a place for the blue light, for each machine */
+export const VIEW=[
+  {h:3.9,look:1.9,fov:38,turn:.24,mid:1.75,key:[-5,7.4,5.6,205],b:1.7},
+  {h:1.5,look:2.15,fov:40,turn:-.36,mid:1.75,key:[5.2,7.2,5.4,185],b:1.9},
+  {h:1.05,look:2.3,fov:44,turn:.42,mid:1.7,key:[-5.6,6.6,4.8,225],b:1.8},
+  {h:2.5,look:1.8,fov:34,turn:-.52,mid:1.75,key:[4.6,7.6,6,220],b:2.8},
+  {h:4.7,look:1.6,fov:36,turn:.34,mid:1.6,key:[-4.6,8,5.4,270],b:2.1},
+  {h:2,look:1.9,fov:36,turn:-.6,mid:1.6,key:[-4.4,6.6,6.2,170],b:1.6}];
+const FONT='600 92px Archivo',MONO='600 100px "Martian Mono"',QUIET=4;   // machine 4 makes passwords: the message is never there
 
-export function buildHall(THREE,renderer,lite){
-  const C=buildChamber(THREE,renderer,lite),{scene,machines,lights:L,mirror}=C,V3=THREE.Vector3;scene.background=null;C.dim(0,1);
+export async function buildHall(THREE,renderer,lite,rest){
+  const C=await buildChamber(THREE,renderer,lite,rest),{scene,machines,lights:L,mirror}=C,V3=THREE.Vector3;scene.background=null;machines.forEach((_,i)=>C.dim(i,1));
   L.key.shadow.autoUpdate=false;
-  const abc=makeAtlas(THREE,FONT),mono=makeAtlas(THREE,MONO),press=machines[0].body,P=press.userData,enc=machines[1],E=enc.body.userData;
+  const abc=makeAtlas(THREE,FONT),mono=makeAtlas(THREE,MONO);
   const air=new THREE.Scene(),flying=makeInk(THREE,abc,MAX*2,DATA);air.add(flying.mesh);          // drawn last, over both rooms
-  const crushed=makeInk(THREE,abc,40,DATA,true),ring=makeInk(THREE,mono,64,DATA,true);press.add(crushed.mesh,ring.mesh);
-  const eIn=makeInk(THREE,abc,3,DATA),eOut=makeInk(THREE,mono,220,DATA),eBand=makeInk(THREE,mono,40,DATA);enc.body.add(eIn.mesh,eOut.mesh);enc.g.add(eBand.mesh);
+  const tools={THREE,C,abc,mono,lite,ink:(atlas,n,front)=>makeInk(THREE,atlas,n,DATA,front)},acts=[pressAct,encoderAct].map((make,i)=>make({...tools,view:VIEW[i],...machines[i]}));
   let W=1,H=1,phone=false,views=[],msg=[],said=[],size=1,sizeTo=1,LINE=1,arcR=9,order=[],rank=[];
 
   /* ---- views and places, worked out from the page layout ---- */
@@ -29,8 +34,8 @@ export function buildHall(THREE,renderer,lite){
       cam.position.set(0,y,RING+Math.min(d,11.4));cam.lookAt(0,v.look-(v.h-v.look)*.35*(phone?.4:1),RING-2);cam.updateMatrixWorld();
       const f=new V3(0,v.mid,RING).project(cam),ox=(f.x+1)/2*W-(box.x+box.w/2),oy=(1-f.y)/2*H-(box.y+box.h/2);cam.setViewOffset(W,H,ox,oy,W,H);cam.updateProjectionMatrix();
       const sx=a=>new V3(Math.sin(a)*RING,1.5,Math.cos(a)*RING).project(cam).x*.5+.5,find=(x,lo,hi)=>{let b=lo,e=9;for(let a=lo;a<=hi;a+=.004){const q=Math.abs(sx(a)-x);if(q<e){e=q;b=a;}}return b;},low=W/H<1.8;
-      const near=Math.atan2(3.25,RING-2.1),nr=Math.hypot(3.25,RING-2.1);
-      const a=phone?[0,near,2.3,Math.PI,-2.3,-near]:[0,find(low?.845:.868,1,low?2.1:1.65),find(.765,1.65,2.5),find(.675,2.1,2.8),find(.6,2.5,3.1),find(.325,-3.1,-2.2)];
+      const near=Math.atan2(3.25,RING-2.1),nr=Math.hypot(3.25,RING-2.1),last=T===5;
+      const a=phone?[0,near,2.3,Math.PI,-2.3,-near]:[0,find(low?.845:.868,1,low?2.1:1.65),find(last?.785:.765,1.65,2.5),find(last?.705:.675,2.1,2.8),find(last?.632:.6,2.4,3.1),find(last?.308:.325,-3.1,-2.2)];
       const mz=phone?RING-3.2:RING-5,spot=(X,Y)=>{const p=new V3(X/W*2-1,1-Y/H*2,.5).unproject(cam).sub(cam.position);return p.multiplyScalar((mz-cam.position.z)/p.z).add(cam.position);};
       return{pos:cam.position.clone(),q:cam.quaternion.clone(),fov,ox,oy,tan,a,r:a.map((_,i)=>phone&&(i===1||i===5)?nr:RING),mid:phone?spot(W/2,W>=600?104:H<=640?72:88):spot(W*.6,H*.17),wide:(phone?Math.min(W-56,480):W*.52)*(cam.position.z-mz)*2*tan/H};});
     letters(said,true);
@@ -55,129 +60,96 @@ export function buildHall(THREE,renderer,lite){
     return busy;}
 
   /* ---- camera ---- */
-  const qa=new THREE.Quaternion(),v1=new V3(),v2=new V3(),mid=new V3(),fwd=new V3(),right=new V3(),upv=new V3();
-  const endZ=()=>views[0].pos.z-JOIN;
-  /* cam comes in with the opening's own flight and leaves with the chamber's view */
+  const qa=new THREE.Quaternion(),v1=new V3(),v2=new V3(),mid=new V3(),fwd=new V3(),right=new V3();
+  const endZ=()=>views[0].pos.z-JOIN,smooth=t=>glide(t,0,1);
+  /* cam comes in with the opening's own flight, then goes from view to view */
   function place(cam,s,offX,offY,mx,my){
-    const k=glide(s,.62,.88),t=glide(s,S.TURN0,S.TURN1),[a,b]=views,near=.55*lin(s,.84,S.TURN0)*(1-t)+.4*lin(s,S.TURN1,S.END);
-    cam.position.y+=AXIS+(a.pos.y-AXIS)*k;cam.position.z+=JOIN;
-    qa.copy(a.q).slerp(b.q,t);cam.quaternion.slerp(qa,k);
-    if(t>0){cam.position.lerp(v1.copy(b.pos).add(v2.set(mx*.22,my*.12,0)),t);}
-    cam.position.addScaledVector(cam.getWorldDirection(fwd),near-Math.sin(Math.PI*t)*1.7);   // a step back while the ring turns
+    const k=glide(s,.62,.88),q=at(s),t=smooth(q.t),a=views[q.j],b=views[Math.min(q.j+1,COUNT-1)],near=(q.j?.4:.55)*lin(s,q.j?holds(q.j):.84,leaves(q.j))*(1-t);
+    if(s<=1){cam.position.y+=AXIS+(a.pos.y-AXIS)*k;cam.position.z+=JOIN;}
+    else cam.position.lerpVectors(a.pos,b.pos,t).add(v2.set(mx*.22,my*.12,0));
+    qa.copy(a.q).slerp(b.q,t);if(s<=1)cam.quaternion.slerp(qa,k);else cam.quaternion.copy(qa);
+    cam.position.addScaledVector(cam.getWorldDirection(fwd),near-Math.sin(Math.PI*t)*.8);   // a step back while the ring turns
     cam.fov=mix(mix(32,a.fov,k),b.fov,t);const o=1-glide(s,.05,.2);
     cam.setViewOffset(W,H,-offX*o+mix(a.ox,b.ox,t)*k,-offY*o+mix(a.oy,b.oy,t)*k,W,H);cam.updateMatrixWorld();
   }
 
   /* ---- the ring of machines ---- */
-  const smin=(a,b,k)=>{const h=clamp(.5+.5*(b-a)/k);return mix(b,a,h)-k*h*(1-h);},GAP=.62;
-  /* a heavy ring: slow to start, slow to stop, then one small rock against the stop */
-  const roll=(s,d,l)=>{const x=lin(s,S.TURN0+d,S.TURN1-l),k=lin(x,0,.9),b=Math.sin(Math.PI*lin(x,.88,1));return k*k*(3-2*k)+.007*b*b*(x<1?1:0);};
+  const smin=(a,b,k)=>{const h=clamp(.5+.5*(b-a)/k);return mix(b,a,h)-k*h*(1-h);},GAP=.44;   // stands almost touch as they pass, so the middle is never empty
+  /* a heavy ring: slow to start, slow to stop, then one small rock against the stop. x: 0 to 1 */
+  const roll=(x,d=0,l=0)=>{x=lin(x,d,1-l);const k=lin(x,0,.9),b=Math.sin(Math.PI*lin(x,.88,1));return k*k*(3-2*k)+.007*b*b*(x<1?1:0);};
   let ringKey='',lastA=0;
-  function turn(s,cam){
-    const key=s<=S.TURN0?0:s>=S.TURN1?1:s;if(key===ringKey)return false;ringKey=key;
-    const [a,b]=views;
-    const lead=mix(a.a[1],b.a[0],roll(s,0,.03));                 // Encoder's angle: it pushes the press out of the front, so the front is never empty
-    machines.forEach((q,i)=>{const from=i,to=(i+5)%6,t=i===1?roll(s,0,.03):i?roll(s,.008*i,.04-.008*i):roll(s,.06,0);
-      let A=a.a[from],B=b.a[to];while(B>A)B-=TAU;
-      let an=mix(A,B,t);if(!i&&t<1)an=smin(an,lead-mix(Math.min(GAP,a.a[1]-.25),GAP,lin(s,S.TURN0,S.TURN0+.12)),.25);
-      const r=mix(a.r[from],b.r[to],clamp(t));q.g.position.set(Math.sin(an)*r,0,Math.cos(an)*r);
-      const face=(v,n)=>{const an=v.a[n],x=Math.sin(an)*v.r[n],z=Math.cos(an)*v.r[n];return n?Math.atan2(v.pos.x-x,v.pos.z-z)+(n%2?.3:-.3):null;};
-      let ra=face(a,from)??VIEW[0].turn,rb=face(b,to)??VIEW[1].turn;while(rb-ra>Math.PI)rb-=TAU;while(ra-rb>Math.PI)rb+=TAU;
+  function turn(s){
+    const {j,t:x}=at(s),key=j+':'+x;if(key===ringKey)return;ringKey=key;
+    const n=Math.min(j+1,COUNT-1),a=views[j],b=views[n],lead=mix(a.a[1],b.a[0],roll(x,0,.09));   // the next machine pushes the last one out of the front
+    machines.forEach((q,i)=>{const f=(i-j+6)%6,g=x?(f+5)%6:f,t=!x?0:f===1?roll(x,0,.09):f?roll(x,.025*f,.125-.025*f):roll(x,.52);                                 // the leaving machine is only pushed until it is out of the way, then goes to its place
+      let A=a.a[f],B=(x?b:a).a[g];while(B>A)B-=TAU;
+      let an=mix(A,B,t);if(!f&&x&&t<1)an=smin(an,lead-mix(Math.min(GAP,a.a[1]-.25),GAP,lin(x,0,.38)),.25);
+      const r=mix(a.r[f],(x?b:a).r[g],clamp(t));q.g.position.set(Math.sin(an)*r,0,Math.cos(an)*r);
+      const face=(v,m)=>{const an=v.a[m],X=Math.sin(an)*v.r[m],Z=Math.cos(an)*v.r[m];return m?Math.atan2(v.pos.x-X,v.pos.z-Z)+(m%2?.3:-.3):null;};
+      let ra=face(a,f)??VIEW[j].turn,rb=face(x?b:a,g)??VIEW[x?n:j].turn;while(rb-ra>Math.PI)rb-=TAU;while(ra-rb>Math.PI)rb+=TAU;
       q.g.rotation.y=mix(ra,rb,t);q.g.updateMatrixWorld(true);
-      const f=clamp(i===0?1-t:i===1?t:0);C.dim(i,mix(.7,1,f));q.rim.rimK.value=mix(.55,1.15,f);q.rim.rimD.value.set(mix(.55,.72,f),.5,mix(-.3,-.42,f)).normalize();});
-    lastA=roll(s,0,.03);return true;
+      const k=clamp(f===0?1-t:f===1&&x?t:0);C.dim(i,mix(.7,1,k));q.rim.rimK.value=mix(.55,1.15,k);q.rim.rimD.value.set(mix(.55,.72,k),.5,mix(-.3,-.42,k)).normalize();});
+    lastA=j+roll(x,0,.09);
   }
 
   /* ---- letters: born from the bytes in the passage, flown with the camera, gathered in the chamber ---- */
-  const mouth=new V3(),c1=new V3(),c2=new V3(),pt=new V3(),st=new V3();
-  function message(s,cam,run,jolt){
-    flying.begin();if(s<.55||!msg.length){flying.end();return;}
-    const t=glide(s,S.TURN0,S.TURN1),n=msg.length,v=views[0];mid.copy(v.mid).lerp(views[1].mid,t);
-    cam.getWorldDirection(fwd);right.set(1,0,0).applyQuaternion(cam.quaternion);upv.set(0,1,0).applyQuaternion(cam.quaternion);
+  const c1=new V3(),c2=new V3(),pt=new V3(),st=new V3(),mouth=new V3();
+  function message(s,cam,jolt){
+    flying.begin();const {j,t:x0}=at(s),t=smooth(x0);
+    const gone=j===QUIET?1-glide(x0,.3,.75):j===QUIET-1?glide(x0,.15,.6):0;
+    if(s<.55||!msg.length||gone===1){flying.end();return;}
+    const n=msg.length,v=views[0],dip=Math.sin(Math.PI*t)**2;mid.copy(views[j].mid).lerp(views[Math.min(j+1,COUNT-1)].mid,t);
+    mid.y-=dip*v.wide*.045;                                    // comes down between the two machines while they pass
+    const S1=views[j].wide/v.wide,S2=views[Math.min(j+1,COUNT-1)].wide/v.wide,big=size*mix(S1,S2,t)*(1+.08*dip),R=arcR*mix(S1,S2,t);
+    cam.getWorldDirection(fwd);right.set(1,0,0).applyQuaternion(cam.quaternion);
     /* in the passage: a line ahead of the camera that waits at the shutter until it opens */
     const z=smin(JOIN-5.4,cam.position.z-7,2.4),d1=cam.position.z-z,span=Math.min(3.5,2*.287*7*W/H*.8),s1=span/v.wide*size,lines=Math.min(...msg.map(l=>l.ty)),wideHalf=Math.max(1,...msg.map(l=>Math.abs(l.x)));
-    const c=run.c,x=clamp(c),pour=run.inside||c>0,edit=run.mode==='edit',job=run.cur,one=edit&&job?.at!==undefined,
-      hot=one?job.letters.slice(0,job.at).filter(q=>q!==' ').length:-1,lit=one?1-glide(c,2.3,3)*.6:0;   // one letter changed: it glows, and only it and its neighbours fall
-    mouth.set(0,P.throat-.1,0);press.localToWorld(mouth);
+    /* what the machine in front takes from the line: {x: 0 to 1, spread, fly: seconds as shares of x, hot, one, at(i): mouth} */
+    const act=acts[j],F=x0<.12&&s>S_IN?act?.fall?.():null,hot=F?.one?F.hot:-1,lit=F?.lit??0;
     for(let i=0;i<n;i++){
-      const l=msg[i],u=i/n,e=glide(s,.555+u*.05,.655+u*.05),side=(l.x/wideHalf)**2,f=glide(s,.672+side*.006,.81+side*.006),a=l.x*size/arcR,lane=((i*3)%8+.5)/8*TAU;
+      const l=msg[i],u=i/n,e=glide(s,.555+u*.05,.655+u*.05),side=(l.x/wideHalf)**2,f=glide(s,.672+side*.006,.81+side*.006),a=l.x*big/R,lane=((i*3)%8+.5)/8*TAU;
       /* seam -> line */
       st.set(Math.cos(lane)*2.55,AXIS+Math.sin(lane)*2.55,Math.min(JOIN-1.6,z+1.5+(i%5)*.5));
       pt.set(cam.position.x,0,z);pt.y=mix(AXIS,cam.position.y+fwd.y/Math.max(.2,-fwd.z)*d1,glide(s,.66,.8))-(lines/2)*s1;pt.x+=l.x*s1;pt.y+=l.y*s1;
       st.lerp(pt,e);
       /* line -> arc */
-      pt.set(mid.x+Math.sin(a)*arcR,mid.y+l.y*size,mid.z+(1-Math.cos(a))*arcR);
-      const y=Math.sin(Math.PI*f)*1.1,w=mix(s1,size,f);st.lerp(pt,f);st.y+=y+(jolt?Math.sin(jolt*26-Math.abs(a)*16)*Math.exp(-jolt*7-Math.abs(a)*2)*.07*clamp(jolt*20):0);
-      flying.put(l.ch,st.x,st.y,st.z,-a*f,w,w,glide(s,.55+u*.05,.59+u*.05)*l.g*mix(.85,1,f)*(i===hot?1+lit:1-lit*.35));
-      /* a copy falls into the press */
-      const from=Math.abs(i-hot);
-      if(pour&&x<1&&f>.9&&(!one||from<4)){const k0=(one?from/4:rank[i])*(edit?.3:.5),h=lin(x,.02+k0,(edit?.42:.36)+k0);
-        if(h>0&&h<1){const q=h*h*(2.6-1.6*h);pt.set(mid.x+Math.sin(a)*arcR,mid.y+l.y*size,mid.z+(1-Math.cos(a))*arcR);
-          c1.copy(pt).lerp(mouth,.2);c1.y=pt.y-(pt.y-mouth.y)*.25;c2.copy(mouth);c2.y+=(pt.y-mouth.y)*.55;
-          const o=1-q,b0=o*o*o,b1=3*o*o*q,b2=3*o*q*q,b3=q*q*q,w=mix(size*(phone?.62:.8),phone?.2:.3,q)*(1-.5*glide(q,.9,1));
-          flying.put(l.ch,pt.x*b0+c1.x*b1+c2.x*b2+mouth.x*b3,pt.y*b0+c1.y*b1+c2.y*b2+mouth.y*b3,pt.z*b0+c1.z*b1+c2.z*b2+mouth.z*b3,-a*o,w,w,glide(h,.05,.28)*(1-glide(h,.93,1))*.9*(1-glide(t,0,.08)),0,(l.x>0?-1:1)*.5*Math.sin(q*3.1));}}
+      pt.set(mid.x+Math.sin(a)*R,mid.y+l.y*big,mid.z+(1-Math.cos(a))*R);
+      const y=Math.sin(Math.PI*f)*1.1,w=mix(s1,big,f);st.lerp(pt,f);st.y+=y+(jolt?Math.sin(jolt*26-Math.abs(a)*16)*Math.exp(-jolt*7-Math.abs(a)*2)*.07*clamp(jolt*20):0);
+      flying.put(l.ch,st.x,st.y,st.z,-a*f,w,w,glide(s,.55+u*.05,.59+u*.05)*l.g*mix(.85,1,f)*(i===hot?1+lit:1-lit*.35)*(1-gone));
+      /* a copy falls into the machine */
+      if(!F||F.x<=0||F.x>=1||f<.9)continue;const near=Math.abs(i-hot);if(F.one&&near>=F.near||F.only&&!F.only(i))continue;
+      const k0=(F.one?near/F.near:rank[i])*F.spread,h=lin(F.x,.02+k0,.02+k0+F.fly);
+      if(h>0&&h<1){
+        /* one after another down a single line: they speed up all the way, so the distance between them grows instead of shrinking */
+        const q=h*h;F.mouth(i,mouth);pt.set(mid.x+Math.sin(a)*R,mid.y+l.y*big,mid.z+(1-Math.cos(a))*R);
+        c1.copy(pt).lerp(mouth,.3);c1.y=pt.y-(pt.y-mouth.y)*.12;c2.copy(mouth);c2.y+=(pt.y-mouth.y)*.62;
+        const o=1-q,b0=o*o*o,b1=3*o*o*q,b2=3*o*q*q,b3=q*q*q,w=mix(big*(phone?.55:.7),F.size*(phone?.75:1),glide(q,0,.6));
+        flying.put(l.ch,pt.x*b0+c1.x*b1+c2.x*b2+mouth.x*b3,pt.y*b0+c1.y*b1+c2.y*b2+mouth.y*b3,pt.z*b0+c1.z*b1+c2.z*b2+mouth.z*b3,-a*o,w,w,glide(h,.05,.28)*(1-glide(h,.95,1))*.9*(1-glide(x0,0,.1)),0,(l.x>0?-1:1)*.5*Math.sin(q*3.1));}
     }
     flying.end();
   }
-
-  /* ---- inside the press: one row of letters big enough to read, centred on what changed ---- */
-  const die=job=>{                                        // which letters fit round the die, and where
-    const R=.7,cell=.35,out=[],n=job.letters.length;if(!n)return out;const c=clamp(job.at??Math.min(3,n-1),0,n-1);
-    let a=0;const w=i=>abc.width(job.letters[i])*cell/R;out.push([c,0]);let l=0,r=0,wl=w(c)/2,wr=wl;const lim=Math.PI-.14;
-    for(let i=c+1;i<n&&wr+w(i)<lim;i++){out.push([i,wr+w(i)/2]);wr+=w(i);}for(let i=c-1;i>=0&&wl+w(i)<lim;i--){out.push([i,-wl-w(i)/2]);wl+=w(i);}
-    /* keep the row in the middle of the window when the changed letter is the first or last one */
-    const seen=1.15,sh=clamp(0,wr<seen?seen*.9-wr:-9,wl<seen?wl-seen*.9:9);return out.map(([i,x])=>[i,x+(wr+wl>2*seen?sh:(wl-wr)/2)]);};
-  let dieOf=null,dieOld=null,dieA=[],dieB=[];
-  function inPress(run){
-    const c=run.c,ram=ramAt(c)+run.extra,T=VIEW[0].turn,R=.7;P.ram.position.y=ram;P.needle.rotation.z=2.2-(needleAt(c)+(c>2?Math.sin((c-2)*34)*Math.exp(-(c-2)*7)*.09:0))*4.2;
-    const ring0=c>=2?(c-2)*1.1:-1,shake=ring0>=0&&ring0<.5?Math.sin(ring0*75)*Math.exp(-ring0*11):0;press.position.x=shake*.016;press.rotation.z=shake*.0035;   // the frame rings when the ram lands
-    crushed.begin();if(run.cur!==dieOf){dieOf=run.cur;dieA=run.cur?die(run.cur):[];}if(run.old!==dieOld){dieOld=run.old;dieB=run.old?die(run.old):[];}
-    const x=clamp(c),hit=clamp(c-1),after=clamp(c-2);
-    const y0=1.045,sq=Math.min(c<2?1.3:mix(.4,.86,glide(after,.14,.6)),(P.gap[1]+ram-y0)/.31),fat=mix(1.2,1,clamp((sq-.4)/.5));   // the letters stand tall until the ram touches them
-    const row=(job,list,k,spread)=>list.forEach(([i,a],j)=>{const e=spread?glide(x,.5+j/list.length*.2,.74+j/list.length*.2):1,r=mix(.12,R,e),an=a-T,h=.35*mix(.5,1,e);if(e<=0)return;
-      crushed.put(job.letters[i],Math.sin(an)*r,y0+.15*sq+(1-e)*.1,Math.cos(an)*r,an,h*fat,h*sq,k*e*(job.at===undefined?1:i===job.at?1.9:.75));});
-    if(c>0){
-      if(run.old&&x<.4)row(run.old,dieB,.6*(1-glide(x,.0,.3)),false);
-      if(run.cur)row(run.cur,dieA,c<1?.7:mix(.7,1.7,hit)*(1-after)+.6*after,true);
-    }
-    crushed.end();
-    /* the fingerprint: 64 characters pressed into the ring, starting in front and running round both ways */
-    ring.begin();const rr=P.ring[0]+.006,put=(ch,i,k)=>{const a=(i-31.5)*TAU/64-T;ring.put(ch,Math.sin(a)*rr,P.ring[1],Math.cos(a)*rr,a,.185,.185,k);};
-    for(let i=0;i<64;i++){const far=Math.abs(i-31.5)/32,at=far*.45,on=lin(after,at,at+.06),cool=glide(after,at+.05,at+.5);
-      if(run.old&&on<1)put(run.old.hex[i],i,mix(.5,.14,glide(x,0,.5))*(1-on));
-      if(run.cur&&on>0){const m=run.cur.marks?run.cur.marks[i]:null,rest=m===null?.6:m?.8:.16;put(run.cur.hex[i],i,on*mix(m===false?.3:2.6,rest,cool));}}
-    ring.end();
-    return hit>0&&after<1?(1-after)**3*(hit>=1?1:0):0;
-  }
-
-  /* ---- Encoder: stands still for now, but shows the visitor's own first three bytes ---- */
-  let encOf=null;
-  function encoder(text){
-    if(encOf===text)return;encOf=text;const b=new TextEncoder().encode(text),out=encode(text),three=[0,1,2].map(i=>b[i]);
-    eIn.begin();three.forEach((v,i)=>{if(v===undefined)return;if(v>32&&v<127)eIn.put(String.fromCharCode(v),E.ins[i],2.42,.412,0,.62,.62,.8);});eIn.end();
-    eOut.begin();[...out.slice(0,4)].forEach((ch,i)=>eOut.put(ch,E.outs[i],.52,.722,0,.46,.46,.8));
-    three.map(v=>(v??0).toString(2).padStart(8,'0')).join('').split('').forEach((q,i)=>{if(q==='0')return;eOut.put('\u2588',E.up(i),1.72,.112,0,.036,.16,.75);eOut.put('\u2588',E.down(i),1,.112,0,.036,.16,.75);
-      for(const t of[.25,.6])eOut.put('\u2588',mix(E.up(i),E.down(i),t),1.5-t*.3,.118,0,.022,.12,.7);});eOut.end();
-    const s=[...out.slice(0,40)],r=1.722;eBand.begin();s.forEach((ch,i)=>{const a=(i-(s.length-1)/2)*.118/r-VIEW[1].turn;eBand.put(ch,Math.sin(a)*r,.23,Math.cos(a)*r,a,.2,.2,.7);});eBand.end();
-  }
+  const S_IN=.8;
 
   /* ---- everything together ---- */
-  let shadow='',jolt=0;const from=new V3(),to=new V3(0,1.7,RING);
-  function update(s,cam,run,mirrorK,sinceSlam){
-    const moved=turn(s,cam),flash=inPress(run),t=glide(s,S.TURN0,S.TURN1),p=phone?.6:1,[A,B]=VIEW;
+  let shadow='';const from=new V3(),to=new V3(0,1.7,RING);
+  /* sinceHit: seconds since something struck, 0 when nothing did. The letters in the air feel it */
+  function update(s,cam,mirrorK,sinceHit){
+    turn(s);const {j,t:x}=at(s),n=Math.min(j+1,COUNT-1),t=smooth(x),p=phone?.6:1,A=VIEW[j],B=VIEW[n];
     /* a machine's writing shines only while it is the one at work */
-    crushed.k=ring.k=1-.88*t;eIn.k=eOut.k=eBand.k=mix(.07,1,glide(t,.45,.95));
-    message(s,cam,run,sinceSlam);
-    const mixK=i=>mix(A.key[i],B.key[i],t);
-    /* the light goes with the press, then waits for Encoder */
-    const w=glide(t,.18,.5);to.set(mix(machines[0].g.position.x,machines[1].g.position.x,w),1.7,mix(machines[0].g.position.z,machines[1].g.position.z,w));from.set(mixK(0),mixK(1)+Math.sin(t*Math.PI)*1.5,RING+mixK(2));from.x+=to.x*.6;
-    C.shine(from,to,mixK(3)*p*mix(.45,1,glide(s,.64,.86))*(1-.12*Math.sin(t*Math.PI)),.27);C.beam.material.uniforms.k.value=.075*glide(s,.7,.9);
+    acts.forEach((q,i)=>{const f=i===j?1-t:i===n&&x?glide(t,.35,.9):0;q.draw(f);});
+    message(s,cam,sinceHit);
+    const mixK=i=>mix(A.key[i],B.key[i],t),g0=machines[j].g.position,g1=machines[n].g.position;
+    /* the light goes with the machine that leaves, then waits for the next. It widens while two share it */
+    const w=glide(t,.18,.55),both=Math.sin(Math.PI*t)**2;to.set(mix(g0.x,g1.x,w),1.7,mix(g0.z,g1.z,w));from.set(mixK(0),mixK(1)+both*1.5,RING+mixK(2));from.x+=to.x*.6;
+    C.shine(from,to,mixK(3)*p*mix(.45,1,glide(s,.64,.86)),.27+.08*both);C.beam.material.uniforms.k.value=.075*glide(s,.7,.9);
     L.wash.position.set(-2,5,2);L.wash.target.position.set(7,5.5,-20);L.wash.intensity=125*mix(.5,1,glide(s,.62,.86));L.up.position.set(0,8,-6);L.up.intensity=22;
-    L.dataA.position.copy(mid);L.dataA.position.y-=.3;L.dataA.position.z+=.6;L.dataA.intensity=11*glide(s,.76,.88);
-    L.dataB.position.set(mix(.25,-.4,t),mix(A.b,B.b,t)+.5,RING+1.25);L.dataB.intensity=mix(.25*clamp(run.c>2?1:run.c)+flash*6+.55*glide(run.c,.6,1),.8,t);
+    const quiet=j===QUIET?1-t:j===QUIET-1?t:0;
+    L.dataA.position.copy(mid);L.dataA.position.y-=.3;L.dataA.position.z+=.6;L.dataA.intensity=11*glide(s,.76,.88)*(1-quiet);
+    const la=acts[j]?.lamp?.()??.3,lb=acts[n]?.lamp?.()??.3;
+    L.dataB.position.set(mix(j%2?-.4:.25,n%2?-.4:.25,t),mix(A.b,B.b,t),RING+1.25);L.dataB.intensity=mix(la,lb,t);
     mirror.on.value=mirrorK*glide(s,.8,.9);
-    const sk=ringKey+'|'+P.ram.position.y.toFixed(3)+(t>0&&t<1?s:'');if(sk!==shadow){shadow=sk;L.key.shadow.needsUpdate=true;}
+    const sk=ringKey+'|'+acts.map(q=>q.pose?.()??'').join();if(sk!==shadow){shadow=sk;L.key.shadow.needsUpdate=true;}
   }
-  return {C,scene,air,layout,letters,ease,place,update,encoder,endZ,abc,mono,get ringTurn(){return lastA;},get phone(){return phone;},reset(){ringKey='';shadow='';}};
+  return {C,scene,air,acts,views,layout,letters,ease,place,update,endZ,abc,mono,get ringTurn(){return lastA;},get phone(){return phone;},get view(){return views;},reset(){ringKey='';shadow='';}};
 }
 export {AXIS,JOIN};

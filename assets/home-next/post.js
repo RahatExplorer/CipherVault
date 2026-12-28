@@ -28,6 +28,7 @@ export function makePost(THREE,renderer){
   const pass=(m,target)=>{quad.material=m;renderer.setRenderTarget(target);renderer.render(scene,cam);};
   return {
     get target(){return main;},
+    silent:false,                                      // true: draw everything except the last step to the screen (warm-up)
     size(w,h,samples,bloom){
       main?.dispose();chain.forEach(c=>c.dispose());on=bloom;
       main=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples});
@@ -41,6 +42,7 @@ export function makePost(THREE,renderer){
         chain.forEach((r,i)=>{const src=i?chain[i-1]:main;down.uniforms.t.value=src.texture;down.uniforms.px.value.set(1/src.width,1/src.height);down.uniforms.first.value=i?0:1;pass(down,r);});
         for(let i=chain.length-1;i>0;i--){up.uniforms.t.value=chain[i].texture;up.uniforms.px.value.set(1/chain[i].width,1/chain[i].height);pass(up,chain[i-1]);}
       }
+      if(this.silent){renderer.setRenderTarget(null);renderer.autoClear=auto;return;}
       out.uniforms.t.value=main.texture;out.uniforms.b.value=on?chain[0].texture:null;out.uniforms.bloom.value=on?.16:0;
       pass(out,null);renderer.autoClear=auto;
     }};

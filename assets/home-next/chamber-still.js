@@ -23,7 +23,7 @@ await Promise.all([document.fonts.load('600 20px Archivo'),document.fonts.load('
 const renderer=new THREE.WebGLRenderer({canvas:$('canvas'),antialias:false,depth:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
 renderer.setPixelRatio(phone?2:1);renderer.setSize(W,H,false);
-const C=buildChamber(THREE,renderer,false),{scene,machines,lights:L,M4}=C,ST=C.STAND,m=machines[T],U=m.body.userData;
+const C=await buildChamber(THREE,renderer,false),{scene,machines,lights:L,M4}=C,ST=C.STAND,m=machines[T],U=m.body.userData;
 
 /* ---- a camera for each machine: height, where it looks, lens, and how the machine is turned to it ---- */
 const VIEW=[{h:3.9,look:1.9,fov:38,turn:.24,mid:1.75},{h:1.5,look:2.15,fov:40,turn:-.36,mid:1.75},{h:1.05,look:2.3,fov:44,turn:.42,mid:1.7},{h:2.5,look:1.8,fov:34,turn:-.52,mid:1.75},{h:4.7,look:1.6,fov:36,turn:.34,mid:1.6},{h:2.0,look:1.9,fov:36,turn:-.6,mid:1.6}][T];

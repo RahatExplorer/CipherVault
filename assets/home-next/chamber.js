@@ -4,7 +4,8 @@ import {MACHINES,machineKit} from './machines.js';
 const TAU=Math.PI*2,DATA='#8fdcff',R=22,TOP=12,STAND=.5;
 export const RING=9.4;
 
-export function buildChamber(THREE,renderer,lite){
+/* rest: called between the slow steps, so the page can answer while the room is built */
+export async function buildChamber(THREE,renderer,lite,rest=()=>{}){
   const scene=new THREE.Scene();scene.background=new THREE.Color('#05080a');scene.fog=new THREE.Fog('#141b1f',11,60);
   /* reflections: a tall soft light on the left, a thin one on the right, a ring overhead, dark below */
   const env=(()=>{const s=new THREE.Scene();s.background=new THREE.Color('#030506');
@@ -13,6 +14,7 @@ export function buildChamber(THREE,renderer,lite){
     const g=new THREE.PMREMGenerator(renderer),t=g.fromScene(s,.03).texture;g.dispose();return t;})();
   const k=machineKit(THREE,lite,env),{add,inst,turned,arc}=k;
 
+  await rest();
   /* ---- room ---- */
   const wallM=k.steel('#4c575d',.6),ribM=k.steel('#59656b',.5),dark=new THREE.MeshStandardMaterial({color:'#090c0e',roughness:.8,metalness:.4});wallM.envMapIntensity=.16;ribM.envMapIntensity=.22;
   const room=new THREE.Group();scene.add(room);
@@ -30,6 +32,7 @@ export function buildChamber(THREE,renderer,lite){
   const ceil=add(turned(steps),wallM,room);ceil.material=wallM.clone();ceil.material.side=THREE.DoubleSide;ceil.material.metalness=.55;ceil.material.color.set('#5a666c');ceil.castShadow=false;
   for(const [r,y,n] of [[17.4,10.95,20],[13.5,11.6,20],[9.6,12.4,14]])inst(k.arc(r-1.5,r+1.5,n,.09,.12,.03,6).rotateX(Math.PI/2),wallM,room,n,(o,i)=>{o.position.y=y;o.rotation.y=i/n*TAU;}).castShadow=false;
 
+  await rest();
   /* ---- floor: turned plates, with a soft mirror image of the room ---- */
   const S=lite?1024:4096,fc=document.createElement('canvas');fc.width=fc.height=S;const fx=fc.getContext('2d'),u=S/(2*R);fx.fillStyle='#8d8d8d';fx.fillRect(0,0,S,S);fx.translate(S/2,S/2);
   let sd=3;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -67,14 +70,14 @@ export function buildChamber(THREE,renderer,lite){
   /* ---- machines on their stands ---- */
   const blob=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,60,128,128,128);g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(.45,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);return new THREE.CanvasTexture(c);})();
   const names=['Hashing','Encoder','AES Vault','Ciphers','Passwords','RSA Keys'];
-  const machines=MACHINES.map((make,i)=>{const rim={rimK:{value:0},rimD:{value:new THREE.Vector3(.75,.45,-.35).normalize()}},m=k.rimmed(k.set(),rim),g=new THREE.Group();scene.add(g);
+  await rest();const machines=[];for(const [i,make] of MACHINES.entries()){const rim={rimK:{value:0},rimD:{value:new THREE.Vector3(.75,.45,-.35).normalize()}},m=k.rimmed(k.set(),rim),g=new THREE.Group();scene.add(g);
     add(turned([[0,STAND],[1.44,STAND],[1.445,STAND-.018],[1.475,STAND-.018],[1.48,STAND],[1.72,STAND],[1.76,STAND-.04],[1.76,.36],[1.7,.33],[1.7,.13],[1.78,.1],[1.78,.02],[1.76,0]]),m.base,g);
     k.screws(g,m,[...Array(16)].map((_,j)=>{const a=(j+.5)/16*TAU;return[Math.cos(a)*1.61,STAND,Math.sin(a)*1.61];}),.05,'y');
     const sh=new THREE.Mesh(new THREE.PlaneGeometry(5.2,5.2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false,toneMapped:false}));sh.position.y=.006;g.add(sh);
     const body=make(k,m);k.join(body);body.position.y=STAND;g.add(body);
     /* band on the stand where each result is written */
     add(turned([[1.712,.315],[1.712,.145]]),m.black,g);
-    return{g,m,body,rim,name:names[i]};});
+    machines.push({g,m,body,rim,name:names[i]});await rest();}
   function dim(i,v){const {m}=machines[i];for(const n in m){const q=m[n];q.envMapIntensity=v*(n==='black'?.4:n==='base'?.22:1);q.userData.c??=q.color.clone();q.color.copy(q.userData.c).multiplyScalar(mix(.42,1,clamp(v)));}}
 
   /* ---- writing made of light ---- */
