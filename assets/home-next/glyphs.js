@@ -22,7 +22,7 @@ export function makeInk(THREE,atlas,cap,color,front){
     fragmentShader:'uniform sampler2D map;uniform vec3 color;uniform float k;varying vec2 u;varying float g;void main(){gl_FragColor=vec4((color*2.6+.45)*texture2D(map,u).r*g*k,1.);}'}),cap);
   o.frustumCulled=false;o.renderOrder=6;o.count=0;o.layers.set(1);
   const p=new THREE.Vector3(),q=new THREE.Quaternion(),e=new THREE.Euler(0,0,0,'YXZ'),s=new THREE.Vector3(),m=new THREE.Matrix4();let n=0;
-  return {mesh:o,set k(v){o.material.uniforms.k.value=v;},begin(){n=0;},
+  return {mesh:o,set k(v){o.material.uniforms.k.value=v;},get k(){return o.material.uniforms.k.value;},begin(){n=0;},
     put(ch,x,y,z,ry,w,h=w,k=1,rx=0,rz=0){if(k<.004||n>=cap||ch===' ')return;m.compose(p.set(x,y,z),q.setFromEuler(e.set(rx,ry,rz)),s.set(w,h,1));o.setMatrixAt(n,m);cell.array[n]=atlas.cell(ch);gain.array[n]=k;n++;},
     end(){o.count=n;o.visible=n>0;o.instanceMatrix.needsUpdate=cell.needsUpdate=gain.needsUpdate=true;}};
 }

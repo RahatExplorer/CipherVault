@@ -50,6 +50,7 @@
       <h2 class="sr" id="six">Inside the vault</h2>
       <div class="front" data-front></div>
       <div class="grab" aria-hidden="true"></div>
+      <div class="knob" aria-hidden="true"></div>
       <article class="tool" id="hashing" aria-labelledby="t-hashing" tabindex="-1">
         <h3 id="t-hashing">Hashing</h3>
         <p class="what">Crushes any message into 64 characters that cannot be turned back</p>
@@ -86,6 +87,14 @@
         <a class="btn main" href="toolkit.html" aria-label="Open tool: Ciphers">Open tool</a>
         <img class="shot" src="assets/home-next/stills/ciphers.jpg" alt="" width="1280" height="800" loading="lazy">
       </article>
+      <article class="tool" id="passwords" aria-labelledby="t-passwords" tabindex="-1">
+        <h3 id="t-passwords">Passwords</h3>
+        <p class="what">Ignores your message and spins up a random password</p>
+        <dl><div><dt>New password</dt><dd class="mono code" data-out></dd></div></dl>
+        <div class="act"><button class="btn quiet" type="button" data-pull>Pull the lever</button><p class="say">12 random characters from a set of 64. That is 72 bits, and nobody else has seen them</p></div>
+        <a class="btn main" href="toolkit.html" aria-label="Open tool: Passwords">Open tool</a>
+        <img class="shot" src="assets/home-next/stills/passwords.jpg" alt="" width="1280" height="800" loading="lazy">
+      </article>
       <article class="tool" id="rsa" aria-labelledby="t-rsa" tabindex="-1">
         <h3 id="t-rsa">RSA Keys</h3>
         <p class="what">One key locks the message, and only its partner opens it</p>
@@ -95,7 +104,7 @@
         <a class="btn main" href="toolkit.html" aria-label="Open tool: RSA Keys">Open tool</a>
         <img class="shot" src="assets/home-next/stills/rsa.jpg" alt="" width="1280" height="800" loading="lazy">
       </article>
-      <nav class="pick" aria-label="Tools in the vault"><ul><li><a href="#hashing">Hashing</a></li><li><a href="#encoder">Encoder</a></li><li><a href="#aes">AES Vault</a></li><li><a href="#ciphers">Ciphers</a></li><li><a href="#tool-passwords">Passwords</a></li><li><a href="#rsa">RSA Keys</a></li><li class="past"><a href="#tools">Skip the chamber</a></li></ul><i class="needle" aria-hidden="true"></i></nav>
+      <nav class="pick" aria-label="Tools in the vault"><ul><li><a href="#hashing">Hashing</a></li><li><a href="#encoder">Encoder</a></li><li><a href="#aes">AES Vault</a></li><li><a href="#ciphers">Ciphers</a></li><li><a href="#passwords">Passwords</a></li><li><a href="#rsa">RSA Keys</a></li><li class="past"><a href="#tools">Skip the chamber</a></li></ul><i class="needle" aria-hidden="true"></i></nav>
     </section>
   </div>
 </div>
@@ -106,7 +115,7 @@
     <li><a href="toolkit.html"><b>Encoder</b><span>Base64, hex, URL and binary</span></a></li>
     <li><a href="toolkit.html"><b>AES Vault</b><span>Lock a message with a passphrase</span></a></li>
     <li><a href="toolkit.html"><b>Ciphers</b><span>Caesar, Vigenère and more</span></a></li>
-    <li><a href="toolkit.html" id="tool-passwords"><b>Passwords</b><span>Score, generate and breach-check</span></a></li>
+    <li><a href="toolkit.html"><b>Passwords</b><span>Score, generate and breach-check</span></a></li>
     <li><a href="toolkit.html"><b>RSA Keys</b><span>Encrypt and sign with a key pair</span></a></li>
   </ul>
 </section>

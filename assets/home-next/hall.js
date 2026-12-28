@@ -8,6 +8,7 @@ import {pressAct} from './act-press.js';
 import {encoderAct} from './act-encoder.js';
 import {aesAct} from './act-aes.js';
 import {ciphersAct} from './act-ciphers.js';
+import {passwordsAct} from './act-passwords.js';
 import {rsaAct} from './act-rsa.js';
 import {DATA} from './scene.js';
 const TAU=Math.PI*2,MAX=48,AXIS=2.95,JOIN=32.7;         // where the passage meets the wall: height, and distance between the two origins
@@ -26,7 +27,7 @@ export async function buildHall(THREE,renderer,lite,rest){
   L.key.shadow.autoUpdate=false;
   const abc=makeAtlas(THREE,FONT),mono=makeAtlas(THREE,MONO);
   const air=new THREE.Scene(),flying=makeInk(THREE,abc,MAX*2,DATA);air.add(flying.mesh);          // drawn last, over both rooms
-  const tools={THREE,C,abc,mono,lite,narrow:()=>phone,ink:(atlas,n,front)=>makeInk(THREE,atlas,n,DATA,front)},acts=[pressAct,encoderAct,aesAct,ciphersAct,()=>({draw(){}}),rsaAct].map((make,i)=>make({...tools,view:VIEW[i],...machines[i]}));
+  const tools={THREE,C,abc,mono,lite,narrow:()=>phone,ink:(atlas,n,front)=>makeInk(THREE,atlas,n,DATA,front)},inks=[],acts=[pressAct,encoderAct,aesAct,ciphersAct,passwordsAct,rsaAct].map((make,i)=>{inks[i]=[];return make({...tools,ink:(...a)=>{const q=tools.ink(...a);inks[i].push(q);return q;},view:VIEW[i],...machines[i]});});
   let W=1,H=1,phone=false,views=[],msg=[],said=[],size=1,sizeTo=1,LINE=1,arcR=9,order=[],rank=[];
 
   /* ---- views and places, worked out from the page layout ---- */
@@ -141,7 +142,8 @@ export async function buildHall(THREE,renderer,lite,rest){
   function update(s,cam,mirrorK,sinceHit){
     turn(s);const {j,t:x}=at(s),n=Math.min(j+1,COUNT-1),t=smooth(x),p=phone?.6:1,A=VIEW[j],B=VIEW[n];
     /* a machine's writing shines only while it is the one at work */
-    acts.forEach((q,i)=>{const f=i===j?1-t:i===n&&x?glide(t,.35,.9):0;q.draw(f);});
+    const away=j===QUIET?1-glide(x,.3,.75):j===QUIET-1?glide(x,.15,.6):0;                 // at Passwords no machine in the room shows the message
+    acts.forEach((q,i)=>{const f=i===j?1-t:i===n&&x?glide(t,.35,.9):0;q.draw(f);if(i!==QUIET&&away)for(const p of inks[i])p.k*=1-away;});
     message(s,cam,sinceHit);
     const mixK=i=>mix(A.key[i],B.key[i],t),g0=machines[j].g.position,g1=machines[n].g.position;
     /* the light goes with the machine that leaves, then waits for the next. It widens while two share it */

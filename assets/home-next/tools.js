@@ -1,6 +1,6 @@
 /* The words beside each machine, and what its buttons do. Every result is computed here in the tab, for real.
    Works without the 3D scene: then `act` is empty and results simply appear. Hashing has its own file, panel.js. */
-import {lock,unlock,hex,shift,rsaLock,rsaOpen,makeKeys,b64,encode} from './work.js';
+import {lock,unlock,hex,shift,rsaLock,rsaOpen,makeKeys,b64,encode,password} from './work.js';
 import {split} from './glyphs.js';
 import {difference} from './panel.js';
 const pair=n=>n.toString(16).padStart(2,'0');
@@ -80,4 +80,21 @@ export function encoderTool(root,{announce,wake,screen,air,front}){
   return{set(t,quiet){if(t===text)return;const letters=split(t),d=job?difference(job.letters,letters):null;text=t;let n=0;const at=letters.map(c=>{const q=n;n+=enc.encode(c).length;return q;});job={letters,at,bytes:enc.encode(t),out:encode(t)};
       i=Math.min(letters.length-1,d?.at??0);show(!quiet);act?.set(job,i);wake();},
     attach(a){act=a;if(job)a?.set(job,i);},detach(){act=null;}};
+}
+
+/* Passwords: has nothing to do with the message, so it is never given it. Every pull asks the browser for twelve new random bytes */
+export function passwordsTool(root,{announce,wake,screen}){
+  const $=s=>root.querySelector(s),out=$('[data-out]'),knob=document.querySelector('.knob');let act=null,now=password();
+  const show=n=>{out.textContent=now.slice(0,n)+'\u00b7'.repeat(12-n);if(n===12)announce(`New password: ${[...now].join(' ')}`);};
+  function pull(){now=password();if(act){show(0);act.spin(now);wake();}else show(12);}
+  $('[data-pull]').addEventListener('click',pull);
+  /* the lever itself: pull it down, or just press it */
+  let y0=null,id=null,done=false;const reach=()=>Math.max(60,innerHeight*.14),move=e=>(e.clientY-y0)/reach();
+  knob.addEventListener('pointerdown',e=>{if(!act||e.button)return;id=e.pointerId;y0=e.clientY;done=false;knob.setPointerCapture(id);knob.classList.add('held');act.hold(0);wake();});
+  knob.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const x=move(e);act.hold(x);if(x>.92&&!done){done=true;pull();}wake();});
+  const drop=e=>{if(e.pointerId!==id)return;const tap=e.type==='pointerup'&&Math.abs(e.clientY-y0)<8;id=null;knob.classList.remove('held');act?.release();if(tap)pull();wake();};
+  knob.addEventListener('pointerup',drop);knob.addEventListener('pointercancel',drop);
+  out.textContent=now;
+  return{place(on){knob.classList.toggle('on',on);if(on&&act&&id===null){const s=screen(act.ball());knob.style.transform=`translate(${s.x-knob.offsetParent.getBoundingClientRect().left}px,${s.y-knob.offsetParent.getBoundingClientRect().top}px) translate(-50%,-50%)`;}},
+    attach(a){act=a;if(!a)return;a.on('stop',i=>show(i+1));a.set(now);if(a.waiting)out.textContent='\u00b7'.repeat(12);},detach(){act=null;out.textContent=now;}};
 }

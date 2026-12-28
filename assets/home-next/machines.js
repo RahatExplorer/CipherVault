@@ -232,6 +232,10 @@ export function wheels(k,m){
   const L=new THREE.Group();L.position.set(1.5,Y,0);L.userData.move=true;g.add(L);
   const hub=add(lathe([[0,.18],[.2,.18],[.26,.13],[.26,0],[0,0]]),m.bright,L,-.06,0,0);hub.rotation.y=Math.PI/2;
   add(rod(.05,1.35),m.bright,L,.05,.05,0);add(turned([[.05,.1],[.09,.08],[.09,.02],[.05,0]]),m.dark,L,.05,1.2,0);add(new THREE.SphereGeometry(.15,48,24),m.brass,L,.05,1.46,0);
+  /* a stop for the lever, a return spring, a guard rail at the feet and the name of the source of chance */
+  add(box(.16,.2,.2,.02,.03),m.dark,g,1.52,.72,.78);add(box(.1,.07,.1,.02,.02),m.black,g,1.52,.85,.8);add(box(.14,.62,.1,.02,.03),m.dark,g,1.5,.4,.72);
+  {const p=[];for(let q=0;q<=150;q++){const t=q/150;p.push(new THREE.Vector3(1.44+Math.cos(t*TAU*13)*.055,.5+t*.8,-.42+Math.sin(t*TAU*13)*.055));}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),260,.012,6),m.pipe,g);add(rod(.02,1.05),m.dark,g,1.44,.38,-.42);}
+  k.put(k.word('getRandomValues',1.15,.12,.74),g,0,.12,.805);screws(g,m,[[-1.2,.225,.6],[1.2,.225,.6],[-1.2,.225,-.6],[1.2,.225,-.6]],.05,'y');
   L.rotation.x=.32;g.userData={wheels:W,lever:L,R,Y,P};return g;
 }
 

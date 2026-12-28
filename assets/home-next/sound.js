@@ -23,6 +23,10 @@ export function makeSound(ctx){
     key1(at=ctx.currentTime){hit(at,1500,.2,.02,'bandpass');hit(at+.01,380,.2,.035);},
     /* Ciphers: a light ratchet */
     tick(at=ctx.currentTime){hit(at,5200,.16,.012,'bandpass');hit(at+.004,1500,.22,.022,'bandpass');ring(at,1980,.012,.05);},
+    /* Passwords: a lever, wheels that run, twelve stops */
+    pull(at=ctx.currentTime){for(let i=0;i<6;i++)hit(at+i*.045,1100+i*70,.12,.025,'bandpass');hit(at+.3,260,.6,.1);ring(at+.3,174,.1,.25);for(let i=0;i<16;i++)hit(at+.36+i*.07,2600-i*60,.07*(1-i/18),.03,'bandpass');},
+    stop(at=ctx.currentTime){hit(at,1250,.32,.03,'bandpass');hit(at+.004,430,.3,.045);},
+    last(at=ctx.currentTime){hit(at,900,.42,.05);hit(at,210,.5,.14);ring(at,392,.06,.4);ring(at,588,.035,.5);},
     /* RSA Keys: a long slide, pins that chime a little higher each time, a drawer */
     slide(at=ctx.currentTime){for(let i=0;i<11;i++)hit(at+i*.1,1500+i*90,.05+.05*Math.sin(i/10*Math.PI),.16,'bandpass');},
     pin(at=ctx.currentTime){pinNo=at-pinAt>1.2?0:pinNo+1;pinAt=at;hit(at,4200,.12,.012,'bandpass');ring(at,1320*2**(Math.min(pinNo,8)*2/12),.045,.16);},

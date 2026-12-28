@@ -3,7 +3,7 @@
 import {canEncrypt,encrypt,fit,Tape,CELLS} from './cipher.js';
 import {clamp,mix,lin,glide} from './parts.js';
 import {makePanel} from './panel.js';
-import {aesTool,ciphersTool,rsaTool,encoderTool} from './tools.js';
+import {aesTool,ciphersTool,rsaTool,encoderTool,passwordsTool} from './tools.js';
 import {soundSwitch} from './sound.js';
 import {S,COUNT,stop as spot,from as holds,to as leaves,at} from './stops.js';
 const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -22,7 +22,7 @@ const IDS=['hashing','encoder','aes','ciphers','passwords','rsa'];
 let asked=0,wakeUp=()=>{};
 /* the other machines. The one whose field was used speaks; the rest follow quietly */
 const announce=t=>{clearTimeout(say);say=setTimeout(()=>status.textContent=t,300);},kit={announce,wake:()=>wakeUp(),screen:v=>toScreen(v),grab:$('.grab'),air:(x,y,r)=>airAt(x,y,r),front:()=>inFront===1};let toScreen=null,airAt=()=>null,inFront=-1;
-const others={1:encoderTool($('#encoder'),kit),2:aesTool($('#aes'),kit),3:ciphersTool($('#ciphers'),kit),5:rsaTool($('#rsa'),kit)},share=me=>{for(const [i,t] of Object.entries(others))t.set(message,!me||!$('#'+IDS[i]).contains(me));};
+const others={1:encoderTool($('#encoder'),kit),2:aesTool($('#aes'),kit),3:ciphersTool($('#ciphers'),kit),4:passwordsTool($('#passwords'),kit),5:rsaTool($('#rsa'),kit)},share=me=>{for(const [i,t] of Object.entries(others))t.set?.(message,!me||!$('#'+IDS[i]).contains(me));};
 async function print(text,quiet){
   const me=++asked,next=await panel.job(text);if(me!==asked)return;   // only the newest result is ever shown
   if(onJob)onJob(next);                                              // the press decides when colour and count appear
@@ -152,9 +152,9 @@ async function start(parts){
   hero.addEventListener('focusin',()=>{if(progress()>.02&&byKey)goTo(0);});
   const inView=i=>progress()>holds(i)-.02&&progress()<leaves(i)+.02;
   const visit=i=>{const far=Math.abs(progress()-spot(i))/S.STEP;goTo(spot(i),progress()>.8&&track.getBoundingClientRect().bottom>H-2?(byKey?900+200*far:1800+700*far):0);};
-  tools.forEach((t,i)=>t?.addEventListener('focusin',()=>{if(byKey&&!inView(i))visit(i);}));
+  tools.forEach((t,i)=>t.addEventListener('focusin',()=>{if(byKey&&!inView(i))visit(i);}));
   pick.addEventListener('focusin',()=>{if(byKey&&progress()<S.IN+.03)goTo(S.HASH);});
-  names.forEach((a,i)=>tools[i]&&a.addEventListener('click',e=>{e.preventDefault();visit(i);if(byKey||e.detail===0)tools[i].focus({preventScroll:true});}));
+  names.forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();visit(i);if(byKey||e.detail===0)tools[i].focus({preventScroll:true});}));
   /* links down to the list: say where the visitor landed */
   $$('a[href="#tools"],a[href^="#tool-"]').forEach(a=>a.addEventListener('click',()=>{stop();const to=$(a.hash);requestAnimationFrame(()=>to.focus({preventScroll:true}));}));
 
@@ -179,8 +179,8 @@ async function start(parts){
     pose(p);
     const h=1-lin(p,.045,.13);hero.style.opacity=Math.min(h,.999);hero.style.pointerEvents=h>.5?'auto':'none';hero.style.transform=`translateY(${(1-h)*-24}px)`;   // never quite 1: the browser then has the layer ready, and phones do not stall when the fade starts
     const q=at(p),t=glide(q.t,0,1);
-    tools.forEach((e,i)=>e&&show(e,lin(p,i?holds(i)-.05:.85,i?holds(i)-.01:.9)*(i<COUNT-1?1-lin(p,leaves(i)+.01,leaves(i)+.05):1)));
-    show(pick,lin(p,.85,.9));grab.classList.toggle('on',q.j===3&&q.t<.02);inFront=p>.9&&q.t<.02?q.j:-1;chamber.style.setProperty('--shade',lin(p,.84,.9)*(1-.6*Math.sin(Math.PI*t)));
+    tools.forEach((e,i)=>show(e,lin(p,i?holds(i)-.05:.85,i?holds(i)-.01:.9)*(i<COUNT-1?1-lin(p,leaves(i)+.01,leaves(i)+.05):1)));
+    show(pick,lin(p,.85,.9));grab.classList.toggle('on',q.j===3&&q.t<.02);inFront=p>.9&&q.t<.02?q.j:-1;others[4].place(inFront===4);chamber.style.setProperty('--shade',lin(p,.84,.9)*(1-.6*Math.sin(Math.PI*t)));
     const x=glide(p,.62,.86)*barShift;brand.style.transform=`translateX(${-x}px)`;nav.style.transform=`translateX(${x}px)`;
     const a=cols[q.j],b=cols[Math.min(q.j+1,COUNT-1)];if(a)needle.style.transform=`translateX(${mix(a[0],b[0],t)}px) scaleX(${mix(a[1],b[1],t)/100})`;
     const now=q.j+(t>.5?1:0);if(now!==now0){now0=now;names.forEach((a,i)=>i===now?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
