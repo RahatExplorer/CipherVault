@@ -1,6 +1,6 @@
 /* The words beside each machine, and what its buttons do. Every result is computed here in the tab, for real.
    Works without the 3D scene: then `act` is empty and results simply appear. Hashing has its own file, panel.js. */
-import {lock,unlock,hex,shift} from './work.js';
+import {lock,unlock,hex,shift,rsaLock,rsaOpen,makeKeys,b64} from './work.js';
 import {split} from './glyphs.js';
 import {difference} from './panel.js';
 const pair=n=>n.toString(16).padStart(2,'0');
@@ -41,4 +41,21 @@ export function ciphersTool(root,{announce,wake,screen,grab}){
   const drop=e=>{if(e.pointerId!==id)return;id=last=null;act?.release();grab.classList.remove('held');wake();};
   grab.addEventListener('pointerup',drop);grab.addEventListener('pointercancel',drop);
   return{set(t,quiet){if(t===text)return;text=t;letters=split(t);show(!quiet);},line(){return act?.line();},attach(a){act=a;a?.set(job());},detach(){act=null;}};
+}
+
+/* RSA Keys. The two key pairs are made in the background, once the page is calm or as soon as someone needs them */
+export function rsaTool(root,{announce,wake}){
+  const $=s=>root.querySelector(s),out=$('[data-out]'),say=$('[data-say]'),bWrong=$('[data-wrong]'),bRight=$('[data-right]');
+  let me=0,box=null,text='',want='',open=false,act=null,awake=false;
+  const tell=(t,loud)=>{say.textContent=t;if(loud)announce(t);},LOCKED='Locked. The public key can lock, but it cannot open.';
+  const show=()=>{const c=b64(box);out.textContent=c.slice(0,72)+'…';bRight.textContent=open?'Lock it again':'Use the private key';};
+  async function make(loud){awake=true;const id=++me,t=want;if(!box)out.textContent='Making the keys';const b=await rsaLock(t);if(id!==me)return;box=b;text=t;open=false;show();
+    if(act){if(!act.waiting)tell('');act.set({text:t,letters:split(t),code:b64(b)},act.clock());wake();}else tell(LOCKED,loud);makeKeys();}
+  const begin=()=>{if(!awake)make(false);};
+  async function use(right){if(!box)return;if(right&&open){make(true);return;}
+    const id=++me;const plain=await rsaOpen(box,right);if(id!==me)return;open=false;show();                    // the real decryption decides
+    const done=()=>{if(id!==me)return;if(plain===null)tell('Refused. This key belongs to another pair, so nothing comes back.',true);else{open=true;show();tell(`Opened. It says: ${plain}`,true);}};
+    if(act){tell('');act.turn(right,plain!==null,done);wake();}else done();}
+  bWrong.addEventListener('click',()=>use(false));bRight.addEventListener('click',()=>use(true));root.addEventListener('focusin',begin);
+  return{set(t,quiet){if(t===want)return;want=t;if(awake)make(!quiet);},begin,attach(a,clock){act=a;if(!a)return;a.clock=clock;a.on('locked',()=>tell(LOCKED));if(box){a.set({text,letters:split(text),code:b64(box)},0);tell('');}},detach(){act=null;if(box)tell(open?`Opened. It says: ${text}`:LOCKED);}};
 }

@@ -84,7 +84,16 @@
         <a class="btn main" href="toolkit.html" aria-label="Open tool: Ciphers">Open tool</a>
         <img class="shot" src="assets/home-next/stills/ciphers.jpg" alt="" width="1280" height="800" loading="lazy">
       </article>
-      <nav class="pick" aria-label="Tools in the vault"><ul><li><a href="#hashing">Hashing</a></li><li><a href="#encoder">Encoder</a></li><li><a href="#aes">AES Vault</a></li><li><a href="#ciphers">Ciphers</a></li><li><a href="#tool-passwords">Passwords</a></li><li><a href="#tool-rsa">RSA Keys</a></li><li class="past"><a href="#tools">Skip the chamber</a></li></ul><i class="needle" aria-hidden="true"></i></nav>
+      <article class="tool" id="rsa" aria-labelledby="t-rsa" tabindex="-1">
+        <h3 id="t-rsa">RSA Keys</h3>
+        <p class="what">One key locks the message, and only its partner opens it</p>
+        <form class="field" novalidate><label for="m-rsa">Your message</label><input id="m-rsa" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key" data-msg></form>
+        <dl><div><dt>Locked with the public key, shown in part</dt><dd class="result mono wrap" data-out></dd></div></dl>
+        <div class="act"><div class="row"><button class="btn quiet" type="button" data-wrong>Try a wrong key</button><button class="btn quiet" type="button" data-right>Use the private key</button></div><p class="say" data-say></p></div>
+        <a class="btn main" href="toolkit.html" aria-label="Open tool: RSA Keys">Open tool</a>
+        <img class="shot" src="assets/home-next/stills/rsa.jpg" alt="" width="1280" height="800" loading="lazy">
+      </article>
+      <nav class="pick" aria-label="Tools in the vault"><ul><li><a href="#hashing">Hashing</a></li><li><a href="#encoder">Encoder</a></li><li><a href="#aes">AES Vault</a></li><li><a href="#ciphers">Ciphers</a></li><li><a href="#tool-passwords">Passwords</a></li><li><a href="#rsa">RSA Keys</a></li><li class="past"><a href="#tools">Skip the chamber</a></li></ul><i class="needle" aria-hidden="true"></i></nav>
     </section>
   </div>
 </div>
@@ -96,7 +105,7 @@
     <li><a href="toolkit.html"><b>AES Vault</b><span>Lock a message with a passphrase</span></a></li>
     <li><a href="toolkit.html"><b>Ciphers</b><span>Caesar, Vigenère and more</span></a></li>
     <li><a href="toolkit.html" id="tool-passwords"><b>Passwords</b><span>Score, generate and breach-check</span></a></li>
-    <li><a href="toolkit.html" id="tool-rsa"><b>RSA Keys</b><span>Encrypt and sign with a key pair</span></a></li>
+    <li><a href="toolkit.html"><b>RSA Keys</b><span>Encrypt and sign with a key pair</span></a></li>
   </ul>
 </section>
 </main>

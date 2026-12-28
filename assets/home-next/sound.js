@@ -1,6 +1,7 @@
 /* Optional sound, off by default. Made here with Web Audio: no files, nothing starts before the visitor asks for it.
    Works on any audio context, so it can be rendered and measured in a test. */
 export function makeSound(ctx){
+  let pinNo=0,pinAt=-9;
   const out=ctx.createGain(),lim=ctx.createDynamicsCompressor();out.gain.value=.5;lim.threshold.value=-10;lim.ratio.value=8;out.connect(lim).connect(ctx.destination);
   const n=ctx.sampleRate*2,buf=ctx.createBuffer(1,n,ctx.sampleRate),d=buf.getChannelData(0);let s=9;for(let i=0;i<n;i++){s=(s*16807)%2147483647;d[i]=s/1073741823.5-1;}
   const noise=(type,f,q=.7)=>{const b=ctx.createBufferSource(),k=ctx.createBiquadFilter(),g=ctx.createGain();b.buffer=buf;b.loop=true;k.type=type;k.frequency.value=f;k.Q.value=q;g.gain.value=0;b.connect(k).connect(g).connect(out);return{b,k,g};};
@@ -19,6 +20,11 @@ export function makeSound(ctx){
     bolt(at=ctx.currentTime){hit(at,2100,.22,.035,'bandpass');hit(at+.045,420,.5,.13);ring(at+.045,212,.16,.22);ring(at+.045,633,.05,.16);},
     /* Ciphers: a light ratchet */
     tick(at=ctx.currentTime){hit(at,5200,.16,.012,'bandpass');hit(at+.004,1500,.22,.022,'bandpass');ring(at,1980,.012,.05);},
+    /* RSA Keys: a long slide, pins that chime a little higher each time, a drawer */
+    slide(at=ctx.currentTime){for(let i=0;i<11;i++)hit(at+i*.1,1500+i*90,.05+.05*Math.sin(i/10*Math.PI),.16,'bandpass');},
+    pin(at=ctx.currentTime){pinNo=at-pinAt>1.2?0:pinNo+1;pinAt=at;hit(at,4200,.12,.012,'bandpass');ring(at,1320*2**(Math.min(pinNo,8)*2/12),.045,.16);},
+    drawer(at=ctx.currentTime){hit(at,420,.5,.09);hit(at+.06,1800,.16,.04,'bandpass');ring(at,196,.09,.25);},
+    held(at=ctx.currentTime){hit(at,310,.55,.07);hit(at+.012,150,.5,.11);},
     /* AES Vault */
     latch(at=ctx.currentTime){hit(at,900,.7,.05);hit(at,190,.6,.16);ring(at,286,.1,.3);ring(at,771,.05,.22);hit(at+.09,2600,.3,.03,'bandpass');hit(at+.1,520,.45,.09);ring(at+.1,1130,.035,.18);},
     key(at=ctx.currentTime){for(let i=0;i<5;i++)hit(at+i*.055,3200+i*180,.07,.018,'bandpass');},

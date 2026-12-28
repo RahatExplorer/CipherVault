@@ -11,6 +11,4 @@ export class Player{
     while(c.marks&&this.next<c.marks.length&&c.marks[this.next][0]<=this.t){const f=c.marks[this.next++][1];f();if(this.clip!==c)return true;}
     Object.assign(this.v,c.move(this.t,this.from));if(this.t>=c.len)this.clip=null;return true;}
 }
-/* a spring that lands: 0 to 1, past the end by `over`, then at rest */
-export const land=(x,over=.12)=>x<=0?0:x>=1?1:1-Math.exp(-6*x)*Math.cos(x*11)*(1-x)-over*0;
 export const drop=x=>x<=0?0:x>=1?1:x**2.4;

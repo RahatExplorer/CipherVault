@@ -8,6 +8,7 @@ import {pressAct} from './act-press.js';
 import {encoderAct} from './act-encoder.js';
 import {aesAct} from './act-aes.js';
 import {ciphersAct} from './act-ciphers.js';
+import {rsaAct} from './act-rsa.js';
 import {DATA} from './scene.js';
 const TAU=Math.PI*2,MAX=48,AXIS=2.95,JOIN=32.7;         // where the passage meets the wall: height, and distance between the two origins
 /* a camera, a key light and a place for the blue light, for each machine */
@@ -25,7 +26,7 @@ export async function buildHall(THREE,renderer,lite,rest){
   L.key.shadow.autoUpdate=false;
   const abc=makeAtlas(THREE,FONT),mono=makeAtlas(THREE,MONO);
   const air=new THREE.Scene(),flying=makeInk(THREE,abc,MAX*2,DATA);air.add(flying.mesh);          // drawn last, over both rooms
-  const tools={THREE,C,abc,mono,lite,narrow:()=>phone,ink:(atlas,n,front)=>makeInk(THREE,atlas,n,DATA,front)},acts=[pressAct,encoderAct,aesAct,ciphersAct].map((make,i)=>make({...tools,view:VIEW[i],...machines[i]}));
+  const tools={THREE,C,abc,mono,lite,narrow:()=>phone,ink:(atlas,n,front)=>makeInk(THREE,atlas,n,DATA,front)},acts=[pressAct,encoderAct,aesAct,ciphersAct,()=>({draw(){}}),rsaAct].map((make,i)=>make({...tools,view:VIEW[i],...machines[i]}));
   let W=1,H=1,phone=false,views=[],msg=[],said=[],size=1,sizeTo=1,LINE=1,arcR=9,order=[],rank=[];
 
   /* ---- views and places, worked out from the page layout ---- */

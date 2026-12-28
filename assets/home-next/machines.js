@@ -229,33 +229,51 @@ export function wheels(k,m){
   L.rotation.x=.32;g.userData={wheels:W,lever:L,R,Y,P};return g;
 }
 
-/* RSA Keys: a lock cut open. One key goes in from each side; only a matching profile lifts the pins */
+/* RSA Keys: a lock cut open. One key goes in from each side. The pins have different lengths,
+   and only the right pair of keys lifts all six joints to one straight line. Then the drawer is free */
+export const PROFILE=[.17,.05,.22,.12,.06,.2],WRONG=[.17,.05,.22,.04,.21,.09];
+export const pinX=i=>(i-2.5)*.205;
 export function keys(k,m){
-  const {THREE,add,inst,slab,box,lathe,rod,screws,extrude,grain}=k,g=new THREE.Group(),Y=1.34,F=.34;
+  const {THREE,add,slab,box,lathe,rod,screws,extrude,grain}=k,g=new THREE.Group(),Y=1.34,F=.34,JOINT=.5;
   add(slab(2.3,1.4,.2,.04,.14),m.base,g);add(slab(1.3,.95,.26,.05,.1),m.dark,g,0,.2,0);
   /* housing with an open front */
   add(box(1.5,2.0,.4,.03,.1),m.dark,g,0,1.46,-.3);add(box(1.3,1.62,.03,.004,.04),m.black,g,0,1.44,-.09);
   for(const y of[.56,2.38]){add(box(1.66,.2,.92,.05,.07),m.plate,g,0,y,.02);add(box(1.3,.07,.05,.012,.02),m.dark,g,0,y,.485);}
   for(const s of[-1,1])for(const [y,h] of[[.87,.42],[1.94,.68]]){add(box(.15,h,.9,.03,.04),m.dark,g,s*.74,y,.02);screws(g,m,[[s*.74,y,.47]],.036);}
   screws(g,m,[[-.74,2.38,.48],[.74,2.38,.48],[-.74,.56,.48],[.74,.56,.48]],.045);
-  /* pins on springs, resting in the notches */
-  const prof=[.17,.05,.22,.12,.06,.2],n=6,px=i=>(i-2.5)*.205,pins=[];
-  for(let i=0;i<n;i++){const x=px(i),y0=Y+prof[i],p=new THREE.Group();p.position.set(x,y0,F);p.userData.move=true;g.add(p);pins.push(p);
-    add(k.turned([[0,.3],[.066,.3],[.072,.28],[.072,.07],[.012,0],[0,0]]),i%2?m.brass:m.bright,p);add(k.turned([[0,.2],[.066,.2],[.072,.18],[.072,.02],[.066,0],[0,0]]),m.plate,p,0,.31,0);
-    const top=2.28,b=y0+.52,pts=[];for(let q=0;q<=96;q++){const t=q/96;pts.push(new THREE.Vector3(Math.cos(t*TAU*6)*.056,b+(top-b)*t,Math.sin(t*TAU*6)*.056));}
-    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),160,.012,7),m.pipe,g,x,0,F);}
-  for(let i=0;i<=n;i++)add(box(.03,.5,.24,.007,.01),m.dark,g,px(i)-.1025,1.98,.2);
-  add(box(1.3,.07,.3,.015,.02),m.plate,g,0,Y-.24,.3);add(box(1.3,.36,.06,.015,.03),m.plate,g,0,.88,.36);add(box(1.18,.26,.02,.004,.02),m.black,g,0,.88,.395);
-  /* a key: notched blade, collar, ring */
-  const key=(s,part,ring)=>{const q=new THREE.Group();q.position.set(0,Y,F);q.userData.move=true;g.add(q);
+  k.put(k.word('RSA-2048',.5,.09,.78),g,0,2.38,.513);
+  /* pins: a key pin cut to its own length, a driver on top, a spring that gives way */
+  const n=6,pins=[],springs=[],TOP=2.28;
+  for(let i=0;i<n;i++){const x=pinX(i),L=JOINT-PROFILE[i],p=new THREE.Group();p.position.set(x,Y+PROFILE[i],F);p.userData.move=true;g.add(p);pins.push(p);
+    add(k.turned([[0,L],[.06,L],[.072,L-.014],[.072,.07],[.012,0],[0,0]]),i%2?m.brass:m.bright,p);add(k.turned([[0,.2],[.06,.2],[.072,.186],[.072,.014],[.06,0],[0,0]]),m.black,p,0,L+.004,0);
+    const pts=[],H=TOP-(Y+JOINT+.204);for(let q=0;q<=96;q++){const t=q/96;pts.push(new THREE.Vector3(Math.cos(t*TAU*6)*.056,-H*t,Math.sin(t*TAU*6)*.056));}
+    const sp=new THREE.Group();sp.position.set(x,TOP,F);sp.userData.move=true;g.add(sp);springs.push(sp);add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),130,.012,7),m.pipe,sp);}
+  for(let i=0;i<=n;i++)add(box(.03,.5,.24,.007,.01),m.dark,g,pinX(i)-.1025,1.98,.2);
+  /* two marks at the height where all joints must meet */
+  for(const s of[-1,1])add(box(.05,.012,.03,.003,.004),m.brass,g,s*.655,Y+JOINT,.46);
+  add(box(1.3,.07,.3,.015,.02),m.plate,g,0,Y-.24,.3);
+  /* the drawer that holds the message */
+  const tray=new THREE.Group();tray.userData.move=true;g.add(tray);
+  add(box(1.3,.36,.06,.015,.03),m.plate,tray,0,.88,.36);add(box(1.18,.26,.02,.004,.02),m.black,tray,0,.88,.395);for(const s of[-1,1])add(box(.03,.3,.42,.006,.01),m.dark,tray,s*.6,.87,.13);add(box(1.2,.03,.42,.006,.01),m.dark,tray,0,.72,.13);add(box(1.2,.24,.03,.006,.01),m.dark,tray,0,.84,-.06);
+  /* a key: notched blade, collar, ring, and the clamp that carries it along its rail */
+  const RAIL=.66,AX=.3;
+  const key=(s,part,ring,cuts,y,z,par)=>{const q=new THREE.Group();q.position.set(0,y,z);q.userData.move=true;par.add(q);
     const h=new THREE.Shape();h.moveTo(s*1.12,-.17);h.lineTo(s*.012,-.17);h.lineTo(s*.012,-.02);
-    for(let i=0;i<3;i++){const j=s>0?3+i:2-i,x=Math.abs(px(j)),v=prof[j];h.lineTo(s*(x-.08),v+.07);h.lineTo(s*(x-.015),v);h.lineTo(s*(x+.015),v);h.lineTo(s*(x+.08),v+.07);}
+    for(let i=0;i<3;i++){const j=s>0?3+i:2-i,x=Math.abs(pinX(j)),v=cuts[j];h.lineTo(s*(x-.08),v+.07);h.lineTo(s*(x-.015),v);h.lineTo(s*(x+.015),v);h.lineTo(s*(x+.08),v+.07);}
     h.lineTo(s*.7,.17);h.lineTo(s*1.12,.17);h.closePath();
     add(grain(extrude(h,.12,.014)),part,q,0,0,-.06);add(box(1.0,.03,.02,.004,.004),m.dark,q,s*.56,-.1,.062);
     for(const [x,r] of[[.9,.21],[1.12,.23]]){const c=add(lathe([[0,.08],[r-.03,.08],[r,.05],[r,.02],[r-.03,0],[0,0]]),x>1?ring:part,q,s*x,0,0);c.rotation.y=s*Math.PI/2;}
-    add(lathe([[.24,.07],[.27,.1],[.45,.1],[.5,.05],[.5,-.05],[.45,-.1],[.27,-.1],[.24,-.07],[.24,.07]]),part,q,s*1.66,0,0);add(lathe([[.325,.108],[.395,.108],[.4,.09]]),ring,q,s*1.66,0,0);return q;};
-  const a=key(-1,m.bright,m.dark),b=key(1,m.bright,m.brass);
-  g.scale.setScalar(.92);g.userData={pins,a,b,Y,F};return g;
+    add(lathe([[.24,.07],[.27,.1],[.45,.1],[.5,.05],[.5,-.05],[.45,-.1],[.27,-.1],[.24,-.07],[.24,.07]]),part,q,s*1.66,0,0);add(lathe([[.325,.108],[.395,.108],[.4,.09]]),ring,q,s*1.66,0,0);
+    if(s<0){add(box(.1,.52,.16,.02,.03),m.dark,q,s*1.05,-.38,0);add(box(.26,.12,.2,.025,.03),m.plate,q,s*1.05,RAIL-Y,0);}else{add(box(.09,.14,.3,.02,.03),m.dark,q,1.05,0,-.14);const c=add(lathe([[.05,.1],[.1,.1],[.12,.08],[.12,-.08],[.1,-.1],[.05,-.1]]),m.plate,q,1.05,0,-AX);c.rotation.z=Math.PI/2;}return q;};
+  const r=add(rod(.034,1.26),m.pipe,g,-.82,RAIL,F);r.rotation.z=Math.PI/2;add(box(.05,.13,.13,.012,.02),m.dark,g,-2.09,RAIL,F);
+  add(box(.16,RAIL-.1,.2,.03,.04),m.dark,g,-1.5,(RAIL-.14)/2,F);add(slab(.42,.9,.06,.015,.05),m.dark,g,-1.5,0,.24);
+  const a=key(-1,m.bright,m.dark,PROFILE,Y,F,g);
+  /* right side: a turret with two keys on one shaft. Half a turn changes which one is in front */
+  const turret=new THREE.Group();turret.userData.move=true;turret.position.set(0,Y,F-AX);g.add(turret);
+  const sh=add(rod(.05,1.3),m.pipe,turret,.8,0,0);sh.rotation.z=-Math.PI/2;const cap=add(lathe([[0,.1],[.09,.1],[.11,.08],[.11,0],[0,0]]),m.brass,turret,2.08,0,0);cap.rotation.z=-Math.PI/2;
+  const col=add(lathe([[0,.07],[.13,.07],[.17,.04],[.17,0],[0,0]]),m.plate,g,.815,Y,F-AX);col.rotation.z=-Math.PI/2;
+  const b=key(1,m.bright,m.brass,PROFILE,0,AX,turret),w=key(1,m.plate,m.dark,WRONG,0,-AX,turret);w.rotation.x=Math.PI;
+  g.scale.setScalar(.92);g.userData={pins,springs,a,b,w,turret,tray,Y,F,JOINT,TOP};return g;
 }
 const lite=k=>k.N<100;
 export const MACHINES=[press,encoder,padlock,dial,wheels,keys];
