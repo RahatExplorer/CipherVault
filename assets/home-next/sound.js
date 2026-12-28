@@ -1,0 +1,30 @@
+/* Optional sound, off by default. Made here with Web Audio: no files, nothing starts before the visitor asks for it.
+   Works on any audio context, so it can be rendered and measured in a test. */
+export function makeSound(ctx){
+  const out=ctx.createGain(),lim=ctx.createDynamicsCompressor();out.gain.value=.5;lim.threshold.value=-10;lim.ratio.value=8;out.connect(lim).connect(ctx.destination);
+  const n=ctx.sampleRate*2,buf=ctx.createBuffer(1,n,ctx.sampleRate),d=buf.getChannelData(0);let s=9;for(let i=0;i<n;i++){s=(s*16807)%2147483647;d[i]=s/1073741823.5-1;}
+  const noise=(type,f,q=.7)=>{const b=ctx.createBufferSource(),k=ctx.createBiquadFilter(),g=ctx.createGain();b.buffer=buf;b.loop=true;k.type=type;k.frequency.value=f;k.Q.value=q;g.gain.value=0;b.connect(k).connect(g).connect(out);return{b,k,g};};
+  const tone=(f,type='sine')=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.value=0;o.connect(g).connect(out);return{o,g};};
+  /* always running, silent until used */
+  const hum=[tone(49),tone(73.6),tone(98.4)],roll=noise('bandpass',150,.9),grit=noise('bandpass',900,1.4),wind=tone(62,'triangle');
+  for(const h of hum)h.o.start();for(const h of[roll,grit])h.b.start();wind.o.start();
+  const set=(p,v,t=.08)=>p.setTargetAtTime(v,ctx.currentTime,t);
+  const ring=(t,f,k,len)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(k,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len);};
+  const hit=(t,f,k,len,type='lowpass')=>{const b=ctx.createBufferSource(),q=ctx.createBiquadFilter(),g=ctx.createGain();b.buffer=buf;q.type=type;q.frequency.value=f;g.gain.setValueAtTime(k,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);b.connect(q).connect(g).connect(out);b.start(t,Math.random());b.stop(t+len);};
+  return {ctx,out,
+    /* room: 0 to 1, how far inside the chamber. turning: speed of the ring. lift: speed of the ram on its way up */
+    follow(room,turning,lift){[.05,.028,.012].forEach((v,i)=>set(hum[i].g.gain,v*room,.4));const v=Math.min(1,turning);set(roll.g.gain,v*.5);set(grit.g.gain,v*v*.07);set(roll.k.frequency,110+v*120);set(wind.g.gain,Math.min(1,lift)*.05);set(wind.o.frequency,58+Math.min(1,lift)*26,.2);},
+    slam(at=ctx.currentTime){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(118,at);o.frequency.exponentialRampToValueAtTime(36,at+.16);g.gain.setValueAtTime(.95,at);g.gain.exponentialRampToValueAtTime(.0001,at+.5);o.connect(g).connect(out);o.start(at);o.stop(at+.5);
+      hit(at,1500,.55,.07);hit(at,260,.6,.24);[[331,.09,.7],[547,.06,.5],[893,.04,.36],[1427,.02,.22]].forEach(q=>ring(at,...q));},
+    bolt(at=ctx.currentTime){hit(at,2100,.22,.035,'bandpass');hit(at+.045,420,.5,.13);ring(at+.045,212,.16,.22);ring(at+.045,633,.05,.16);}};
+}
+/* the switch in the top bar */
+export function soundSwitch(button){
+  let s=null,on=false;
+  button.addEventListener('click',async()=>{on=!on;button.setAttribute('aria-pressed',on);
+    if(on){s??=makeSound(new AudioContext());await s.ctx.resume();s.out.gain.setTargetAtTime(.5,s.ctx.currentTime,.05);onChange();}
+    else if(s){s.out.gain.setTargetAtTime(0,s.ctx.currentTime,.04);setTimeout(()=>{if(!on)s.ctx.suspend();},260);}});
+  document.addEventListener('visibilitychange',()=>{if(s&&on)document.hidden?s.ctx.suspend():s.ctx.resume();});
+  let onChange=()=>{};
+  return {get on(){return on;},get ctx(){return s?.ctx;},set changed(f){onChange=f;},follow(...a){if(on)s.follow(...a);},slam(){if(on)s.slam();},bolt(){if(on)s.bolt();}};
+}
