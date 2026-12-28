@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'none' and form-action 'none': this page cannot send anything anywhere -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1417">
+<title>CipherVault: interactive cryptography toolkit</title>
+<meta name="description" content="Type a message and watch it become ciphertext. Six working cryptography tools that run in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230f1417'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23dfe6e8' stroke-width='4' stroke-dasharray='5.46 2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23dfe6e8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/home-next/grid.css">
+<link rel="stylesheet" href="assets/home-next/home.css">
+<link rel="preload" href="assets/home-next/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="assets/home-next/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#tools">Skip to the six tools</a>
+<header class="bar grid">
+  <a class="brand" href="index.html">CipherVault</a>
+  <nav aria-label="Primary"><a href="toolkit.html">Toolkit</a><a href="learn.html">Learn</a><a href="news.html">News</a></nav>
+</header>
+<main>
+<div class="track" data-track>
+  <div class="stage" data-stage>
+    <picture class="still"><source media="(max-width:639px)" srcset="assets/home-next/stills/hero-phone.jpg"><img src="assets/home-next/stills/hero-desktop.jpg" alt=""></picture>
+    <canvas aria-hidden="true"></canvas>
+    <section class="grid hero" aria-labelledby="title">
+      <div class="copy">
+        <div class="intro">
+          <h1 id="title">Open up cryptography and see how it works</h1>
+          <p class="lead">Six working tools for hashing, encryption, keys and passwords. Start here: whatever you type is encrypted as you type it.</p>
+        </div>
+        <form class="send" novalidate>
+          <label for="msg">Type a short message</label>
+          <input id="msg" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" aria-describedby="note" placeholder="Meet me at the north gate at nine, bring the key">
+          <p class="hex" aria-hidden="true"></p>
+          <p class="note" id="note">Encrypted in this tab with AES-256-GCM. Nothing you type is stored or sent.</p>
+          <p class="sr" role="status"></p>
+        </form>
+        <div class="actions"><a class="btn main" href="toolkit.html">Open the toolkit</a><a class="btn quiet" href="learn.html">Learn the concepts</a></div>
+      </div>
+      <div class="focus" data-focus></div>
+      <p class="hint">Scroll to unlock the vault</p>
+    </section>
+    <section class="grid inside" id="tools" aria-labelledby="six" tabindex="-1">
+      <h2 id="six">Six tools inside the vault</h2>
+      <p class="sub">Each one does real work and explains what it is doing.</p>
+      <ul class="tools">
+        <li><a href="toolkit.html"><span class="slot s1"></span><b>Hashing</b><small>Fingerprint any text</small></a></li>
+        <li><a href="toolkit.html"><span class="slot s2"></span><b>Encoder</b><small>Base64, hex, URL and binary</small></a></li>
+        <li><a href="toolkit.html"><span class="slot s3"></span><b>AES Vault</b><small>Lock a message with a passphrase</small></a></li>
+        <li><a href="toolkit.html"><span class="slot s4"></span><b>Ciphers</b><small>Caesar, Vigenère and more</small></a></li>
+        <li><a href="toolkit.html"><span class="slot s5"></span><b>Passwords</b><small>Score, generate and breach-check</small></a></li>
+        <li><a href="toolkit.html"><span class="slot s6"></span><b>RSA Keys</b><small>Encrypt and sign with a key pair</small></a></li>
+      </ul>
+    </section>
+  </div>
+</div>
+</main>
+</body>
+</html>
