@@ -144,14 +144,15 @@ async function start(parts){
   document.addEventListener('pointerleave',()=>{tx=ty=0;wake();});
   const reach=()=>track.offsetHeight-H,progress=()=>clamp(-track.getBoundingClientRect().top/reach())*S.END;
   /* scroll there in a set time. A wheel, a finger or a key takes over at once */
-  let ride=0;const stop=()=>{if(ride){cancelAnimationFrame(ride);ride=0;}};
-  const goTo=(q,ms=0)=>{stop();const to=track.offsetTop+reach()*q/S.END;if(!ms)return scrollTo({top:to,behavior:'instant'});const from=scrollY,t0=performance.now();const go=now=>{const t=clamp((now-t0)/ms);const g0=glide(0,-.12,1.12);scrollTo({top:mix(from,to,(glide(t,-.12,1.12)-g0)/(1-2*g0)),behavior:'instant'});ride=t<1?requestAnimationFrame(go):0;};ride=requestAnimationFrame(go);};
+  let ride=0,goal=-1,lead=-1;const stop=()=>{lead=-1;if(ride){cancelAnimationFrame(ride);ride=0;}};
+  const goTo=(q,ms=0)=>{stop();goal=q;const to=track.offsetTop+reach()*q/S.END;if(!ms)return scrollTo({top:to,behavior:'instant'});const from=scrollY,t0=performance.now();const go=now=>{const t=clamp((now-t0)/ms);const g0=glide(0,-.12,1.12);scrollTo({top:mix(from,to,(glide(t,-.12,1.12)-g0)/(1-2*g0)),behavior:'instant'});ride=t<1?requestAnimationFrame(go):0;};ride=requestAnimationFrame(go);};
   for(const e of['wheel','touchstart','pointerdown'])addEventListener(e,stop,{passive:true});
   addEventListener('keydown',e=>{if(/^(Arrow|Page|Home|End| )/.test(e.key)&&!/INPUT/.test(document.activeElement.tagName))stop();});
   let byKey=false;addEventListener('keydown',e=>byKey=e.key==='Tab');addEventListener('pointerdown',()=>byKey=false);
   hero.addEventListener('focusin',()=>{if(progress()>.02&&byKey)goTo(0);});
   const inView=i=>progress()>holds(i)-.02&&progress()<leaves(i)+.02;
-  const visit=i=>{const far=Math.abs(progress()-spot(i))/S.STEP;goTo(spot(i),progress()>.8&&track.getBoundingClientRect().bottom>H-2?(byKey?900+200*far:1800+700*far):0);};
+  /* Tab, Tab, Tab: a ride that already goes there is left alone, and a new goal during a ride is reached at once, so focus is never ahead of the picture */
+  const visit=i=>{if(byKey&&ride){if(goal!==spot(i))goTo(spot(i));lead=i;return;}const far=Math.abs(progress()-spot(i))/S.STEP;goTo(spot(i),progress()>.8&&track.getBoundingClientRect().bottom>H-2?(byKey?900+200*far:1800+700*far):0);if(byKey)lead=i;};
   tools.forEach((t,i)=>t.addEventListener('focusin',()=>{if(byKey&&!inView(i))visit(i);}));
   pick.addEventListener('focusin',()=>{if(byKey&&progress()<S.IN+.03)goTo(S.HASH);});
   names.forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();visit(i);if(byKey||e.detail===0)tools[i].focus({preventScroll:true});}));
@@ -179,7 +180,8 @@ async function start(parts){
     pose(p);
     const h=1-lin(p,.045,.13);hero.style.opacity=Math.min(h,.999);hero.style.pointerEvents=h>.5?'auto':'none';hero.style.transform=`translateY(${(1-h)*-24}px)`;   // never quite 1: the browser then has the layer ready, and phones do not stall when the fade starts
     const q=at(p),t=glide(q.t,0,1);
-    tools.forEach((e,i)=>show(e,lin(p,i?holds(i)-.05:.85,i?holds(i)-.01:.9)*(i<COUNT-1?1-lin(p,leaves(i)+.01,leaves(i)+.05):1)));
+    if(lead>=0&&Math.abs(p-spot(lead))<.04)lead=-1;
+    tools.forEach((e,i)=>show(e,lead>=0?+(i===lead):lin(p,i?holds(i)-.05:.85,i?holds(i)-.01:.9)*(i<COUNT-1?1-lin(p,leaves(i)+.01,leaves(i)+.05):1)));
     show(pick,lin(p,.85,.9));grab.classList.toggle('on',q.j===3&&q.t<.02);inFront=p>.9&&q.t<.02?q.j:-1;others[4].place(inFront===4);chamber.style.setProperty('--shade',lin(p,.84,.9)*(1-.6*Math.sin(Math.PI*t)));
     const x=glide(p,.62,.86)*barShift;brand.style.transform=`translateX(${-x}px)`;nav.style.transform=`translateX(${x}px)`;
     const a=cols[q.j],b=cols[Math.min(q.j+1,COUNT-1)];if(a)needle.style.transform=`translateX(${mix(a[0],b[0],t)}px) scaleX(${mix(a[1],b[1],t)/100})`;
