@@ -1,0 +1,94 @@
+/* The round chamber: drum wall, ceiling, reflecting floor, six machines and the message in the middle. */
+import {clamp,mix} from './parts.js';
+import {MACHINES,machineKit} from './machines.js';
+const TAU=Math.PI*2,DATA='#8fdcff',R=18,TOP=9.2,STAND=.5;
+
+export function buildChamber(THREE,renderer,lite){
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#05080a');scene.fog=new THREE.Fog('#070b0d',12,40);
+  /* reflections: a tall soft light on the left, a thin one on the right, a ring overhead, dark below */
+  const env=(()=>{const s=new THREE.Scene();s.background=new THREE.Color('#030506');
+    for(const [x,y,z,w,h,c,k] of [[-7,4,5,2.6,8,'#e6eff5',5.5],[8,3,1,.8,8,'#dbe8ef',8],[0,9,1,7,3.5,'#dfe9ee',3.4],[2,3,10,5,2.2,'#c6d3da',1.1],[-4,2,-8,7,1,'#b6c6cf',2.2],[5,5,-7,2,5,'#c6d6de',2.4]]){
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m);}
+    const g=new THREE.PMREMGenerator(renderer),t=g.fromScene(s,.03).texture;g.dispose();return t;})();
+  const k=machineKit(THREE,lite,env),{add,inst,turned,arc}=k;
+
+  /* ---- room ---- */
+  const wallM=k.steel('#4c575d',.6),ribM=k.steel('#59656b',.5),dark=new THREE.MeshStandardMaterial({color:'#090c0e',roughness:.8,metalness:.4});wallM.envMapIntensity=.16;ribM.envMapIntensity=.22;
+  const room=new THREE.Group();scene.add(room);
+  add(new THREE.CylinderGeometry(R+.5,R+.5,TOP+3,128,1,true),new THREE.MeshStandardMaterial({color:'#070a0c',roughness:.9,side:THREE.BackSide}),room,0,TOP/2,0);
+  const course=(y,h,n,off,r=R)=>{const g=arc(r,r+.35,n,.07,h-.05,.035,8).rotateX(-Math.PI/2);inst(g,wallM,room,n,(o,i)=>{o.position.y=y;o.rotation.y=(i+off)/n*TAU;});
+    /* four bolts on every plate */
+    const b=new THREE.CylinderGeometry(.045,.045,.04,10).rotateZ(Math.PI/2);inst(b,ribM,room,n*4,(o,i)=>{const a=((i>>2)+off+(i&1?.44:-.44))/n*TAU;o.position.set(Math.cos(a)*(r-.01),y+(i&2?h-.2:.15),-Math.sin(a)*(r-.01));o.rotation.y=a;});};
+  course(.7,1.7,18,0);course(2.4,1.7,18,.5);course(4.9,1.35,18,0);course(6.25,1.35,18,.5);
+  /* rings that show the curve: skirting, gallery, cornice */
+  const ring=(y,h,d)=>add(turned([[R+.3,y+h],[R-d+.05,y+h],[R-d,y+h-.05],[R-d,y+.05],[R-d+.05,y],[R+.3,y]].reverse()),ribM,room);
+  ring(0,.3,.5);ring(.3,.34,.24);ring(4.12,.26,.5);ring(4.44,.4,.16);ring(7.62,.2,.35);ring(7.86,.5,.8);
+  /* ceiling: stepped rings up to an opening over the message */
+  const steps=[[17.6,8.36],[12.4,8.36],[12.3,8.9],[9.2,8.9],[9.1,9.5],[6.2,9.5],[6.1,10.1],[3.6,10.1],[3.5,11.5],[.01,11.5]];
+  const ceil=add(turned(steps),wallM,room);ceil.material=wallM.clone();ceil.material.side=THREE.DoubleSide;ceil.material.metalness=.55;ceil.material.color.set('#5a666c');ceil.castShadow=false;
+  for(const [r,y,n] of [[14.9,8.36,18],[10.75,8.9,18],[7.65,9.5,12]])inst(k.arc(r-1.25,r+1.25,n,.09,.12,.03,6).rotateX(Math.PI/2),wallM,room,n,(o,i)=>{o.position.y=y;o.rotation.y=i/n*TAU;}).castShadow=false;
+
+  /* ---- floor: turned plates, with a soft mirror image of the room ---- */
+  const S=lite?1024:4096,fc=document.createElement('canvas');fc.width=fc.height=S;const fx=fc.getContext('2d'),u=S/(2*R);fx.fillStyle='#8d8d8d';fx.fillRect(0,0,S,S);fx.translate(S/2,S/2);
+  let sd=3;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<(lite?1200:5200);i++){const r=rnd()*R*u,v=90+rnd()*130|0;fx.strokeStyle=`rgba(${v},${v},${v},${.1+rnd()*.25})`;fx.lineWidth=1+rnd()*1.5;const a=rnd()*TAU;fx.beginPath();fx.arc(0,0,r,a,a+.4+rnd()*2.4);fx.stroke();}
+  const line=(w,c,f)=>{fx.lineWidth=w*u;fx.strokeStyle=c;fx.beginPath();f();fx.stroke();};
+  for(const [w,c] of [[.075,'#d8d8d8'],[.045,'#000']]){
+    for(const r of [3.1,3.3,9.1,9.35,12.2])line(w,c,()=>fx.arc(0,0,r*u,0,TAU));
+    for(let i=0;i<24;i++){const a=i/24*TAU+.06;line(w,c,()=>{fx.moveTo(Math.cos(a)*9.35*u,Math.sin(a)*9.35*u);fx.lineTo(Math.cos(a)*R*u,Math.sin(a)*R*u);});}
+    for(let i=0;i<12;i++){const a=i/12*TAU+.13;line(w,c,()=>{fx.moveTo(Math.cos(a)*3.3*u,Math.sin(a)*3.3*u);fx.lineTo(Math.cos(a)*9.1*u,Math.sin(a)*9.1*u);});}}
+  const ft=new THREE.CanvasTexture(fc);ft.anisotropy=16;
+  const mirror={tex:{value:null},mat:{value:new THREE.Matrix4()},on:{value:1}};
+  const floorM=new THREE.MeshStandardMaterial({color:'#161c20',map:ft,roughness:.62,metalness:.7,envMap:env,envMapIntensity:.12});
+  floorM.onBeforeCompile=s=>{Object.assign(s.uniforms,{mTex:mirror.tex,mMat:mirror.mat,mOn:mirror.on});
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 mMat;varying vec4 mUv;varying vec3 mW;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 mq=modelMatrix*vec4(transformed,1.);mW=mq.xyz;mUv=mMat*mq;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D mTex;uniform float mOn;varying vec4 mUv;varying vec3 mW;')
+      .replace('#include <opaque_fragment>',`if(mOn>.5){vec2 q=mUv.xy/mUv.w;vec3 c=vec3(0.);float t=0.;
+        for(int i=0;i<16;i++){float f=(float(i)+.5)/16.,a=float(i)*2.39996;vec2 o=vec2(cos(a)*.45,sin(a)*1.5)*sqrt(f)*.011;float w=1.-f*.6;c+=min(textureLod(mTex,q+o,1.6).rgb,vec3(.42))*w;t+=w;}
+        float g=texture2D(map,vMapUv).r;vec3 V=normalize(cameraPosition-mW);float F=.2+.6*pow(1.-max(V.y,0.),4.);
+        outgoingLight+=c/t*F*smoothstep(.0,.55,g);}
+        #include <opaque_fragment>`);};
+  const floor=add(new THREE.CircleGeometry(R,128).rotateX(-Math.PI/2),floorM,scene);floor.castShadow=false;
+  let rt=null;const mc=new THREE.PerspectiveCamera(),clip=new THREE.Plane(new THREE.Vector3(0,1,0),-.004),B=new THREE.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
+  /* the floor image is the room seen from under the floor */
+  function reflect(camera,w,h){
+    if(!rt||rt.width!==w>>1||rt.height!==h>>1){rt?.dispose();rt=new THREE.WebGLRenderTarget(w>>1,h>>1,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,samples:lite?0:2});mirror.tex.value=rt.texture;}
+    const d=camera.getWorldDirection(new THREE.Vector3());mc.position.copy(camera.position);mc.position.y*=-1;mc.up.set(0,1,0);mc.lookAt(mc.position.x+d.x,mc.position.y-d.y,mc.position.z+d.z);mc.updateMatrixWorld();
+    mc.projectionMatrix.copy(camera.projectionMatrix);mc.projectionMatrix.elements[9]*=-1;mc.projectionMatrixInverse.copy(mc.projectionMatrix).invert();
+    mirror.mat.value.copy(B).multiply(mc.projectionMatrix).multiply(mc.matrixWorldInverse);
+    floor.visible=false;renderer.clippingPlanes=[clip];const tm=renderer.toneMapping;renderer.toneMapping=THREE.NoToneMapping;renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,mc);
+    renderer.setRenderTarget(null);renderer.toneMapping=tm;renderer.clippingPlanes=[];floor.visible=true;
+  }
+
+  /* ---- machines on their stands ---- */
+  const blob=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,60,128,128,128);g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(.45,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);return new THREE.CanvasTexture(c);})();
+  const names=['Hashing','Encoder','AES Vault','Ciphers','Passwords','RSA Keys'];
+  const machines=MACHINES.map((make,i)=>{const m=k.set(),g=new THREE.Group();scene.add(g);
+    add(turned([[0,STAND],[1.72,STAND],[1.76,STAND-.04],[1.76,.36],[1.7,.33],[1.7,.13],[1.78,.1],[1.78,.02],[1.76,0]]),m.dark,g);
+    k.screws(g,m,[...Array(16)].map((_,j)=>{const a=(j+.5)/16*TAU;return[Math.cos(a)*1.6,STAND,Math.sin(a)*1.6];}),.05,'y');
+    const sh=new THREE.Mesh(new THREE.PlaneGeometry(5.2,5.2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false,toneMapped:false}));sh.position.y=.006;g.add(sh);
+    const body=make(k,m);body.position.y=STAND;g.add(body);
+    return{g,m,body,name:names[i]};});
+  function dim(i,v){const {m}=machines[i];for(const n in m){const q=m[n];q.envMapIntensity=v*(n==='black'?.4:1);q.userData.c??=q.color.clone();q.color.copy(q.userData.c).multiplyScalar(mix(.42,1,clamp(v)));}}
+
+  /* ---- writing made of light ---- */
+  const inkM=t=>new THREE.ShaderMaterial({uniforms:{map:{value:t},color:{value:new THREE.Color(DATA)}},transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+    vertexShader:'attribute float gain;varying vec2 u;varying float g;void main(){u=uv;g=gain;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform sampler2D map;uniform vec3 color;varying vec2 u;varying float g;void main(){float a=texture2D(map,u).r;gl_FragColor=vec4((color*2.6+.45)*a*g,1.);}'});
+  /* list: {ch, m: Matrix4, gain}. A unit square holds one character */
+  function writing(list,font){
+    const set=[...new Set(list.map(l=>l.ch))],n=Math.ceil(Math.sqrt(set.length)),px=128,c=document.createElement('canvas');c.width=c.height=n*px;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font=font;x.textAlign='center';x.textBaseline='middle';
+    if('fontStretch' in x)x.fontStretch='expanded';set.forEach((ch,i)=>x.fillText(ch,(i%n+.5)*px,((i/n|0)+.54)*px));
+    const t=new THREE.CanvasTexture(c);t.anisotropy=16;const pos=[],uv=[],gain=[],idx=[],v=new THREE.Vector3();
+    list.forEach((l,j)=>{const i=set.indexOf(l.ch),U=i%n,V=n-1-(i/n|0);[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].forEach(([a,b])=>{v.set(a,b,0).applyMatrix4(l.m);pos.push(v.x,v.y,v.z);uv.push((U+a+.5)/n,(V+b+.5)/n);gain.push(l.gain);});idx.push(j*4,j*4+1,j*4+2,j*4,j*4+2,j*4+3);});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('gain',new THREE.Float32BufferAttribute(gain,1));g.setIndex(idx);
+    const o=new THREE.Mesh(g,inkM(t));o.frustumCulled=false;o.renderOrder=6;return o;}
+  const M4=(x,y,z,ry,sx,sy=sx,rx=0,rz=0)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),new THREE.Vector3(sx,sy,1));
+
+  /* ---- light: a fixed set ---- */
+  const key=new THREE.SpotLight('#f2f7fb',0,40,.34,.75,1.5);key.castShadow=true;key.shadow.mapSize.set(lite?1024:2048,lite?1024:2048);key.shadow.bias=-.0003;key.shadow.normalBias=.02;key.shadow.radius=4;key.shadow.camera.near=2;key.shadow.camera.far=30;
+  const rim=new THREE.SpotLight('#dbe8f0',0,40,.6,.9,1.4),wash=new THREE.SpotLight('#c9d8e0',0,60,.75,1,1.1),up=new THREE.PointLight('#c9d8e0',0,30,1.2),dataA=new THREE.PointLight(DATA,0,9,1.8),dataB=new THREE.PointLight(DATA,0,5,1.8);
+  scene.add(key,key.target,rim,rim.target,wash,wash.target,up,dataA,dataB,new THREE.HemisphereLight('#9fb0b8','#06090a',.12));
+
+  return {scene,machines,dim,writing,M4,reflect,mirror,lights:{key,rim,wash,up,dataA,dataB},k,STAND};
+}

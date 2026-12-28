@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<title>Chamber still, for review</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/home-next/grid.css">
+<link rel="stylesheet" href="assets/home-next/home.css">
+<link rel="stylesheet" href="assets/home-next/chamber.css">
+<script type="module" src="assets/home-next/chamber-still.js"></script>
+</head>
+<body>
+<main class="room">
+  <canvas aria-hidden="true"></canvas>
+  <header class="bar grid"><a class="brand" href="index.html">CipherVault</a><nav aria-label="Primary"><a href="toolkit.html">Toolkit</a><a href="learn.html">Learn</a><a href="news.html">News</a></nav></header>
+  <section class="grid" aria-labelledby="six">
+    <nav class="pick" aria-labelledby="six"><h2 id="six">Six tools inside the vault</h2>
+      <ul><li><a href="#hashing" aria-current="true"><span>Hashing</span><i>Hash</i></a></li><li><a href="#encoder"><span>Encoder</span><i>Encode</i></a></li><li><a href="#aes"><span>AES Vault</span><i>AES</i></a></li><li><a href="#ciphers"><span>Ciphers</span><i>Cipher</i></a></li><li><a href="#passwords"><span>Passwords</span><i>Pass</i></a></li><li><a href="#rsa"><span>RSA Keys</span><i>RSA</i></a></li></ul></nav>
+    <div class="front" data-front></div>
+    <article class="tool" id="hashing">
+      <h3>Hashing</h3>
+      <p class="what">Crushes any message into 64 characters that cannot be turned back</p>
+      <dl><div class="said"><dt>Your message</dt><dd data-message>Meet me at the north gate at nine, bring the key</dd></div>
+      <div><dt>Its SHA-256 fingerprint</dt><dd class="result"></dd></div></dl>
+      <a class="btn main" href="toolkit.html" aria-label="Open tool: Hashing">Open tool</a>
+    </article>
+  </section>
+</main>
+</body>
+</html>
