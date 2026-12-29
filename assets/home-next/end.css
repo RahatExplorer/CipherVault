@@ -41,7 +41,7 @@ main>.after,footer.after{background:var(--steel) 0 0/640px 640px,var(--bg)}
 .cap{grid-column:1/span 3;color:var(--ink-2)}
 .cap,.made{align-self:start}.cap{padding-top:.2em}
 .made{grid-column:4/-1;container-type:inline-size;font-size:16px;line-height:1}
-.cells{display:flex;height:calc(64/var(--per)*1lh);content-visibility:auto;flex-wrap:wrap;--w:calc(99.9cqw/var(--per));font-size:min(calc(var(--w)*1.5),30px);line-height:1.5;color:var(--ink-2)}
+.cells{display:flex;height:calc(64/var(--per)*1lh);flex-wrap:wrap;--w:calc(99.9cqw/var(--per));font-size:min(calc(var(--w)*1.5),30px);line-height:1.5;color:var(--ink-2)}
 .cells i{width:var(--w);height:1lh;font-style:normal;contain:strict}
 .cells i::before{content:"\200b";float:left}
 .cells b{display:block;height:1lh;font-weight:500;color:inherit;transform-origin:50% 82%;white-space:pre}
