@@ -113,20 +113,26 @@
 <div class="after">
 <section class="grid list" id="tools" aria-labelledby="all" tabindex="-1">
   <h2 id="all">Six tools, and the ideas behind them</h2>
-  <p class="lede">Open a tool, or read the chapter that explains it.</p>
+  <p class="lede">Open a tool, or read the chapter that explains it. Under each name is what the tool makes of the message you typed.</p>
   <ul>
-    <li><a class="to" href="toolkit.html#hashing">Hashing</a><span>Fingerprint any text</span><a class="why" href="learn.html#hashing">Why a hash cannot be run backwards</a></li>
-    <li><a class="to" href="toolkit.html#encoder">Encoder</a><span>Base64, hex, URL and binary</span><a class="why" href="learn.html#encoding">Why encoding is not encryption</a></li>
-    <li><a class="to" href="toolkit.html#aes">AES Vault</a><span>Lock a message with a passphrase</span><a class="why" href="learn.html#symmetric">What makes AES safe to use</a></li>
-    <li><a class="to" href="toolkit.html#ciphers">Ciphers</a><span>Caesar, Vigenère and more</span><a class="why" href="learn.html#ciphers">How the old ciphers were broken</a></li>
-    <li><a class="to" href="toolkit.html#passwords">Passwords</a><span>Estimate strength, make random ones</span><a class="why" href="learn.html#passwords">Why length beats odd symbols</a></li>
-    <li><a class="to" href="toolkit.html#rsa">RSA Keys</a><span>Encrypt and sign with a key pair</span><a class="why" href="learn.html#publickey">How strangers can share a secret</a></li>
+    <li><a class="to" href="toolkit.html#hashing">Hashing</a><span>Fingerprint any text</span><a class="why" href="learn.html#hashing">Why a hash cannot be run backwards</a>
+      <p class="cap">SHA-256 of your message</p><div class="made mono" data-row="hash"><span class="sr"></span><div class="cells" aria-hidden="true"></div></div></li>
+    <li><a class="to" href="toolkit.html#encoder">Encoder</a><span>Base64, hex, URL and binary</span><a class="why" href="learn.html#encoding">Why encoding is not encryption</a>
+      <p class="cap">Your message in Base64</p><div class="made mono" data-row="code"><span class="sr"></span><div class="cells" aria-hidden="true"></div></div></li>
+    <li><a class="to" href="toolkit.html#aes">AES Vault</a><span>Lock a message with a passphrase</span><a class="why" href="learn.html#symmetric">What makes AES safe to use</a>
+      <p class="cap">Locked with AES-256, in part</p><div class="made mono" data-row="lock"><span class="sr"></span><div class="cells" aria-hidden="true"></div></div></li>
+    <li><a class="to" href="toolkit.html#ciphers">Ciphers</a><span>Caesar, Vigenère and more</span><a class="why" href="learn.html#ciphers">How the old ciphers were broken</a>
+      <p class="cap">Your message, shifted by 3</p><div class="made mono" data-row="shift"><span class="sr"></span><div class="cells" aria-hidden="true"></div></div></li>
+    <li><a class="to" href="toolkit.html#passwords">Passwords</a><span>Estimate strength, make random ones</span><a class="why" href="learn.html#passwords">Why length beats odd symbols</a>
+      <p class="cap">New and random, not your message</p><div class="made mono" data-row="random"><span class="sr"></span><div class="cells" aria-hidden="true"></div></div></li>
+    <li><a class="to" href="toolkit.html#rsa">RSA Keys</a><span>Encrypt and sign with a key pair</span><a class="why" href="learn.html#publickey">How strangers can share a secret</a>
+      <p class="cap">Locked with a public key, in part</p><div class="made mono" data-row="keys"><span class="sr"></span><div class="cells" aria-hidden="true"></div></div></li>
   </ul>
 </section>
 <section class="grid privacy" id="privacy" aria-labelledby="stays">
   <h2 id="stays">What you type stays on your device</h2>
   <div class="aside">
-    <p>Messages, passwords and keys are used in your browser and are not sent or stored.</p>
+    <p>Messages, passwords and keys are used in your browser and are not sent or stored. Breach Check is the one exception: it sends five characters of a password’s hash.</p>
     <p>This page contacts no other site. The Toolkit and Learn pages keep one thing in your browser: your choice of light or dark.</p>
   </div>
   <div class="ledger">
@@ -135,7 +141,7 @@
       <li><p class="who"><b>Vercel</b> hosts this site. It is asked for every page you open</p><p class="sees">Sees your IP address, your browser and the page</p></li>
       <li><p class="who"><b>Google Fonts</b> supplies the lettering when you open the Toolkit or Learn page</p><p class="sees">Sees your IP address, your browser and that you came from this site</p></li>
       <li><p class="who"><b>Have I Been Pwned</b> is asked only when you press the button in <a href="toolkit.html#breach">Breach Check</a></p><p class="sees">Sees your IP address and the first five characters of the password’s hash, never the password</p>
-        <div class="proof"><p>For the password “password”, this is the whole hash. Only its first five characters are sent</p><p class="mono sha"><mark>5baa6</mark>1e4c9b93f3f0682250b6cf8331b7ee68fd8</p></div></li>
+        <div class="proof"><p>For the password “password”, this is the whole hash. Only its first five characters are sent</p><div class="sha" data-proof><p class="mono hash"><mark>5baa6</mark><span>1e4c9b93f3f0682250b6cf8331b7ee68fd8</span></p><p class="goes">Sent</p><p class="stays">Stays on your device</p></div></div></li>
     </ul>
   </div>
 </section>
@@ -144,7 +150,7 @@
   <div class="opened" data-opened><p class="sr" data-plain></p><div class="line" aria-hidden="true" data-line></div></div>
   <div class="seal" data-seal-part><p>16 more bytes reveal any change</p><p class="tag mono" aria-hidden="true" data-seal></p></div>
   <p class="how">Each letter stands above its own encrypted bytes, and it opens only if none of them was changed. The key was made in this tab, and it is gone when you close it.</p>
-  <div class="next"><a class="btn main" href="toolkit.html">Open the toolkit</a><a class="btn quiet" href="learn.html">Learn the concepts</a></div>
+  <div class="next"><a class="btn main" href="toolkit.html">Open the toolkit</a><a class="or" href="learn.html">Or learn the concepts first</a></div>
 </section>
 </div>
 </main>

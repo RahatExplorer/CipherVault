@@ -6,6 +6,7 @@ import {makePanel} from './panel.js';
 import {aesTool,ciphersTool,rsaTool,encoderTool,passwordsTool} from './tools.js';
 import {soundSwitch} from './sound.js';
 import {makeEnd} from './end.js';
+import {makeRows} from './rows.js';
 import {S,COUNT,stop as spot,from as holds,to as leaves,at} from './stops.js';
 import {holdHeights,makeLine,makeRest,frontOf,PHONE_LEVELS,holdBack,firstLevel,sharpness,makeDebug,cardClock} from './phone.js';
 const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -34,10 +35,11 @@ async function print(text,quiet){
 }
 for(const f of fields)f.value='';
 const end=canEncrypt?makeEnd(root):null;end?.set(SAMPLE,false);
+const rows=canEncrypt?makeRows(root):null;rows?.set(SAMPLE);
 const typed=e=>{
   if(!canEncrypt||e.isComposing)return;
   const me=e.target,v=fit(me.value);if(v!==me.value)me.value=v;for(const f of fields)if(f!==me)f.value=v;
-  message=v||SAMPLE;end.set(message,!!v);seal(message,!v||me!==input);print(message,me.id!=='m-hashing');share(me);
+  message=v||SAMPLE;end.set(message,!!v);rows.set(message);seal(message,!v||me!==input);print(message,me.id!=='m-hashing');share(me);
 };
 for(const f of fields){f.addEventListener('input',typed);f.addEventListener('compositionend',()=>f.dispatchEvent(new Event('input')));f.form.addEventListener('submit',e=>e.preventDefault());}
 if(!canEncrypt){fields.forEach(f=>f.disabled=true);note.textContent='Encryption needs a secure page. Open this page over https or on localhost.';}
