@@ -228,15 +228,16 @@ $('#cipType').addEventListener('change',()=>{
   const t=$('#cipType').value, kf=$('#keyField'), lbl=$('#cipKeyLbl'), key=$('#cipKey');
   const hideKey = (t==='rot13'||t==='atbash');
   kf.style.display=hideKey?'none':'flex';
-  if(t==='caesar'){lbl.textContent='Shift (0–25)';key.value=/^\d+$/.test(key.value)?key.value:'3';}
+  if(t==='caesar'){lbl.textContent='Shift (any whole number)';key.value=/^-?\d+$/.test(key.value)?key.value:'3';}
   else if(t==='vigenere'){lbl.textContent='Keyword';key.value=/[a-z]/i.test(key.value)?key.value:'LEMON';}
   else if(t==='xor'){lbl.textContent='Key';key.value='secret';}
   runCipher();
 });
 function shiftChar(c, n){
+  n=((n%26)+26)%26||0;                                              // any whole number: 30 is 4, -3 is 23
   const code=c.charCodeAt(0);
-  if(code>=65&&code<=90)return String.fromCharCode((code-65+n+26)%26+65);
-  if(code>=97&&code<=122)return String.fromCharCode((code-97+n+26)%26+97);
+  if(code>=65&&code<=90)return String.fromCharCode((code-65+n)%26+65);
+  if(code>=97&&code<=122)return String.fromCharCode((code-97+n)%26+97);
   return c;
 }
 function caesar(str,n){return str.split('').map(c=>shiftChar(c,n)).join('');}
