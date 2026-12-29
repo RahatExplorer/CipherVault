@@ -43,5 +43,44 @@ On a phone there is one column with the chamber's margin.
 ## Movement
 
 One move, led by the scroll: the letters appear from left to right above their bytes. Scroll back and they
-close again. The byte being opened is the only light. The still page shows the open message at once.
+close again. The byte being opened is the only light that moves. The still page shows the open message at once.
 Nothing below the chamber is drawn in 3D, and the 3D stops when it leaves the screen.
+
+## Rounds
+
+Filmed as a steady scroll from the last machine to the footer at 1440x900 and 360x717. Scored by the
+maker, not by visitors, so read the scores as a way to find the weakest part.
+
+| Area | First version | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|---|
+| Way out of the chamber | 7 | 7 | 8.5 | 8.5 |
+| Tools and chapters | 6.5 | 7 | 7 | 8 |
+| Privacy | 7 | 7 | 8.5 | 8.5 |
+| The opened message | 5.5 | 8.5 | 8.5 | 9 |
+| Footer | 7 | 7.5 | 8 | 8 |
+| Phone | 6.5 | 7.5 | 8 | 8 |
+
+| Round | Two weakest areas | What changed |
+|---|---|---|
+| 1 | The message was thin and gappy; text blocks stuck together | Large even letters, each over its bytes; spacing repaired |
+| 2 | The lamp light was cut off at the chamber's edge; privacy only claimed | The light fades out below the edge (step from 13 levels to 1); a real hash shows the five characters sent |
+| 3 | The tools list was small and flat; "16 bytes seal it" said little | Tool names set large; plain words for what the 16 bytes do |
+
+Still weakest: the phone page is long below the chamber, about four screens.
+
+## Accessibility review (WCAG 2.1 AA)
+
+| Finding | Where | Result |
+|---|---|---|
+| "Only the marked part is sent" could not be understood without seeing the mark | Privacy | Fixed: the sentence says which part |
+| With forced wide letter spacing at 320 px the page scrolls 70 px sideways (1.4.12) | Chamber, still version. There before this work | Open: the chamber was not to be changed |
+
+Passed below the chamber: lowest text contrast 8.4:1, targets at least 44 px high (the Breach Check link inside
+a sentence is exempt), all 20 links in order by keyboard and never under the top bar, 200% and 400% zoom,
+forced colours, headings and landmarks, and the message is read once as plain text, not letter by letter.
+Checked with axe and scripts, not with a real screen reader.
+
+## A fault the old tests found
+
+When a phone is too slow, the page drops to its still form at the same place. The longer page broke that:
+the place was measured after the page had shrunk. It is now measured before, and also kept below the chamber.

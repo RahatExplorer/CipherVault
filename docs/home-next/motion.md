@@ -67,3 +67,7 @@ The next machine pushes the last one out of the front.
 3. No loops. The sample message plays once, and again only if the field is emptied.
 4. Movement that starts by itself ends within five seconds.
 5. Nothing jumps when scrolling back, resizing or pausing.
+
+## Below the chamber
+
+One move: the letters of the message appear above their bytes, from left to right, led by the scroll and undone by scrolling back. Everything else stands still. See `ending.md`.
