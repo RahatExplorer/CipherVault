@@ -349,7 +349,7 @@ function crackTime(bits){
   }
   return'under a second';
 }
-const CHECK_META=[['len','12 or more characters'],['word','No common word found'],['run','No run like 1234 or qwerty'],['repeat','No repeats'],['year','No year or date']];
+const CHECK_META=[['len','12 or more characters','Shorter than 12 characters'],['word','No common word found','Contains a common word'],['run','No run like 1234 or qwerty','Contains a run like 1234 or qwerty'],['repeat','No repeats','Repeats itself'],['year','No year or date','Contains a year or date']];
 function renderStrength(){
   const pw=$('#pwTest').value;
   const {bits,checks}=analyze(pw);
@@ -365,13 +365,13 @@ function renderStrength(){
   $('#pwEntropy').textContent=bits?'about '+bits:0;
   $('#pwCrack').textContent=bits?crackTime(bits):'—';
   const box=$('#pwChecks'); box.innerHTML='';
-  CHECK_META.forEach(([k,label])=>{
+  if(pw) CHECK_META.forEach(([k,good,poor])=>{
     const ok=checks[k];
     const el=document.createElement('div'); el.className='check'+(ok?' ok':'');
     el.innerHTML=(ok
       ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
       :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/></svg>')
-      +'<span>'+label+'</span>';
+      +'<span>'+(ok?good:poor)+'</span>';
     box.appendChild(el);
   });
 }
