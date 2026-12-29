@@ -6,7 +6,7 @@ import {makePanel} from './panel.js';
 import {aesTool,ciphersTool,rsaTool,encoderTool,passwordsTool} from './tools.js';
 import {soundSwitch} from './sound.js';
 import {S,COUNT,stop as spot,from as holds,to as leaves,at} from './stops.js';
-import {holdHeights,makeLine,makeRest,frontOf,PHONE_LEVELS,sharpness} from './phone.js';
+import {holdHeights,makeLine,makeRest,frontOf,PHONE_LEVELS,sharpness,makeDebug} from './phone.js';
 const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 root.classList.add('js');
 
@@ -49,6 +49,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');reduce.addEventListe
 const cramped=()=>innerHeight<(innerWidth<1024?540:500),bare=reduce.matches||location.hash==='#still'||cramped()||matchMedia('(forced-colors: active)').matches;
 const lite=innerWidth<1024||matchMedia('(pointer:coarse)').matches,screenSize=lite&&!bare?holdHeights(root):null;
 let debugLines=()=>['still page'+(bare?', asked for by the device or too little height':'')],why=[];
+if(location.hash==='#debug')makeDebug(()=>[...debugLines(),`screen ${innerWidth}x${innerHeight} @${+devicePixelRatio.toFixed(2)}`+(screenSize?`, with bars ${screenSize.safe}, without ${screenSize.full}`:''),...why.slice(-2)]);
 screen.orientation?.addEventListener('change',()=>{if(!input.value)location.reload();});
 
 /* the page grid places the door: in the focus box and level with the field. The still picture uses the same numbers, so the 3D can fade in over it */

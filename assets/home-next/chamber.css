@@ -140,6 +140,7 @@ html:not(.js) .chamber:has(.shot) :is(.field,dl,.act){display:none}
 /* ---- moving page on narrow screens: message, machine, words and names, one under the other, each in its own space.
    Nothing here depends on the scroll position: main.js says yes or no, and these transitions finish on time at any frame rate ---- */
 .said{display:none}
+.debug{position:fixed;z-index:30;left:0;right:0;top:0;margin:0;padding:3px 8px;font:500 10px/12px "Martian Mono",monospace;font-stretch:75%;color:#fff;background:rgb(0 0 0/.85);pointer-events:none;white-space:pre;overflow:hidden}
 @media(max-width:1023px){
   .live .chamber{grid-template-rows:auto minmax(0,1fr) auto auto}
   .live .front,.live .grab{grid-row:2;grid-column:1/-1;height:auto;align-self:stretch;margin:0}

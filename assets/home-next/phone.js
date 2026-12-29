@@ -1,5 +1,5 @@
-/* What is different on phones: heights that hold still while the browser bars move, the message as page text and
-   machines that come to rest when the scrolling stops. */
+/* What is different on phones: heights that hold still while the browser bars move, the message as page text,
+   machines that come to rest when the scrolling stops, and the hidden #debug view. */
 import {S,COUNT,at,from as holds,to as leaves} from './stops.js';
 
 /* ---- heights. The browser says how high the page is with its bars shown (svh) and hidden (lvh).
@@ -62,3 +62,9 @@ export const PHONE_LEVELS=[
   {name:'all effects',bloom:true,shadow:true,contact:true}].map(q=>({dpr:SHARP,aa:4,...q}));
 /* big screens in small tablets: a little less, still sharp */
 export const sharpness=(w,h)=>Math.min(devicePixelRatio||1,Math.max(1.6,Math.min(SHARP,Math.sqrt(1.75e6/(w*h)))));
+
+/* ---- #debug ---- */
+export function makeDebug(read){
+  const e=document.createElement('pre');e.className='debug';e.setAttribute('aria-hidden','true');document.body.append(e);
+  const show=()=>{e.textContent=read().join('\n');};show();setInterval(show,250);
+}
