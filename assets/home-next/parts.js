@@ -10,14 +10,14 @@ export const heavy=(p,a,b,over=.025)=>{const x=lin(p,a,b);
   if(x<.88)return mix(1+over,1-over*.28,S((x-.72)/.16));
   return mix(1-over*.28,1,S((x-.88)/.12));};
 
-export function kit(THREE,lite){
+export function kit(THREE,lite,few=56){
   /* direction of the brushing. Without it the highlight breaks at every triangle */
   const grain=(g,round)=>{const p=g.attributes.position,n=g.attributes.normal,t=new Float32Array(p.count*4);
     for(let i=0;i<p.count;i++){let x=1,y=0,z=0;if(round){const r=Math.hypot(p.getX(i),p.getY(i))||1;x=-p.getY(i)/r;y=p.getX(i)/r;}
       const d=x*n.getX(i)+y*n.getY(i);x-=d*n.getX(i);y-=d*n.getY(i);z=-d*n.getZ(i);let l=Math.hypot(x,y,z);if(l<.05){x=0;y=0;z=1;l=1;}
       t.set([x/l,y/l,z/l,1],i*4);}
     g.setAttribute('tangent',new THREE.BufferAttribute(t,4));return g;};
-  const N=lite?72:160;
+  const N=lite?few:160;
   const extrude=(shape,depth,bevel,seg=lite?1:3,curve=lite?10:20)=>new THREE.ExtrudeGeometry(shape,{depth:Math.max(.001,depth-2*bevel),bevelThickness:bevel,bevelSize:bevel,bevelOffset:-bevel,bevelSegments:seg,curveSegments:curve}).translate(0,0,bevel);
   /* rectangle plate, back face at z 0 */
   const plate=(w,h,d,bevel=.02,r=.03,seg)=>{

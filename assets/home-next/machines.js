@@ -4,11 +4,11 @@ import {kit} from './parts.js';
 const TAU=Math.PI*2;
 
 export function machineKit(THREE,lite,env){
-  const base=kit(THREE,lite),K={...base,lathe:pts=>base.lathe([...pts].reverse())};   // profiles here run from the top, out and down
+  const base=kit(THREE,lite,48),K={...base,lathe:pts=>base.lathe([...pts].reverse())};   // profiles here run from the top, out and down
   let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const cv=document.createElement('canvas');cv.width=cv.height=1024;const cx=cv.getContext('2d');cx.fillStyle='#b4b4b4';cx.fillRect(0,0,1024,1024);
   for(let i=0;i<15000;i++){const v=95+rnd()*160|0,y=rnd()*1024|0,x=rnd()*1024,w=80+rnd()*700;cx.fillStyle=`rgba(${v},${v},${v},${.12+rnd()*.38})`;cx.fillRect(x,y,w,1);cx.fillRect(x-1024,y,w,1);}
-  const brush=new THREE.CanvasTexture(cv);brush.wrapS=brush.wrapT=THREE.RepeatWrapping;brush.anisotropy=16;brush.repeat.set(.18,.8);
+  const brush=new THREE.CanvasTexture(cv);brush.wrapS=brush.wrapT=THREE.RepeatWrapping;brush.anisotropy=lite?4:16;brush.repeat.set(.18,.8);
   const steel=(color,roughness,bump=.5)=>new THREE.MeshPhysicalMaterial({color,roughness,metalness:1,roughnessMap:brush,bumpMap:brush,bumpScale:bump*.35,anisotropy:lite?0:.7,envMap:env});
   const set=()=>({plate:steel('#7f8b91',.5),dark:steel('#3f494e',.52),base:new THREE.MeshStandardMaterial({color:'#262d31',roughness:.46,metalness:.95,roughnessMap:brush,bumpMap:brush,bumpScale:.15,envMap:env}),bright:steel('#a3adb1',.4,.3),
     pipe:new THREE.MeshStandardMaterial({color:'#5d686e',roughness:.34,metalness:1,envMap:env}),
@@ -57,7 +57,7 @@ export function machineKit(THREE,lite,env){
     return base.grain(base.extrude(s,h,b,lite?2:5,lite?6:16)).rotateX(-Math.PI/2);};           // lies flat, bottom at y 0
   const rod=(r,h)=>turned([[0,h],[r-.012,h],[r,h-.012],[r,.012],[r-.012,0],[0,0]]);
   /* socket screws: list of [x,y,z], facing z or y */
-  const head=new THREE.LatheGeometry([[1,0],[1,.6],[.9,.7],[.62,.7],[.56,.62],[.55,.03],[0,.03]].map(p=>new THREE.Vector2(...p)),18).rotateX(Math.PI/2);
+  const head=new THREE.LatheGeometry([[1,0],[1,.6],[.9,.7],[.62,.7],[.56,.62],[.55,.03],[0,.03]].map(p=>new THREE.Vector2(...p)),lite?9:18).rotateX(Math.PI/2);
   const screws=(par,m,list,r=.045,dir='z')=>{const f=(o,i)=>{o.position.set(...list[i]);o.scale.setScalar(r);if(dir==='y')o.rotation.x=-Math.PI/2;if(dir==='x')o.rotation.y=Math.PI/2;};
     inst(head,m.pipe,par,list.length,f).layers.set(1);inst(new THREE.CylinderGeometry(.5,.5,.1,6).rotateX(Math.PI/2).translate(0,0,.05),m.black,par,list.length,f).layers.set(1);};   // layer 1: too small to show in the floor
   /* engraving: dark cut with a thin lit lower edge */
@@ -68,7 +68,7 @@ export function machineKit(THREE,lite,env){
   const mark=t=>new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.75,metalness:.35,envMap:env,envMapIntensity:.35,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   const word=(text,w,h,size=.72,font='600 {}px Archivo')=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),mark(cut(w,h,(x,W,H)=>{x.font=font.replace('{}',H*size);if('fontStretch' in x)x.fontStretch='expanded';x.textAlign='center';x.textBaseline='middle';x.fillText(text,W/2,H*.54);},320,true)));
   const put=(o,par,x,y,z)=>{o.position.set(x,y,z);par.add(o);o.receiveShadow=true;return o;};
-  return {...K,THREE,set,rimmed,join,add,inst,turned,box,slab,rod,screws,cut,mark,word,put,steel,brush};
+  return {...K,THREE,wear,ageOf:name=>AGE[name]&&[...AGE[name],name==='brass'?1:0],set,rimmed,join,add,inst,turned,box,slab,rod,screws,cut,mark,word,put,steel,brush};
 }
 
 const MONO='600 {}px "Martian Mono"';
