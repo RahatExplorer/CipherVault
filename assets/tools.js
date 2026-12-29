@@ -302,8 +302,8 @@ const RUNS=['abcdefghijklmnopqrstuvwxyz','01234567890','qwertyuiop','asdfghjkl',
   .flatMap(r=>[r,[...r].reverse().join('')]);
 const LOOKALIKE={'0':'o','1':'i','!':'i','3':'e','4':'a','@':'a','5':'s','$':'s','7':'t'};
 function cheapest(pw,charBits,depth){
-  const n=pw.length, low=pw.toLowerCase();
-  if(low.length!==n) return {bits:n*charBits,found:new Set()};     // a few letters change length in lower case
+  const n=pw.length, low=Array.from({length:n},(_,i)=>{                // one character in, one out: lower case, without accents
+    const c=pw[i].normalize('NFD')[0].toLowerCase(); return c.length===1?c:pw[i]; }).join('');
   const plain=[...Array(n).keys()].map(i=>LOOKALIKE[low[i]]||low[i]).join(''), plainL=plain.replace(/i/g,(c,i)=>low[i]==='1'?'l':c);
   const best=[{bits:0,found:new Set()}];
   const offer=(i,j,bits,kind)=>{ const total=best[i].bits+bits;
@@ -319,9 +319,11 @@ function cheapest(pw,charBits,depth){
     const rest=pw.slice(i), date=/^(?:(?:0[1-9]|[12]\d|3[01])[./-]?(?:0[1-9]|1[0-2])[./-]?)?(?:19|20)\d\d/.exec(rest);
     if(date){ offer(i,i+date[0].length,date[0].length>4?15:7,'year'); if(date[0].length>4&&/^(?:19|20)\d\d/.test(rest)) offer(i,i+4,7,'year'); }
     // an ordinary-looking word that is not in the list: letters that can be spoken, standing on their own
-    const m=/^[A-Za-z][A-Za-z013457@$!]*[A-Za-z]/.exec(rest), before=i&&/[A-Za-z]/.test(pw[i-1]);
+    const m=/^[A-Za-z][A-Za-z013457@$!]*[A-Za-z]/.exec(rest), before=i&&/\p{L}/u.test(pw[i-1]);
+    const other=!before&&/^(?=.*[^\x00-\x7f])\p{L}{2,}/u.exec(rest);   // the same for accents and other alphabets
+    if(other) offer(i,i+other[0].length,Math.min(14,2.6*other[0].length)+(other[0]!==other[0].toLowerCase()?1:0));
     if(m&&!before){ const w=m[0], t=plain.slice(i,i+w.length), v=(t.match(/[aeiouy]/g)||[]).length/t.length;
-      if(w.length>3&&/^[a-z]+$/.test(t)&&w.replace(/[^a-z]/gi,'').length>=w.length*.7&&/^([A-Z]?[^A-Z]+|[^a-z]+)$/.test(w)&&v>=.25&&v<=.7&&!/[^aeiouy]{5}/.test(t))
+      if((w.length>3||/\s/.test(pw))&&/^[a-z]+$/.test(t)&&w.replace(/[^a-z]/gi,'').length>=w.length*.7&&/^([A-Z]?[^A-Z]+|[^a-z]+)$/.test(w)&&v>=.25&&v<=.7&&!/[^aeiouy]{5}/.test(t))
         offer(i,i+w.length,(w.length<=12?Math.min(14,2.6*w.length):2.6*w.length)+(w!==w.toLowerCase()?1:0)+(/[^a-z]/i.test(w)?2:0)); }
     if(depth<2) for(let size=1;size<=(n-i)/2;size++){                 // the same piece again and again
       const piece=pw.slice(i,i+size); if((piece+piece).indexOf(piece,1)<size) continue;   // itself a repeat of something shorter
