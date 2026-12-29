@@ -112,7 +112,7 @@
       <div class="panel active" id="p-hash" role="tabpanel" aria-labelledby="tab-hash">
         <div class="field">
           <label for="hashInput">Input text <span class="hint">hashed live as you type</span></label>
-          <textarea id="hashInput" placeholder="Type anything — e.g. correct horse battery staple">CipherVault</textarea>
+          <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="hashInput" placeholder="Type anything — e.g. correct horse battery staple">CipherVault</textarea>
         </div>
         <div style="margin-top:20px" id="hashOut"></div>
         <div class="stat-strip"><span>bytes: <b id="hashBytes">0</b></span><span>algorithm: <b>SHA family (Web Crypto)</b></span></div>
@@ -138,11 +138,11 @@
         <div class="panel-grid">
           <div class="field">
             <label for="encIn">Plain text <span class="hint">left → right</span></label>
-            <textarea id="encIn" placeholder="Text to encode…">Encrypt everything.</textarea>
+            <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="encIn" placeholder="Text to encode…">Encrypt everything.</textarea>
           </div>
           <div class="field">
             <label for="encOut">Encoded output</label>
-            <textarea id="encOut" class="out" placeholder="Result appears here…" readonly></textarea>
+            <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="encOut" class="out" placeholder="Result appears here…" readonly></textarea>
           </div>
         </div>
         <div class="controls">
@@ -169,17 +169,17 @@
           </div>
           <div class="field">
             <label for="aesPass">Passphrase <span class="hint">key derived with PBKDF2 · 250k rounds</span></label>
-            <input type="password" id="aesPass" placeholder="A strong secret only you know" value="vault-master-key" />
+            <input type="password" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="aesPass" placeholder="A strong secret only you know" />
           </div>
         </div>
         <div class="panel-grid">
           <div class="field">
             <label for="aesIn" id="aesInLbl">Plaintext</label>
-            <textarea id="aesIn" placeholder="Message to encrypt…">Meet at the safehouse at midnight.</textarea>
+            <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="aesIn" placeholder="Message to encrypt…">Meet at the safehouse at midnight.</textarea>
           </div>
           <div class="field">
             <label for="aesOut" id="aesOutLbl">Ciphertext (Base64)</label>
-            <textarea id="aesOut" class="out" placeholder="Encrypted blob appears here…" readonly></textarea>
+            <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="aesOut" class="out" placeholder="Encrypted blob appears here…" readonly></textarea>
           </div>
         </div>
         <div class="controls">
@@ -208,7 +208,7 @@
           </div>
           <div class="field" id="keyField">
             <label for="cipKey" id="cipKeyLbl">Shift / Key</label>
-            <input type="text" id="cipKey" value="3" />
+            <input type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="cipKey" value="3" />
           </div>
           <div class="field" style="flex:0 0 auto">
             <label>Direction</label>
@@ -221,11 +221,11 @@
         <div class="panel-grid">
           <div class="field">
             <label for="cipIn">Input</label>
-            <textarea id="cipIn" placeholder="Text…">Attack at dawn</textarea>
+            <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="cipIn" placeholder="Text…">Attack at dawn</textarea>
           </div>
           <div class="field">
             <label for="cipOut">Output</label>
-            <textarea id="cipOut" class="out" readonly placeholder="Result…"></textarea>
+            <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="cipOut" class="out" readonly placeholder="Result…"></textarea>
           </div>
         </div>
         <div class="controls">
@@ -244,7 +244,7 @@
           <div>
             <div class="field">
               <label for="pwTest">Test a password <span class="hint">analyzed locally</span></label>
-              <input type="text" id="pwTest" placeholder="Type a password to score it…" value="Tr0ub4dour&3" />
+              <input type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="pwTest" placeholder="Type a password to score it…" value="Tr0ub4dour&3" />
             </div>
             <div style="margin-top:18px">
               <div class="meter"><i id="pwBar"></i></div>
@@ -265,7 +265,7 @@
             </div>
             <div class="field">
               <label for="genOut">Generated</label>
-              <textarea id="genOut" class="out" style="min-height:88px" readonly></textarea>
+              <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="genOut" class="out" style="min-height:88px" readonly></textarea>
             </div>
             <div class="controls">
               <button class="mini go" id="genRun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0114.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0020.5 15"/></svg> Generate</button>
@@ -300,23 +300,23 @@
         <div class="panel-grid">
           <div class="field">
             <label for="rsaPub">Public key <span class="hint">share freely</span></label>
-            <textarea id="rsaPub" class="out" style="min-height:120px;font-size:11.5px" readonly placeholder="Click “Generate key pair”…"></textarea>
+            <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="rsaPub" class="out" style="min-height:120px;font-size:11.5px" readonly placeholder="Click “Generate key pair”…"></textarea>
             <div class="controls"><button class="mini" data-copy="rsaPub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy public</button></div>
           </div>
           <div class="field">
             <label for="rsaPriv">Private key <span class="hint">keep secret</span></label>
-            <textarea id="rsaPriv" class="out" style="min-height:120px;font-size:11.5px" readonly placeholder="Never leaves this tab…"></textarea>
+            <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="rsaPriv" class="out" style="min-height:120px;font-size:11.5px" readonly placeholder="Never leaves this tab…"></textarea>
             <div class="controls"><button class="mini warnbtn" data-copy="rsaPriv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy private</button></div>
           </div>
         </div>
         <div class="panel-grid" style="margin-top:20px">
           <div class="field">
             <label for="rsaIn" id="rsaInLbl">Message</label>
-            <textarea id="rsaIn" placeholder="Type a message…">Encrypted with the public key, opened only by the private key.</textarea>
+            <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="rsaIn" placeholder="Type a message…">Encrypted with the public key, opened only by the private key.</textarea>
           </div>
           <div class="field">
             <label for="rsaOut" id="rsaOutLbl">Ciphertext (Base64)</label>
-            <textarea id="rsaOut" class="out" readonly placeholder="Result…"></textarea>
+            <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="rsaOut" class="out" readonly placeholder="Result…"></textarea>
           </div>
         </div>
         <div class="controls" id="rsaEncControls">
@@ -342,7 +342,7 @@
         <div class="row" style="margin-bottom:4px">
           <div class="field">
             <label for="breachInput">Check a password against known breaches <span class="hint">the password never leaves your browser</span></label>
-            <input type="text" id="breachInput" placeholder="Type a password to check…" value="password123" autocomplete="off" />
+            <input type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="breachInput" placeholder="Type a password to check…" value="password123" />
           </div>
         </div>
         <div class="controls">

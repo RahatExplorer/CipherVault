@@ -198,6 +198,7 @@ async function aesDecrypt(){
   }
 }
 $('#aesRun').addEventListener('click',async function(){
+  if(!$('#aesPass').value){toast('Enter a passphrase first');$('#aesPass').focus();return;}
   this.disabled=true; const lbl=$('#aesBtnLbl').textContent; $('#aesBtnLbl').textContent='Working…';
   if(window.CVLoader) window.CVLoader.show(aesMode==='enc'?'Encrypting':'Decrypting');
   try{ aesMode==='enc' ? await aesEncrypt() : await aesDecrypt(); }
