@@ -11,9 +11,9 @@
 
 /* the vault's steel goes on: one small brushed tile over the page colour. A seam is a cut with a dark side and a lit lower edge */
 .after{--cut:#05080a;--edge-lit:rgb(214 228 233/.2);--steel:url(steel.webp)}
-main>.after,footer.after{background:var(--steel) 0 0/640px 640px,var(--bg)}
+main>.after,footer.after{background:var(--steel) 0 0/512px 512px,var(--bg)}
 /* the way out: the room's own darkness, lifting slowly into the page */
-.live main>.after{background:linear-gradient(var(--floor),rgb(8 11 13/.75) 120px,transparent 620px),var(--steel) 0 0/640px 640px,var(--bg)}
+.live main>.after{background:linear-gradient(var(--floor),rgb(8 11 13/.75) 120px,transparent 620px),var(--steel) 0 0/512px 512px,var(--bg)}
 .after section+section{position:relative;margin-top:var(--s10)}
 .after section+section::before{content:"";position:absolute;left:50%;top:0;width:100vw;margin-left:-50vw;height:3px;background:var(--cut);border-bottom:1px solid var(--edge-lit)}
 .after{overflow-x:clip}
