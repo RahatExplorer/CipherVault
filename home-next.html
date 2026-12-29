@@ -135,15 +135,15 @@
       <li><p class="who"><b>Vercel</b> hosts this site. It is asked for every page you open</p><p class="sees">Sees your IP address, your browser and the page</p></li>
       <li><p class="who"><b>Google Fonts</b> supplies the lettering when you open the Toolkit or Learn page</p><p class="sees">Sees your IP address, your browser and that you came from this site</p></li>
       <li><p class="who"><b>Have I Been Pwned</b> is asked only when you press the button in <a href="toolkit.html#breach">Breach Check</a></p><p class="sees">Sees your IP address and the first five characters of the password’s hash, never the password</p>
-        <div class="proof"><p>For the password “password”, this is the whole hash. Only the marked part is sent</p><p class="mono sha"><mark>5baa6</mark>1e4c9b93f3f0682250b6cf8331b7ee68fd8</p></div></li>
+        <div class="proof"><p>For the password “password”, this is the whole hash. Only its first five characters are sent</p><p class="mono sha"><mark>5baa6</mark>1e4c9b93f3f0682250b6cf8331b7ee68fd8</p></div></li>
     </ul>
   </div>
 </section>
 <section class="grid yours" id="yours" aria-labelledby="open">
   <h2 id="open" data-title>The message, open again</h2>
   <div class="opened" data-opened><p class="sr" data-plain></p><div class="line" aria-hidden="true" data-line></div></div>
-  <div class="seal" data-seal-part><p>16 more bytes seal it</p><p class="tag mono" aria-hidden="true" data-seal></p></div>
-  <p class="how">Each letter stands above its own encrypted bytes. If one byte is changed, the message does not open. The key was made in this tab, and it is gone when you close it.</p>
+  <div class="seal" data-seal-part><p>16 more bytes reveal any change</p><p class="tag mono" aria-hidden="true" data-seal></p></div>
+  <p class="how">Each letter stands above its own encrypted bytes, and it opens only if none of them was changed. The key was made in this tab, and it is gone when you close it.</p>
   <div class="next"><a class="btn main" href="toolkit.html">Open the toolkit</a><a class="btn quiet" href="learn.html">Learn the concepts</a></div>
 </section>
 </div>
