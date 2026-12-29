@@ -248,7 +248,7 @@
             </div>
             <div style="margin-top:18px">
               <div class="meter"><i id="pwBar"></i></div>
-              <div class="strength-label"><span id="pwVerdict">—</span><span>entropy: <b id="pwEntropy">0</b> bits · crack: <b id="pwCrack">—</b></span></div>
+              <div class="strength-label"><span id="pwVerdict">—</span><span>estimate: <b id="pwEntropy">0</b> bits · to guess: <b id="pwCrack">—</b></span></div>
             </div>
             <div class="checks" id="pwChecks"></div>
           </div>
@@ -275,7 +275,7 @@
         </div>
         <details class="explain">
           <summary>What actually makes a password strong <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
-          <div class="body">Strength is measured in <b>entropy</b> — the number of guesses an attacker must try. Entropy grows with both <b>length</b> and the size of the character pool, so a long passphrase beats a short jumble of symbols. Our generator uses <code>crypto.getRandomValues()</code>, a cryptographically secure random source — not <code>Math.random()</code>. The crack-time estimate assumes a fast offline attacker at ~10 billion guesses/second.</div>
+          <div class="body">A strong password takes many <b>guesses</b> to find, counted in bits: one bit more doubles the work. Attackers do not start with random letters. They try leaked passwords, common words, look-alike digits (<code>P@ssw0rd</code>), keyboard runs, years and repeats first, so this meter looks for those too. It is only an <b>estimate</b>: it knows a short list of words and nothing about you, and it cannot tell whether a password has leaked. Length helps most, as long as the parts are chosen at random. Our generator uses <code>crypto.getRandomValues()</code>, a cryptographically secure random source — not <code>Math.random()</code>. The time shown assumes an attacker with a stolen, fast hash who makes 10 billion guesses a second.</div>
         </details>
       </div>
 
