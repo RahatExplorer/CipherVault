@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="assets/home-next/grid.css">
 <link rel="stylesheet" href="assets/home-next/home.css">
 <link rel="stylesheet" href="assets/home-next/chamber.css">
+<link rel="stylesheet" href="assets/home-next/end.css">
 <link rel="preload" href="assets/home-next/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script type="module" src="assets/home-next/main.js"></script>
 </head>
@@ -109,17 +110,50 @@
     </section>
   </div>
 </div>
+<div class="after">
 <section class="grid list" id="tools" aria-labelledby="all" tabindex="-1">
-  <h2 id="all">All six tools</h2>
+  <h2 id="all">Six tools, and the ideas behind them</h2>
+  <p class="lede">Open a tool, or read the chapter that explains it.</p>
   <ul>
-    <li><a href="toolkit.html#hashing"><b>Hashing</b><span>Fingerprint any text</span></a></li>
-    <li><a href="toolkit.html#encoder"><b>Encoder</b><span>Base64, hex, URL and binary</span></a></li>
-    <li><a href="toolkit.html#aes"><b>AES Vault</b><span>Lock a message with a passphrase</span></a></li>
-    <li><a href="toolkit.html#ciphers"><b>Ciphers</b><span>Caesar, Vigenère and more</span></a></li>
-    <li><a href="toolkit.html#passwords"><b>Passwords</b><span>Estimate strength, make random ones</span></a></li>
-    <li><a href="toolkit.html#rsa"><b>RSA Keys</b><span>Encrypt and sign with a key pair</span></a></li>
+    <li><a class="to" href="toolkit.html#hashing">Hashing</a><span>Fingerprint any text</span><a class="why" href="learn.html#hashing">Why a hash cannot be run backwards</a></li>
+    <li><a class="to" href="toolkit.html#encoder">Encoder</a><span>Base64, hex, URL and binary</span><a class="why" href="learn.html#encoding">Why encoding is not encryption</a></li>
+    <li><a class="to" href="toolkit.html#aes">AES Vault</a><span>Lock a message with a passphrase</span><a class="why" href="learn.html#symmetric">What makes AES safe to use</a></li>
+    <li><a class="to" href="toolkit.html#ciphers">Ciphers</a><span>Caesar, Vigenère and more</span><a class="why" href="learn.html#ciphers">How the old ciphers were broken</a></li>
+    <li><a class="to" href="toolkit.html#passwords">Passwords</a><span>Estimate strength, make random ones</span><a class="why" href="learn.html#passwords">Why length beats odd symbols</a></li>
+    <li><a class="to" href="toolkit.html#rsa">RSA Keys</a><span>Encrypt and sign with a key pair</span><a class="why" href="learn.html#publickey">How strangers can share a secret</a></li>
   </ul>
 </section>
+<section class="grid privacy" id="privacy" aria-labelledby="stays">
+  <h2 id="stays">What you type stays on your device</h2>
+  <div class="aside">
+    <p>Messages, passwords and keys are used in your browser and are not sent or stored.</p>
+    <p>This page contacts no other site. The Toolkit and Learn pages keep one thing in your browser: your choice of light or dark.</p>
+  </div>
+  <div class="ledger">
+    <h3>Who else is involved</h3>
+    <ul>
+      <li><p class="who"><b>Vercel</b> hosts this site. It is asked for every page you open</p><p class="sees">Sees your IP address, your browser and the page</p></li>
+      <li><p class="who"><b>Google Fonts</b> supplies the lettering when you open the Toolkit or Learn page</p><p class="sees">Sees your IP address, your browser and that you came from this site</p></li>
+      <li><p class="who"><b>Have I Been Pwned</b> is asked only when you press the button in <a href="toolkit.html#breach">Breach Check</a></p><p class="sees">Sees your IP address and the first five characters of the password’s hash, never the password</p>
+        <div class="proof"><p>For the password “password”, this is the whole hash. Only the marked part is sent</p><p class="mono sha"><mark>5baa6</mark>1e4c9b93f3f0682250b6cf8331b7ee68fd8</p></div></li>
+    </ul>
+  </div>
+</section>
+<section class="grid yours" id="yours" aria-labelledby="open">
+  <h2 id="open" data-title>The message, open again</h2>
+  <div class="opened" data-opened><p class="sr" data-plain></p><div class="line" aria-hidden="true" data-line></div></div>
+  <div class="seal" data-seal-part><p>16 more bytes seal it</p><p class="tag mono" aria-hidden="true" data-seal></p></div>
+  <p class="how">Each letter stands above its own encrypted bytes. If one byte is changed, the message does not open. The key was made in this tab, and it is gone when you close it.</p>
+  <div class="next"><a class="btn main" href="toolkit.html">Open the toolkit</a><a class="btn quiet" href="learn.html">Learn the concepts</a></div>
+</section>
+</div>
 </main>
+<footer class="after">
+  <div class="grid foot">
+    <a class="brand" href="index.html">CipherVault</a>
+    <p>Made for learning. For secrets that matter, use software that has been independently audited.</p>
+    <nav aria-label="Footer"><ul><li><a href="toolkit.html">Toolkit</a></li><li><a href="learn.html">Learn</a></li><li><a href="toolkit.html#breach">Breach Check</a></li><li><a href="#privacy">Privacy</a></li></ul></nav>
+  </div>
+</footer>
 </body>
 </html>

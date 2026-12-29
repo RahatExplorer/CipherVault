@@ -1,0 +1,92 @@
+/* Below the chamber. One grid, the chamber's own, with three inner edges: columns 1, 4 and 9. */
+.after{--floor:#080b0d;font-size:clamp(16px,.94vw,22px);line-height:1.5}
+@media(min-width:1024px){.live .after{--margin:clamp(24px,3.8vw,112px);--max:100%}}   /* the still page keeps the page grid throughout */
+.after h2{grid-column:1/-1;font-size:clamp(26px,2.9vw,72px);line-height:1.1;font-weight:560;letter-spacing:-.02em;text-wrap:balance}
+:where(.after p){margin:0}
+.after section{padding-top:var(--s10)}
+.after a:not(.btn,.brand){text-decoration:underline;text-decoration-color:var(--edge);text-decoration-thickness:1px;text-underline-offset:5px}
+.after a:not(.btn):hover{text-decoration-color:currentColor}
+.after a{scroll-margin:96px 0 24px}
+.lede,.aside,.sees,.how,.foot p,.list li>span{color:var(--ink-2)}
+
+/* the way out: the room's own darkness, lifting slowly into the page */
+.live main>.after{background:linear-gradient(var(--floor),var(--bg) 560px)}
+.live .list{padding-top:var(--s9)}
+.past .bar::before{opacity:.95}
+/* wide screens: the lamp's pool of light on the floor is not cut off at the edge but fades out below it. Colours measured there */
+@media(min-width:1024px){
+  .live main>.after{position:relative;isolation:isolate}
+  .live main>.after::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:220px;background:linear-gradient(90deg,#050708,#06090a 13%,#090c0e 25%,#121518 37%,#15191c 50%,#0c0f12 63%,#070a0b 75%,#050709);mask-image:linear-gradient(#000,rgb(0 0 0/.35) 45%,transparent)}
+}
+
+.list{outline:0}
+.lede{grid-column:1/-1;margin-top:var(--s3)}
+.list ul{grid-column:1/-1;margin-top:var(--s7)}
+.list li{display:grid;grid-template-columns:subgrid}
+.list ul,.ledger ul{display:grid;grid-template-columns:subgrid}
+.list li,.ledger li{grid-column:1/-1;border-top:1px solid var(--line);align-items:baseline;padding-block:var(--s3)}
+.list li>:nth-child(1){grid-column:1/span 3}
+.list li>:nth-child(2){grid-column:4/span 5}
+.list li>:nth-child(3){grid-column:9/-1}
+.list a{justify-self:start;padding-block:10px}
+.to{font-weight:600;font-size:1.25em}
+
+.aside{grid-column:1/span 3;margin-top:var(--s7)}
+.aside p+p{margin-top:var(--s4)}
+.ledger{grid-column:4/-1;margin-top:var(--s7);display:grid;grid-template-columns:subgrid}
+.ledger h3{grid-column:1/-1;margin:0 0 var(--s3);font-size:1em;font-weight:600}
+.ledger ul{grid-column:1/-1}
+.ledger li{display:grid;grid-template-columns:subgrid;padding-block:var(--s5)}
+.who{grid-column:1/span 5;padding-right:var(--s6)}
+.sees{grid-column:6/-1}
+.proof{grid-column:1/-1;display:grid;grid-template-columns:subgrid;margin-top:var(--s5);align-items:baseline;color:var(--ink-2)}
+.proof p:first-child{grid-column:1/span 5;padding-right:var(--s6)}
+.sha{grid-column:6/-1;font-size:clamp(13px,.86vw,20px);font-stretch:75%;overflow-wrap:anywhere}
+.sha mark{color:var(--bg);background:var(--ink);padding:1px 3px;margin-right:3px;border-radius:2px}
+
+/* the message: every cell is one byte wide, so letters and bytes stay together at any size */
+.opened{grid-column:1/-1;margin-top:var(--s7);container-type:inline-size;--per:26}
+.line,.word{display:flex;flex-wrap:wrap}
+.word{max-width:100%}
+.cell{--w:calc(99.9cqw/var(--per));width:calc(min(var(--n),var(--per))*var(--w));padding-bottom:calc(var(--w)*.5)}
+.cell b{display:block;height:1.25em;font:500 calc(var(--w)*1.32)/1.25 "Martian Mono",Archivo,sans-serif;font-stretch:87.5%;letter-spacing:0;opacity:0;transition:opacity .24s linear}
+.cell.on b{opacity:1}
+.cell small{display:flex;flex-wrap:wrap;font:400 clamp(11px,calc(var(--w)*.25),20px)/1.5 "Martian Mono",monospace;font-stretch:75%;color:var(--ink-2)}
+.cell small i{width:var(--w);font-style:normal}
+.cell.now small{color:var(--data)}
+.seal{grid-column:1/span 3;margin-top:var(--s6)}
+.tag{display:grid;grid-template-columns:repeat(8,max-content);gap:0 .7em;margin-top:var(--s2);font-size:clamp(12px,.74vw,17px);font-stretch:75%;color:var(--ink-2)}
+.tag i{font-style:normal}
+.how{grid-column:4/span 4;margin-top:var(--s6)}
+.next{grid-column:9/-1;margin-top:var(--s6);display:flex;flex-wrap:wrap;gap:var(--s3);align-self:start}
+html:not(.js) :is(.opened,.seal,.how,[data-title]){display:none}
+
+.foot{margin-top:var(--s10);padding-block:var(--s6) var(--s7);align-items:baseline;position:relative}
+.foot::before{content:"";position:absolute;inset:0 0 auto;border-top:1px solid var(--line)}
+.foot .brand{justify-self:start}
+.foot p{grid-column:4/span 4}
+.foot nav{grid-column:9/-1}
+.foot ul{display:flex;flex-wrap:wrap;column-gap:var(--s5)}
+.foot nav a{display:inline-block;padding-block:10px}
+
+@media(max-width:1023px){
+  .after section{padding-top:var(--s9)}
+  .list li{row-gap:0;padding-block:var(--s2)}
+  .list li>:nth-child(1){grid-column:1/span 3}
+  .list li>:nth-child(2),.list li>:nth-child(3){grid-column:4/-1}
+  .aside,.ledger,.how,.seal,.next,.foot .brand,.foot p,.foot nav{grid-column:1/-1}
+  .aside{margin-top:var(--s5)}
+  .who,.sees{grid-column:1/-1;padding:0}
+  .sees{margin-top:var(--s2)}
+  .proof{margin-top:var(--s4)}.proof p:first-child,.sha{grid-column:1/-1;padding:0}.sha{margin-top:var(--s2)}
+  .opened{--per:20}
+  .seal,.how,.next{margin-top:var(--s5)}
+  .foot{margin-top:var(--s9);row-gap:var(--s2)}
+}
+@media(max-width:639px){
+  .opened{--per:14;margin-top:var(--s6)}
+  .list ul{margin-top:var(--s6)}
+  .foot ul{column-gap:var(--s4)}
+  .sha{font-size:12px}
+  .list li>:nth-child(1),.list li>:nth-child(2),.list li>:nth-child(3){grid-column:1/-1}
+}

@@ -65,16 +65,6 @@ h2{font-size:clamp(22px,2.8vw,40px);line-height:1.1;font-weight:540;font-stretch
 html:not(.js) .send{display:none}
 @media(max-width:1023px) and (max-height:559px){.still{opacity:.28}}
 
-/* after the chamber: every tool as plain text, one step away */
-.list{padding-block:var(--s9);outline:0}
-.list h2{grid-column:1/-1}
-.list ul{grid-column:1/-1;display:grid;grid-template-columns:subgrid;margin-top:var(--s6)}
-.list li{grid-column:span 6;border-top:1px solid var(--line)}
-.list a{display:grid;grid-template-columns:1fr 2fr;gap:var(--gutter);align-items:baseline;min-height:64px;padding-block:20px}
-.list b{font-weight:600;font-size:18px}
-.list span{color:var(--ink-2)}
-.list a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-
 /* live: one pinned scene, driven by the scroll.
    The picture is as high as the screen with the browser bars hidden (--full), the text fits the screen with them shown (--safe).
    Neither changes while the bars move, so nothing jumps. screen.js holds them still on phones */
@@ -97,7 +87,6 @@ html:not(.js) .send{display:none}
   .send{grid-row:3;grid-column:1/-1;margin-top:0;z-index:1}
   .actions{grid-row:4;z-index:1;margin-top:var(--s5);padding-bottom:var(--s5)}
   .hint{grid-row:5;height:var(--s7)}
-  .list li{grid-column:1/-1}
 }
 @media(max-width:639px){
   .bar nav{grid-column:3/-1;gap:var(--s5)}

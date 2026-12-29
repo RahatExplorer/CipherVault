@@ -5,6 +5,7 @@ import {clamp,mix,lin,glide} from './parts.js';
 import {makePanel} from './panel.js';
 import {aesTool,ciphersTool,rsaTool,encoderTool,passwordsTool} from './tools.js';
 import {soundSwitch} from './sound.js';
+import {makeEnd} from './end.js';
 import {S,COUNT,stop as spot,from as holds,to as leaves,at} from './stops.js';
 import {holdHeights,makeLine,makeRest,frontOf,PHONE_LEVELS,holdBack,firstLevel,sharpness,makeDebug,cardClock} from './phone.js';
 const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -32,10 +33,11 @@ async function print(text,quiet){
   if(!quiet){clearTimeout(say);say=setTimeout(()=>status.textContent=panel.words(panel.shown),900);}
 }
 for(const f of fields)f.value='';
+const end=canEncrypt?makeEnd(root):null;end?.set(SAMPLE,false);
 const typed=e=>{
   if(!canEncrypt||e.isComposing)return;
   const me=e.target,v=fit(me.value);if(v!==me.value)me.value=v;for(const f of fields)if(f!==me)f.value=v;
-  message=v||SAMPLE;seal(message,!v||me!==input);print(message,me.id!=='m-hashing');share(me);
+  message=v||SAMPLE;end.set(message,!!v);seal(message,!v||me!==input);print(message,me.id!=='m-hashing');share(me);
 };
 for(const f of fields){f.addEventListener('input',typed);f.addEventListener('compositionend',()=>f.dispatchEvent(new Event('input')));f.form.addEventListener('submit',e=>e.preventDefault());}
 if(!canEncrypt){fields.forEach(f=>f.disabled=true);note.textContent='Encryption needs a secure page. Open this page over https or on localhost.';}
@@ -153,7 +155,7 @@ async function start(parts){
       hall.reset();}
     /* the top bar is on the page's columns at the door and as wide as the chamber inside */
     const wide=(W-Math.min(W-2*parseFloat(getComputedStyle(root).getPropertyValue('--margin')),1344))/2,m2=parseFloat(getComputedStyle(chamber).marginLeft);barShift=m.turned?0:wide-m2;cols=names.map(a=>[a.offsetLeft,a.offsetWidth]);
-    applyQuality();
+    applyQuality();barBelow();
   }
 
   /* bytes on their way */
@@ -212,6 +214,9 @@ async function start(parts){
     tools.forEach((e,n)=>show(e,+(n===i)));show(pick,+(p>.84));chamber.classList.toggle('lit',p>.84);
     said.classList.toggle('show',p>.6&&(i<0?at(p).j+(at(p).t>.5?1:0):i)!==4);chamber.style.removeProperty('--shade');
   }
+  const moveBar=k=>{const x=k*barShift;brand.style.transform=`translateX(${-x}px)`;nav.style.transform=`translateX(${x}px)`;};
+  /* below the chamber nothing is drawn any more, so the bar is put on the chamber's columns once, also after a jump down there or a new window size */
+  const barBelow=()=>{if(ready&&!visible&&track.getBoundingClientRect().bottom<=0)moveBar(1);};
   function apply(){
     pose(p);
     if(!phone){const h=1-lin(p,.045,.13);hero.style.opacity=Math.min(h,.999);hero.style.pointerEvents=h>.5?'auto':'none';hero.style.transform=`translateY(${(1-h)*-24}px)`;   // never quite 1: the browser then has the layer ready, and phones do not stall when the fade starts
@@ -220,7 +225,7 @@ async function start(parts){
     if(lead>=0&&Math.abs(p-spot(lead))<.04)lead=-1;
     if(phone)showPhone();else tools.forEach((e,i)=>show(e,lead>=0?+(i===lead):lin(p,i?holds(i)-.05:.85,i?holds(i)-.01:.9)*(i<COUNT-1?1-lin(p,leaves(i)+.01,leaves(i)+.05):1)));
     if(!phone)show(pick,lin(p,.85,.9));grab.classList.toggle('on',q.j===3&&q.t<.02);inFront=p>.9&&q.t<.02?q.j:-1;others[4].place(inFront===4);if(!phone)chamber.style.setProperty('--shade',Math.max(.004,lin(p,.84,.9)*(1-.6*Math.sin(Math.PI*t))));
-    const x=glide(p,.62,.86)*barShift;brand.style.transform=`translateX(${-x}px)`;nav.style.transform=`translateX(${x}px)`;
+    moveBar(glide(p,.62,.86));
     const a=cols[q.j],b=cols[Math.min(q.j+1,COUNT-1)];if(a)needle.style.transform=`translateX(${mix(a[0],b[0],t)}px) scaleX(${mix(a[1],b[1],t)/100})`;
     const now=q.j+(t>.5?1:0);if(now!==now0){now0=now;names.forEach((a,i)=>i===now?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
       const ul=pick.firstElementChild;if(ul.scrollWidth>ul.clientWidth+4&&cols[now])ul.scrollTo({left:cols[now][0]+cols[now][1]/2-ul.clientWidth/2,behavior:'smooth'});}
@@ -262,7 +267,7 @@ async function start(parts){
   wakeUp=()=>wake();
   function wake(){if(visible&&!document.hidden&&!raf&&ready){last=0;raf=requestAnimationFrame(frame);}}
   const halt=()=>{if(raf){cancelAnimationFrame(raf);raf=0;last=0;}if(sound.on)sound.follow(0,0,0);};let ready=false;
-  new IntersectionObserver(es=>{visible=es[0].isIntersecting;visible?wake():halt();}).observe(stage);
+  new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting;visible?wake():halt();barBelow();}).observe(stage);
   document.addEventListener('visibilitychange',()=>document.hidden?halt():wake());
   addEventListener('scroll',wake,{passive:true});
   /* to the still page, at the same machine */
@@ -281,7 +286,7 @@ async function start(parts){
   await breathe();vault.drawGlyphs();resize();pose(0);await compile([vault.scene,door]);
   new ResizeObserver(()=>{resize();wake();}).observe(stage);
   if(screenSize){screenSize.changed=()=>{if(ready){resize();wake();}};screenSize.moved=()=>wake();}
-  ready=true;wake();
+  ready=true;barBelow();wake();
   listeners.push(send);if(canEncrypt)setTimeout(()=>bytes&&send(bytes),700);
   /* the chamber, in small steps. Each place is drawn once out of sight, so scrolling never stalls later */
   const h=await buildHall(THREE,renderer,lite,breathe,weld);if(!ready)return;
