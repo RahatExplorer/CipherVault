@@ -34,15 +34,18 @@ export function makePost(THREE,renderer){
       gl_FragColor=vec4(clamp(1.-o*.26,0.,1.),-p.z/64.,0.,1.);}`,{d:T(),inv:{value:null},px:{value:new THREE.Vector2()},scale:{value:1}});
   const soft=mat(`uniform sampler2D t;uniform vec2 px;varying vec2 v;
     void main(){vec2 c=texture2D(t,v).rg;float s=c.r*1.,w=1.;for(int x=-2;x<2;x++)for(int y=-2;y<2;y++){vec2 q=texture2D(t,v+(vec2(x,y)+.5)*px*1.).rg;float k=max(0.,1.-abs(q.g-c.g)*90.);s+=q.r*k;w+=k;}gl_FragColor=vec4(s/w,c.g,0.,1.);}`,{t:T(),px:{value:new THREE.Vector2()}});
-  let main,chain=[],on=true,shade=null;
+  let main,chain=[],on=true,shade=null,contact=true;
   const pass=(m,target)=>{quad.material=m;renderer.setRenderTarget(target);renderer.render(scene,cam);};
   return {
     get target(){return main;},
     silent:false,                                      // true: draw everything except the last step to the screen (warm-up)
-    size(w,h,samples,bloom,contact){
+    /* switch the two effects without making new pictures, so a phone does not stall */
+    use(b,c){on=b;contact=c;},
+    size(w,h,samples,bloom,deep){
+      contact=deep;
       main?.depthTexture?.dispose();main?.dispose();shade?.forEach(r=>r.dispose());shade=null;chain.forEach(c=>c.dispose());on=bloom;
       main=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples});
-      if(contact){main.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);shade=[0,1].map(()=>new THREE.WebGLRenderTarget(w>>1,h>>1,{type:THREE.HalfFloatType,depthBuffer:false}));}
+      if(deep){main.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);shade=[0,1].map(()=>new THREE.WebGLRenderTarget(w>>1,h>>1,{type:THREE.HalfFloatType,depthBuffer:false}));}
       chain=[];for(let i=0,a=w,b=h;i<5&&on;i++){a=Math.max(2,a>>1);b=Math.max(2,b>>1);chain.push(new THREE.WebGLRenderTarget(a,b,half));}
     },
     /* list: [scene, camera] pairs. They share one depth buffer, so rooms join without a seam */
@@ -54,7 +57,7 @@ export function makePost(THREE,renderer){
         for(let i=chain.length-1;i>0;i--){up.uniforms.t.value=chain[i].texture;up.uniforms.px.value.set(1/chain[i].width,1/chain[i].height);pass(up,chain[i-1]);}
       }
       out.uniforms.shade.value=0;
-      if(shade){const c=list[1];near.uniforms.d.value=main.depthTexture;near.uniforms.inv.value=c.projectionMatrixInverse;near.uniforms.px.value.set(2/main.width,2/main.height);near.uniforms.scale.value=c.projectionMatrix.elements[5]*.5;pass(near,shade[0]);
+      if(shade&&contact){const c=list[1];near.uniforms.d.value=main.depthTexture;near.uniforms.inv.value=c.projectionMatrixInverse;near.uniforms.px.value.set(2/main.width,2/main.height);near.uniforms.scale.value=c.projectionMatrix.elements[5]*.5;pass(near,shade[0]);
         soft.uniforms.t.value=shade[0].texture;soft.uniforms.px.value.set(2/main.width,2/main.height);pass(soft,shade[1]);out.uniforms.a.value=shade[1].texture;out.uniforms.shade.value=1;}
       if(this.silent){renderer.setRenderTarget(null);renderer.autoClear=auto;return;}
       out.uniforms.t.value=main.texture;out.uniforms.b.value=on?chain[0].texture:null;out.uniforms.bloom.value=on?.16:0;

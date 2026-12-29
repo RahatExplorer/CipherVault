@@ -206,10 +206,11 @@ export function buildVault(THREE,renderer,lite){
     fill.position.set(cam.x+.9,cam.y+1.5,Math.min(4,cam.z-.6));fill.intensity=mix(0,200,bump(p,.62,.73,.79,.9));
     scene.environmentRotation.set(my*.22,-mx*.4,0);scene.environmentIntensity=mix(.62,.8,glide(p,.5,.8))+.55*bump(p,.45,.54,.78,.88);
     door.visible=hinge.visible=p<.86;etch.visible=p<.7;
-    const sk=p<.05?0:p>.62?1:p.toFixed(4);if(sk!==shadowKey){shadowKey=sk;key.shadow.needsUpdate=true;}
+    const sk=p<.05?0:p>.62?1:p.toFixed(vault.plain?1:4);if(sk!==shadowKey){shadowKey=sk;key.shadow.needsUpdate=true;}
     if(scene.background&&p>.6)scene.background=null;else if(!scene.background&&p<=.6)scene.background=back;   // from here the chamber is what lies behind
   }
   const relayout=v=>{clearDoor();layout(v);shadowKey='';};
   settle(THREE,scene);
-  return {scene,layout:relayout,pose,update,drawGlyphs,ringData,ringTex,live,stored,get reach(){return wall.reach;}};
+  const vault={scene,layout:relayout,pose,update,drawGlyphs,ringData,ringTex,live,stored,plain:false,get reach(){return wall.reach;}};   // plain: shadows follow in coarse steps
+  return vault;
 }
