@@ -114,6 +114,9 @@ html:not(.live) .chamber:has(.shot) .pick{display:none}     /* the full list fol
   html:not(.live) .chamber:has(.shot) .tool>.shot{order:-1;margin-bottom:var(--s4)}
   html:not(.live) .chamber:has(.shot) .tool .btn.main{grid-area:auto/1/auto/-1;margin-top:var(--s4)}
 }
+/* the RSA result comes a few seconds late: its room is there from the start, so the button under it never moves away from a click */
+html:not(.live) #rsa dd{min-height:2lh}
+@media(min-width:1024px) and (max-width:1300px),(max-width:350px){html:not(.live) #rsa dd{min-height:3lh}}
 html:not(.js) .chamber:has(.shot) :is(.field,dl,.act){display:none}
 @media(forced-colors:active){.shot{display:none}.tool .field input{background:Canvas}}
 
