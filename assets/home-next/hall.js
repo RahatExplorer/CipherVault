@@ -44,7 +44,7 @@ export async function buildHall(THREE,renderer,lite,rest,weld=null){   // weld: 
       const f=new V3(0,v.mid,RING).project(cam),ox=(f.x+1)/2*W-(box.x+box.w/2),oy=(1-f.y)/2*H-(box.y+box.h/2+(phone?(above-below)*px/2:0));cam.setViewOffset(W,H,ox,oy,W,H);cam.updateProjectionMatrix();
       const sx=a=>new V3(Math.sin(a)*RING,1.5,Math.cos(a)*RING).project(cam).x*.5+.5,find=(x,lo,hi)=>{let b=lo,e=9;for(let a=lo;a<=hi;a+=.004){const q=Math.abs(sx(a)-x);if(q<e){e=q;b=a;}}return b;},low=W/H<1.8;
       const near=Math.atan2(3.25,RING-2.1),nr=Math.hypot(3.25,RING-2.1),last=T===5;
-      const a=phone?[0,near,2.3,Math.PI,-2.3,-near]:[0,find(low?.845:.868,1,low?2.1:1.65),find(last?.785:.765,1.65,2.5),find(last?.705:.675,2.1,2.8),find(last?.632:.6,2.4,3.1),find(last?.308:.325,-3.1,-2.2)];
+      const a=phone?[0,near,2.3,Math.PI,-2.3,-near]:[0,find(low?.845:.868,1,low?2.1:1.65),find(last?.785:.765,1.65,2.5),find(last?.705:.675,2.1,2.8),find(last?.632:.6,2.4,3.1),find(last?.36:.345,-3.1,-2.2)];
       const mz=phone?RING-3.2:RING-5,spot=(X,Y)=>{const p=new V3(X/W*2-1,1-Y/H*2,.5).unproject(cam).sub(cam.position);return p.multiplyScalar((mz-cam.position.z)/p.z).add(cam.position);};
       return{pos:cam.position.clone(),q:cam.quaternion.clone(),fov,ox,oy,tan,a,r:a.map((_,i)=>phone&&(i===1||i===5)?nr:RING),mid:phone?spot(line?.x??W/2,line?.y??88):spot(W*.6,H*.17),wide:(phone?Math.min(W-56,480):W*.52)*(cam.position.z-mz)*2*tan/H};});
     views=shut=see(0);hid=more?see(more):null;if(hid&&barsAt)bars(barsAt);
