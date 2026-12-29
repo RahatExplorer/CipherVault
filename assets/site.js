@@ -48,7 +48,7 @@ if(menuBtn && !document.querySelector('.cm-root')){
             return '<a class="cm-link'+(active?' active':'')+'" style="--i:'+i+'" href="'+l[1]+'"'+(active?' aria-current="page"':'')+'><span class="cm-dot"></span>'+l[0]+'</a>';
           }).join('')+
         '</div>'+
-        '<div class="cm-foot"><span><b>100%</b> client-side</span><span>Web Crypto API</span><span>Works offline</span></div>'+
+        '<div class="cm-foot"><span>Runs in your browser</span><span>Web Crypto API</span><span>No accounts</span></div>'+
       '</div>'+
     '</nav>';
   document.body.appendChild(root);

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Toolkit — CipherVault Secure Console</title>
-<meta name="description" content="Six client-side cryptography tools in one console: live hashing, Base64/Hex encoding, AES-256-GCM encryption, classic ciphers, a password strength meter & generator, and RSA key generation with sign/verify." />
+<title>Toolkit — CipherVault</title>
+<meta name="description" content="Six cryptography tools that run in your browser, and a breach check: live hashing, Base64/Hex encoding, AES-256-GCM encryption, classic ciphers, a password strength estimate and generator, and RSA keys with sign/verify." />
 <meta name="author" content="CipherVault" />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#070b16" media="(prefers-color-scheme: dark)" />
@@ -14,15 +14,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="CipherVault" />
 <meta property="og:url" content="https://cipher-vault-vert.vercel.app/toolkit.html" />
-<meta property="og:title" content="CipherVault Toolkit — Six cryptography tools, one secure console" />
-<meta property="og:description" content="Live hashing, AES-256-GCM encryption, RSA keys, encoders, ciphers and password tools — all running client-side in your browser." />
+<meta property="og:title" content="CipherVault Toolkit — Six cryptography tools and a breach check" />
+<meta property="og:description" content="Live hashing, AES-256-GCM encryption, RSA keys, encoders, ciphers and password tools that run in your browser." />
 <meta property="og:image" content="https://cipher-vault-vert.vercel.app/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="CipherVault — interactive cryptography toolkit" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="CipherVault Toolkit — Six cryptography tools" />
-<meta name="twitter:description" content="Hash, encrypt, encode, sign and explore ciphers in real time — 100% client-side." />
+<meta name="twitter:description" content="Hash, encrypt, encode, sign and explore ciphers in your browser." />
 <meta name="twitter:image" content="https://cipher-vault-vert.vercel.app/og-image.png" />
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='14' width='22' height='14' rx='4' fill='%2322e58f'/%3E%3Cpath d='M10 14v-3a6 6 0 0112 0v3' fill='none' stroke='%2338e1ff' stroke-width='3'/%3E%3Ccircle cx='16' cy='20' r='2.2' fill='%2304120c'/%3E%3C/svg%3E" />
@@ -69,17 +69,17 @@
 <section class="console-sec wrap has-beam" id="toolkit">
   <div class="sec-head reveal">
     <div class="eyebrow">// interactive toolkit</div>
-    <h2>Six tools. One secure console.</h2>
-    <p>Every operation runs locally in your browser. Switch tabs to explore — each tool ships with a plain-English explainer.</p>
+    <h2>Six tools and a breach check</h2>
+    <p>The six tools work entirely in your browser. Breach Check also asks Have I Been Pwned, with the first five characters of a hash. Each one comes with a short explainer.</p>
   </div>
 
   <div class="console reveal">
     <div class="console-bar">
       <div class="dots"><i></i><i></i><i></i></div>
-      <span class="console-title">ciphervault ~ <b>secure-console</b></span>
+      <span class="console-title">ciphervault ~ <b>toolkit</b></span>
       <span class="lock-ico">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
-        encrypted session
+        runs in your browser
       </span>
     </div>
 
@@ -115,10 +115,10 @@
           <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="hashInput" placeholder="Type anything — e.g. correct horse battery staple">CipherVault</textarea>
         </div>
         <div style="margin-top:20px" id="hashOut"></div>
-        <div class="stat-strip"><span>bytes: <b id="hashBytes">0</b></span><span>algorithm: <b>SHA family (Web Crypto)</b></span></div>
+        <div class="stat-strip"><span>bytes: <b id="hashBytes">0</b></span><span>SHA: <b>Web Crypto</b> · MD5: <b>a small script</b></span></div>
         <details class="explain">
           <summary>How hashing works <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
-          <div class="body">A cryptographic hash is a <b>one-way fingerprint</b>. The same input always produces the same fixed-length output, but you cannot reverse it back to the original. Flip a single character and the entire digest changes — the <b>avalanche effect</b>. Hashes verify file integrity, store passwords (with salt), and power digital signatures. <code>SHA-256</code> is today's baseline; <code>SHA-1</code> and <code>MD5</code> are shown for legacy comparison only — never use them for security.</div>
+          <div class="body">A cryptographic hash is a <b>one-way fingerprint</b>. The same input always produces the same fixed-length output, but you cannot reverse it back to the original. Flip a single character and the entire digest changes — the <b>avalanche effect</b>. Hashes verify file integrity, protect stored passwords (with a salt and a deliberately slow hash), and power digital signatures. <code>SHA-256</code> is today's baseline; <code>SHA-1</code> and <code>MD5</code> are shown for legacy comparison only — never use them for security.</div>
         </details>
       </div>
 
@@ -305,7 +305,7 @@
           </div>
           <div class="field">
             <label for="rsaPriv">Private key <span class="hint">keep secret</span></label>
-            <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="rsaPriv" class="out" style="min-height:120px;font-size:11.5px" readonly placeholder="Never leaves this tab…"></textarea>
+            <textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="rsaPriv" class="out" style="min-height:120px;font-size:11.5px" readonly placeholder="Not sent anywhere…"></textarea>
             <div class="controls"><button class="mini warnbtn" data-copy="rsaPriv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy private</button></div>
           </div>
         </div>
@@ -341,7 +341,7 @@
       <div class="panel" id="p-breach" role="tabpanel">
         <div class="row" style="margin-bottom:4px">
           <div class="field">
-            <label for="breachInput">Check a password against known breaches <span class="hint">the password never leaves your browser</span></label>
+            <label for="breachInput">Check a password against known breaches <span class="hint">the password is not sent</span></label>
             <input type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" id="breachInput" placeholder="Type a password to check…" value="password123" />
           </div>
         </div>
@@ -355,7 +355,7 @@
         </div>
         <details class="explain">
           <summary>How the breach check works <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
-          <div class="body"><b>Have I Been Pwned</b> holds a database of over 800 million passwords exposed in real data breaches. Using <code>k-anonymity</code>, your browser hashes the password with <code>SHA-1</code>, sends just the 5-character hash prefix, and receives back every matching suffix and its breach count — then checks locally whether yours is among them. The service never sees your password or even its full hash. If a password appears here, it's public knowledge to attackers — stop using it everywhere and generate a fresh one in the <b>Passwords</b> tab. This is the one tool that reaches the network; every other tool is fully offline.</div>
+          <div class="body"><b>Have I Been Pwned</b> keeps a very large list of passwords exposed in real data breaches. Using <code>k-anonymity</code>, your browser hashes the password with <code>SHA-1</code>, sends just the 5-character hash prefix, and receives back every matching suffix and its breach count — then checks locally whether yours is among them. The service never sees your password or its full hash. Like any website, it does see your IP address. If a password appears here, it's public knowledge to attackers — stop using it everywhere and generate a fresh one in the <b>Passwords</b> tab. If no valid answer comes back, the check says that it failed. This is the one tool that contacts a service; the others work without a connection once the page is open.</div>
         </details>
       </div>
     </div>
@@ -376,7 +376,7 @@
           </svg>
           Cipher<b>Vault</b>
         </a>
-        <p>An open, client-side cryptography toolkit for the security-curious. Built to teach the fundamentals honestly.</p>
+        <p>A cryptography toolkit that runs in your browser, built to teach the fundamentals.</p>
       </div>
       <div class="foot-cols">
         <div class="foot-col">

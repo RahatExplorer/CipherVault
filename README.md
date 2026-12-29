@@ -1,7 +1,7 @@
 # 🔐 CipherVault
 
-**A secure, interactive cryptography toolkit for learners and professionals.**
-Hash, encrypt, encode, sign, and explore classic ciphers in real time — 100% client-side, powered by the browser's native **Web Crypto API**. Nothing ever leaves your device.
+**An interactive cryptography toolkit for learning.**
+Hash, encrypt, encode, sign, and explore classic ciphers in your browser, with its built-in **Web Crypto API**. What you type is not sent or stored. One tool, Breach Check, contacts a service: it sends the first five characters of a password's hash.
 
 ### 🌐 [**Live demo → cipher-vault-vert.vercel.app**](https://cipher-vault-vert.vercel.app/)
 
@@ -14,23 +14,25 @@ Hash, encrypt, encode, sign, and explore classic ciphers in real time — 100% c
 | Tool | What it does | Under the hood |
 |------|--------------|----------------|
 | **Hashing** | Live MD5 / SHA-1 / SHA-256 / SHA-384 / SHA-512 as you type | `crypto.subtle.digest` (+ tiny JS MD5 for the legacy demo) |
-| **Encoder** | Base64 / Hex / URL / Binary, both directions | UTF-8 safe, fully reversible |
+| **Encoder** | Base64 / Hex / URL / Binary, both directions | UTF-8 text |
 | **AES Vault** | Real authenticated encryption with a passphrase | **AES-256-GCM** + **PBKDF2** (250k SHA-256 rounds, random salt & IV) |
 | **Ciphers** | Caesar, ROT13, Atbash, Vigenère, XOR | Classic substitution — great for teaching, unsafe for real use |
-| **Passwords** | Entropy-based strength meter + secure generator | `crypto.getRandomValues()` CSPRNG, offline crack-time estimate |
-| **RSA Keys** | 2048-bit key pair generation, encrypt/decrypt, sign/verify | **RSA-OAEP** (encryption) + **RSA-PSS** (signatures), PEM export |
+| **Passwords** | Strength estimate + random generator | A small built-in check for common words, keyboard runs, repeats and years; `crypto.getRandomValues()` for the generator |
+| **RSA Keys** | 2048-bit key pair generation, encrypt/decrypt, sign/verify | **RSA-OAEP** (encryption) + **RSA-PSS** (signatures), PEM export of the keys made here; no key import |
+| **Breach Check** | Looks a password up in Have I Been Pwned | Sends the first 5 characters of its SHA-1 hash, compares the rest in the browser. Says the check failed unless a valid reply came back |
 
-Each tool ships with a plain-English **"how it works"** explainer — turning a utility into a hands-on cryptography lesson.
+Each tool has a short **"how it works"** explainer and its own link: `toolkit.html#hashing`, `#encoder`, `#aes`, `#ciphers`, `#passwords`, `#rsa`, `#breach`.
+
+The strength estimate knows a short list of words and nothing about you. Treat it as a hint, not a promise.
 
 ---
 
-## 🎯 Design & quality
+## 🎯 Design
 
-- **Two first-class themes** — OLED-dark by default with a properly-contrasted (WCAG AA) light mode. Toggle persists via `localStorage` with an anti-flash inline script.
-- **Elegant, performant motion** — animated gradient orbs, a matrix-rain canvas (auto-disabled on light mode and for `prefers-reduced-motion`), and scroll-reveal via `IntersectionObserver`.
-- **Responsive** — from a 375px phone to ultrawide, no horizontal scroll, tabs reflow, 44px touch targets, full keyboard navigation (arrow keys on the tab list).
-- **Zero dependencies** — three static HTML pages plus one small stylesheet and two readable scripts. No frameworks, no trackers, no build step, no supply chain.
-- **Accessible** — semantic landmarks, ARIA roles/labels, visible focus rings, `aria-live` toasts.
+- **Two themes** — dark by default, with a light mode. The choice is kept in `localStorage`; nothing else is.
+- **Motion** — a particle network, a lightning canvas and scroll reveals, reduced or switched off for `prefers-reduced-motion`.
+- **Phone and desktop** — the tool tabs also work with the arrow keys.
+- **No frameworks, packages or build step** — three HTML pages, one stylesheet and five scripts. No analytics scripts.
 
 ---
 
@@ -40,17 +42,18 @@ CipherVault is a **multi-page static site** — no build step, no framework.
 
 ```
 index.html          # Home / landing page
-toolkit.html        # The six-tool secure console
+toolkit.html        # The console: six tools and the breach check
 learn.html          # Cryptography 101 guide
 assets/
   styles.css        # Shared stylesheet (light + dark themes)
-  site.js           # Shared: nav, theme toggle, scroll-reveal, matrix rain
-  tools.js          # The six crypto tools (loaded on toolkit.html only)
+  site.js           # Every page: menu, theme, scroll reveal, loader, search, particles
+  tools.js          # The tools (toolkit.html)
+  hero.js           # Lightning (index.html)
+  orbital.js        # Tool explorer (index.html)
+  tilt-cards.js     # Cards (index.html, learn.html)
 og-image.png        # 1200×630 social share card
 og-image.svg        # Editable source for the card
 ```
-
-`site.js` runs on every page and is fully guarded, so missing elements never throw. `tools.js` self-guards and only executes on the toolkit page.
 
 ## 🚀 Usage
 
@@ -60,13 +63,15 @@ There is no build step. Because the pages load `assets/` via relative paths, ser
 npx serve .          # then open http://localhost:3000
 ```
 
-Any static host works. Once loaded, every page works **fully offline**.
+Any static host works. Once the toolkit page is open its tools keep working without a connection, except Breach Check. Opening another page needs the connection; there is no offline copy.
+
+The Web Crypto API needs `https://` or `localhost`.
 
 ---
 
 ## 🌐 Deploying
 
-This project is live on **Vercel** at **[cipher-vault-vert.vercel.app](https://cipher-vault-vert.vercel.app/)** — every push to `main` auto-deploys. It's a plain static site, so any static host works.
+This project is live on **Vercel** at **[cipher-vault-vert.vercel.app](https://cipher-vault-vert.vercel.app/)**.
 
 The SEO + social-share metadata (canonical links, Open Graph `og:url`/`og:image`, Twitter/JSON-LD tags) already points at the live domain. If you fork this and deploy to a **different** URL, find & replace `https://cipher-vault-vert.vercel.app/` with your own domain across the HTML pages.
 
@@ -74,7 +79,7 @@ Files to upload:
 
 ```
 index.html  toolkit.html  learn.html
-assets/styles.css  assets/site.js  assets/tools.js
+assets/
 og-image.png  og-image.svg
 ```
 
@@ -90,8 +95,10 @@ npx -y sharp-cli -i og-image.svg -o . -f png resize 1200 630
 
 ## 🔒 Security notes
 
-- All cryptographic operations run **locally in your browser** — verify it yourself in the network inspector (no requests are made after the page and fonts load).
-- **AES / RSA keys and plaintext never touch a server.** RSA key pairs are generated in-browser and exist only for the session.
+- All cryptographic operations run **in your browser**. The site's code sends no message, password or key. You can check this in the network inspector.
+- **Requests to others:** the fonts come from Google Fonts, and Breach Check asks `api.pwnedpasswords.com` when you press its button. Both can see your IP address.
+- RSA key pairs are made in the browser and are gone when the page is closed, unless you copy them.
+- AES keys come from your passphrase with 250,000 rounds of PBKDF2, so a passphrase that is easy to guess gives weak protection.
 - Legacy algorithms (MD5, SHA-1) and classic ciphers are included **for education and comparison only** — never use them for real security.
 - This is an educational toolkit and **not a substitute for audited, production key management.**
 
@@ -99,6 +106,6 @@ npx -y sharp-cli -i og-image.svg -o . -f png resize 1200 630
 
 ## 🛠 Tech
 
-Vanilla HTML / CSS / JavaScript · Web Crypto API · Inter + JetBrains Mono (Google Fonts) · no framework.
+Vanilla HTML / CSS / JavaScript · Web Crypto API · Inter + JetBrains Mono (Google Fonts)
 
 © 2026 CipherVault · Educational cryptography toolkit.

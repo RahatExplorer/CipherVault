@@ -20,12 +20,12 @@ const ICONS = {
 function svg(path, sw){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||2)+'" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'; }
 
 const TOOLS = [
-  {id:1,title:'Hashing',link:'hashing',tech:'SHA-256 · one-way',icon:'hash',desc:'Fixed-length fingerprints that verify integrity and store passwords. Irreversible by design — flip one character and the whole digest changes.',related:[2,6]},
+  {id:1,title:'Hashing',link:'hashing',tech:'SHA-256 · one-way',icon:'hash',desc:'Fixed-length fingerprints that show whether data was changed. They cannot be run backwards — flip one character and the whole digest changes.',related:[2,6]},
   {id:2,title:'Encoder',link:'encoder',tech:'Base64 · Hex · reversible',icon:'code',desc:'Reshape data so it survives text-only systems like URLs and JSON. Fully reversible by anyone — it is not encryption.',related:[1]},
   {id:3,title:'AES Vault',link:'aes',tech:'AES-256-GCM · PBKDF2',icon:'lock',desc:'Authenticated symmetric encryption from a passphrase. One key locks and unlocks; tampering is detected on decrypt.',related:[4,6]},
-  {id:4,title:'RSA Keys',link:'rsa',tech:'RSA-2048 · OAEP / PSS',icon:'key',desc:'Public-key cryptography: share a public key, guard a private one. Encrypt to anyone and sign to prove authenticity.',related:[3]},
+  {id:4,title:'RSA Keys',link:'rsa',tech:'RSA-2048 · OAEP / PSS',icon:'key',desc:'Public-key cryptography: share a public key, guard a private one. Encrypt, decrypt, sign and verify with a pair made in your browser.',related:[3]},
   {id:5,title:'Ciphers',link:'ciphers',tech:'Caesar · Vigenère · XOR',icon:'cipher',desc:'The classic substitution ciphers — perfect for learning modular arithmetic, but unsafe for anything real.',related:[1]},
-  {id:6,title:'Passwords',link:'passwords',tech:'entropy · CSPRNG',icon:'shield',desc:'Measure strength in bits of entropy and generate secure passwords with a cryptographic random source, all locally.',related:[3,1]}
+  {id:6,title:'Passwords',link:'passwords',tech:'estimate · random generator',icon:'shield',desc:'Estimate how hard a password is to guess, and make random ones with the browser’s cryptographic random source.',related:[3,1]}
 ];
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
