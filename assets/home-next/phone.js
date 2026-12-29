@@ -6,14 +6,15 @@ import {S,COUNT,at,from as holds,to as leaves} from './stops.js';
    The first answer is kept. If a browser gets it wrong, only the picture grows, never the scroll distance ---- */
 export function holdHeights(root){
   const probe=document.createElement('div');probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;top:0;left:0;width:0';root.append(probe);
-  const css=u=>{probe.style.height='100'+u;return probe.offsetHeight||innerHeight;},s={w:0,full:0,safe:0,drop:0,svh:0,lvh:0,changed:()=>{}};
-  s.read=()=>{const was=s.safe+'|'+s.full;
+  const css=u=>{probe.style.height='100'+u;return probe.offsetHeight||innerHeight;},s={w:0,full:0,safe:0,drop:0,svh:0,lvh:0,changed:()=>{},moved:()=>{},get hidden(){return s.full>s.safe?Math.min(1,s.drop/(s.full-s.safe)):0;}};
+  const sent={};s.read=()=>{const was=s.safe+'|'+s.full,low=s.drop;
     s.svh=css('svh');s.lvh=css('lvh');const typing=/INPUT/.test(document.activeElement?.tagName);
     if(innerWidth!==s.w||!typing&&s.lvh<s.full*.7){s.w=innerWidth;s.full=Math.max(s.lvh,innerHeight);s.safe=Math.min(s.svh,s.full);root.style.setProperty('--run',s.full*19.67+'px');}
     else if(!typing){s.full=Math.max(s.full,s.lvh,innerHeight);s.safe=Math.min(s.safe,s.svh);}
     if(!typing)s.drop=Math.max(0,Math.min(innerHeight,s.full)-s.safe);
-    for(const k of['full','safe','drop'])root.style.setProperty('--'+k,s[k]+'px');
-    if(was!==s.safe+'|'+s.full)s.changed();};
+    for(const h of[600,700,740])root.classList.toggle('low'+h,s.safe<=h);
+    for(const k of['full','safe','drop'])if(sent[k]!==s[k])root.style.setProperty('--'+k,(sent[k]=s[k])+'px');
+    if(was!==s.safe+'|'+s.full)s.changed();else if(low!==s.drop)s.moved();};
   s.read();addEventListener('resize',s.read);return s;
 }
 
@@ -22,7 +23,11 @@ export function makeLine(el){
   let key=null,cells=[];
   const line={
     get key(){return key;},
-    set(letters){const k=letters.join('');if(k===key)return false;key=k;cells=[];
+    set(letters){const k=letters.join('');if(k===key)return false;
+      /* the dial changes letters one by one: keep the elements, change only what is new */
+      const old=key===null?[]:[...key],same=old.length===letters.length&&letters.every((c,i)=>c.length===1&&(c===' ')===(old[i]===' '));key=k;
+      if(same){for(const c of cells)if(letters[c.n]!==c.ch)c.e.textContent=c.ch=letters[c.n];line.fit();return true;}
+      cells=[];
       el.replaceChildren(...letters.map((ch,n)=>{if(ch===' ')return' ';const e=document.createElement('i');e.textContent=ch;cells.push({e,ch,n,hot:false});return e;}));line.fit();return true;},
     /* long words in wide letters: smaller, so that two lines are always enough */
     fit(){for(let f=18;f>=11;f--){el.style.fontSize=f+'px';if(el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1)break;}},
@@ -52,19 +57,33 @@ export function makeRest(){
 /* the machine whose words are shown at s, or -1 while two share the front */
 export const frontOf=(s,rest)=>{if(s<(rest?.88:.86))return -1;const q=at(s);return q.t<=.2?q.j:q.t>=.8?Math.min(q.j+1,COUNT-1):-1;};
 
-/* ---- quality on phones. Sharpness is never what gives way: effects go one by one, then the frame rate, then the still page ---- */
+/* ---- quality on phones. Sharpness is never what gives way: effects go one by one, then the still page ---- */
 export const SHARP=2;
 export const PHONE_LEVELS=[
-  {name:'30 frames a second',half:true},
-  {name:'no haze'},
-  {name:'shadows only at rest',bloom:true},
-  {name:'no contact shade',bloom:true,shadow:true},
-  {name:'all effects',bloom:true,shadow:true,contact:true}].map(q=>({dpr:SHARP,aa:4,...q}));
+  {name:'plain steel, even pace',pace:true},
+  {name:'plain steel'},
+  {name:'no haze',fine:true},
+  {name:'shadows only at rest',fine:true,haze:true},
+  {name:'all effects',fine:true,haze:true,shadow:true}];
+/* the even pace: a screen refresh that comes less than 20 ms after the last picture is left out, so 17 and 33 ms do not alternate.
+   A picture that took longer is never held back. This level is only used when the one above needs more than 34 ms, so it is never slower */
+export const holdBack=(level,since)=>!!PHONE_LEVELS[level].pace&&since<20;
+/* the level to start with. cost(level): milliseconds for one picture of the heaviest place, measured while the page loads */
+export async function firstLevel(cost){let l=4,ms=0;for(;l>0;l=l>2?2:l-1){ms=await cost(l);if(ms<(l>1?17:31))break;}return{level:l,ms};}
 /* big screens in small tablets: a little less, still sharp */
 export const sharpness=(w,h)=>Math.min(devicePixelRatio||1,Math.max(1.6,Math.min(SHARP,Math.sqrt(1.75e6/(w*h)))));
 
-/* ---- #debug ---- */
+/* ---- #debug: three short lines over the top bar. The numbers come once every half second ---- */
 export function makeDebug(read){
   const e=document.createElement('pre');e.className='debug';e.setAttribute('aria-hidden','true');document.body.append(e);
-  const show=()=>{e.textContent=read().join('\n');};show();setInterval(show,250);
+  const show=()=>{e.textContent=read().join('\n');};show();setInterval(show,500);
+}
+/* time on the graphics card, where the browser tells. Never waits for an answer: old questions are looked up later */
+export function cardClock(gl){
+  const x=gl.getExtension('EXT_disjoint_timer_query_webgl2'),asked=[],got=[];let open=null;
+  return {known:!!x,
+    begin(){if(x&&!open&&asked.length<4){open=gl.createQuery();gl.beginQuery(x.TIME_ELAPSED_EXT,open);}},
+    end(){if(open){gl.endQuery(x.TIME_ELAPSED_EXT);asked.push(open);open=null;}
+      while(asked.length&&gl.getQueryParameter(asked[0],gl.QUERY_RESULT_AVAILABLE)){const q=asked.shift();if(!gl.getParameter(x.GPU_DISJOINT_EXT))got.push(gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);gl.deleteQuery(q);if(got.length>30)got.shift();}},
+    get ms(){return got.length?got.reduce((a,b)=>a+b,0)/got.length:null;}};
 }

@@ -147,13 +147,14 @@ html:not(.js) .chamber:has(.shot) :is(.field,dl,.act){display:none}
   .live .tool{position:relative;grid-row:3;align-self:end}
   .live .pick{grid-row:4;margin-block:var(--s1) var(--s2)}
   .live .pick ul{position:relative}
-  .live .said{display:block;grid-row:1;grid-column:1/-1;height:48px;overflow:hidden;font-weight:600;font-size:18px;line-height:24px;font-stretch:110%;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:var(--ink);opacity:0;transition:opacity .24s linear}
+  .live .said{display:block;grid-row:1;grid-column:1/-1;height:48px;overflow:hidden;font-weight:600;font-size:18px;line-height:24px;font-stretch:110%;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:var(--ink);opacity:0;will-change:opacity;transition:opacity .24s linear}
   .live .said.show{opacity:1;pointer-events:none}
   .said i{font-style:normal}.said i.hot{color:var(--data);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-  .live .hero,.live .tool,.live .pick{will-change:opacity;transition:opacity .24s linear,translate .24s var(--ease)}   /* ready from the start: made mid-scroll, this layer cost phones 180 ms */
+  .live .hero{will-change:opacity;transition:opacity .24s linear}
+  .live .tool,.live .pick{will-change:opacity,translate;transition:opacity .24s linear}   /* ready from the start: made or painted again mid-scroll, these layers cost over 100 ms */
   .live .hero{opacity:.999}.live .hero.gone{opacity:0}
   .live .tool.show,.live .pick.show{opacity:1}
-  .live .tool,.live .pick{translate:0 var(--drop)}   /* the browser bars are hidden: the words follow the lower edge */
+  .live .tool,.live .pick{translate:0 var(--low,0px)}   /* the browser bars are hidden: the words follow the lower edge, in step with the machine (main.js) */
   /* dark ground: solid under the words, above them a short edge that ends below the machine */
   .live .tool::before{content:"";position:absolute;z-index:-1;inset:-12px calc(-1*var(--margin)) -200px;background:linear-gradient(transparent,rgb(8 11 13/.94) 16px);pointer-events:none}
   .live .chamber::before,.live .chamber::after{content:"";position:absolute;inset:auto calc(-1*var(--margin)) calc(var(--safe) - var(--full));height:calc(64px + var(--full) - var(--safe));background:linear-gradient(transparent,rgb(8 11 13/.94) 16px);opacity:.004;transition:opacity .24s linear;pointer-events:none}
@@ -162,12 +163,12 @@ html:not(.js) .chamber:has(.shot) :is(.field,dl,.act){display:none}
   .live .tool .wrap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:18px}
 }
 /* short phones: the sentence and the small captions give way to the machine */
-@media(max-width:1023px) and (max-height:700px){
-  .live .tool .what,.live #ciphers .say,.live #passwords .say{display:none}
-  .live .tool h3{font-size:26px}
-  .live .tool :is(.field,dl,.act){margin-top:var(--s1)}
-  .live .tool .wrap{-webkit-line-clamp:2}
-  .live .turn{font-size:0;line-height:0}
-  .live .pair{margin-top:0;grid-template-columns:auto 1fr;column-gap:var(--s3);align-items:baseline}
-  .live .act .row+.say{margin-top:var(--s1);min-height:40px}
+@media(max-width:1023px){
+  .live.low700 .tool .what,.live.low700 #ciphers .say,.live.low700 #passwords .say{display:none}
+  .live.low700 .tool h3{font-size:26px}
+  .live.low700 .tool :is(.field,dl,.act){margin-top:var(--s1)}
+  .live.low700 .tool .wrap{-webkit-line-clamp:2}
+  .live.low700 .turn{font-size:0;line-height:0}
+  .live.low700 .pair{margin-top:0;grid-template-columns:auto 1fr;column-gap:var(--s3);align-items:baseline}
+  .live.low700 .act .row+.say{margin-top:var(--s1);min-height:40px}
 }

@@ -6,7 +6,7 @@ import {makePanel} from './panel.js';
 import {aesTool,ciphersTool,rsaTool,encoderTool,passwordsTool} from './tools.js';
 import {soundSwitch} from './sound.js';
 import {S,COUNT,stop as spot,from as holds,to as leaves,at} from './stops.js';
-import {holdHeights,makeLine,makeRest,frontOf,PHONE_LEVELS,sharpness,makeDebug} from './phone.js';
+import {holdHeights,makeLine,makeRest,frontOf,PHONE_LEVELS,holdBack,firstLevel,sharpness,makeDebug,cardClock} from './phone.js';
 const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 root.classList.add('js');
 
@@ -20,7 +20,8 @@ async function seal(text,quiet){
   clearTimeout(say);if(!quiet)say=setTimeout(()=>status.textContent=`Encrypted. ${out.length} bytes of ciphertext.`,900);
 }
 const IDS=['hashing','encoder','aes','ciphers','passwords','rsa'];
-let asked=0,wakeUp=()=>{};
+let asked=0,wakeUp=()=>{},moving=()=>false;
+const keys=()=>moving()?setTimeout(keys,400):others[5].begin();
 /* the other machines. The one whose field was used speaks; the rest follow quietly */
 const announce=t=>{clearTimeout(say);say=setTimeout(()=>status.textContent=t,300);},kit={announce,wake:()=>wakeUp(),screen:v=>toScreen(v),grab:$('.grab'),air:(x,y,r)=>airAt(x,y,r),front:()=>inFront===1};let toScreen=null,airAt=()=>null,inFront=-1;
 const others={1:encoderTool($('#encoder'),kit),2:aesTool($('#aes'),kit),3:ciphersTool($('#ciphers'),kit),4:passwordsTool($('#passwords'),kit),5:rsaTool($('#rsa'),kit)},share=me=>{for(const [i,t] of Object.entries(others))t.set?.(message,!me||!$('#'+IDS[i]).contains(me));};
@@ -38,7 +39,7 @@ const typed=e=>{
 };
 for(const f of fields){f.addEventListener('input',typed);f.addEventListener('compositionend',()=>f.dispatchEvent(new Event('input')));f.form.addEventListener('submit',e=>e.preventDefault());}
 if(!canEncrypt){fields.forEach(f=>f.disabled=true);note.textContent='Encryption needs a secure page. Open this page over https or on localhost.';}
-else{print(SAMPLE,true);share();setTimeout(()=>others[5].begin(),4000);}     // two RSA keys take a moment, so they wait until the page is calm
+else{print(SAMPLE,true);share();setTimeout(keys,4000);}     // two RSA keys take a moment, so they wait until the page is calm
 
 /* ---- grid overlay ---- */
 if(location.hash==='#grid'){const o=document.createElement('div');o.className='grid-overlay';o.innerHTML='<div class="grid">'+'<i></i>'.repeat(+getComputedStyle(root).getPropertyValue('--cols'))+'</div>';document.body.append(o);}
@@ -47,9 +48,9 @@ if(location.hash==='#grid'){const o=document.createElement('div');o.className='g
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');reduce.addEventListener('change',()=>location.reload());
 /* too little height for the pinned scene: phones on their side, or strong zoom */
 const cramped=()=>innerHeight<(innerWidth<1024?540:500),bare=reduce.matches||location.hash==='#still'||cramped()||matchMedia('(forced-colors: active)').matches;
-const lite=innerWidth<1024||matchMedia('(pointer:coarse)').matches,screenSize=lite&&!bare?holdHeights(root):null;
+const lite=innerWidth<1024||matchMedia('(pointer:coarse)').matches,debug=location.hash==='#debug',screenSize=lite&&!bare?holdHeights(root):null;
 let debugLines=()=>['still page'+(bare?', asked for by the device or too little height':'')],why=[];
-if(location.hash==='#debug')makeDebug(()=>[...debugLines(),`screen ${innerWidth}x${innerHeight} @${+devicePixelRatio.toFixed(2)}`+(screenSize?`, with bars ${screenSize.safe}, without ${screenSize.full}`:''),...why.slice(-2)]);
+if(debug)makeDebug(()=>[...debugLines(),`${innerWidth}x${innerHeight} @${+devicePixelRatio.toFixed(2)}`+(screenSize?` bars ${screenSize.safe}-${screenSize.full}`:'')+' '+(why.at(-1)??'')]);
 screen.orientation?.addEventListener('change',()=>{if(!input.value)location.reload();});
 
 /* the page grid places the door: in the focus box and level with the field. The still picture uses the same numbers, so the 3D can fade in over it */
@@ -70,7 +71,7 @@ if(bare)still();
 else{
   if(canEncrypt)seal(SAMPLE,true);
   root.classList.add('live');
-  const parts=Promise.all([import('../vendor/three-0.188.0.min.js'),import('./scene.js'),import('./post.js'),import('./hall.js')]);parts.catch(()=>{});
+  const parts=Promise.all([import('../vendor/three-0.188.0.min.js'),import('./scene.js'),import('./post.js'),import('./hall.js'),lite?import('./weld.js'):null]);parts.catch(()=>{});
   /* the page is on screen before any 3D work starts */
   requestAnimationFrame(()=>setTimeout(()=>start(parts).catch(e=>{console.warn('3D unavailable, showing the still version',e);onJob=null;Object.values(others).forEach(t=>t.detach());clean();still();})));
 }
@@ -79,31 +80,32 @@ const breathe=()=>new Promise(r=>setTimeout(r));          // lets the page answe
 async function start(parts){
   const canvas=$('canvas'),track=$('[data-track]'),stage=$('[data-stage]'),hero=$('.hero'),chamber=$('.chamber'),tools=IDS.map(i=>$('#'+i)),pick=$('.pick'),names=$$('.pick a').slice(0,6),needle=$('.needle'),grab=$('.grab'),said=$('.said'),line2=makeLine(said),brand=$('.brand'),nav=$('.bar nav');
   /* without a graphics card the browser would draw this in software, far too slowly: use the still page */
-  const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true}),info=gl?.getExtension('WEBGL_debug_renderer_info');
+  const gl=canvas.getContext('webgl2',{alpha:!lite,antialias:lite,depth:lite,stencil:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true}),info=gl?.getExtension('WEBGL_debug_renderer_info');
   if(!gl||/swiftshader|llvmpipe|software|basic render/i.test(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):''))throw Error('no graphics card');
-  const [THREE,{buildVault,FOV},{makePost},{buildHall,JOIN,AXIS}]=await parts;
+  const [THREE,{buildVault,FOV},{makePost},{buildHall,JOIN,AXIS},weld]=await parts;   // weld: phones only
   const renderer=new THREE.WebGLRenderer({canvas,context:gl,antialias:false,depth:false,stencil:false});
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=true;
   const camera=new THREE.PerspectiveCamera(FOV,1,.1,110),door=new THREE.PerspectiveCamera();camera.layers.enable(1);await breathe();
-  const vault=buildVault(THREE,renderer,lite),post=makePost(THREE,renderer),tape=new Tape(),sound=soundSwitch($('.sound'));let hall=null,press=null,slammed=-9,clock=0;
+  const vault=buildVault(THREE,renderer,lite,weld),post=lite?weld.makeDirect(renderer):makePost(THREE,renderer),tape=new Tape(),sound=soundSwitch($('.sound'));let hall=null,press=null,slammed=-9,clock=0;
   const tan=Math.tan(FOV*Math.PI/360),WAIT=.5;                // until the chamber is built the flight stops here
 
   /* quality: five levels. The floor's mirror image is the first thing to go.
      It comes back one level at a time, only while the picture stands still, and waits four times longer after each failed try */
   let lastAvg=0,locked=false,good=0,patience=5,raised=-99,fails=0;
   const LEVELS=lite?PHONE_LEVELS:[{dpr:.7,aa:0,bloom:false},{dpr:1,aa:2,bloom:true},{dpr:1.25,aa:4,bloom:true},{dpr:1.6,aa:4,bloom:true,contact:true},{dpr:1.6,aa:4,bloom:true,contact:true,mirror:true}],BEST=4;
-  let level=BEST,W=0,H=0,D=16,off={x:0,y:0},dirty=true,mirror=LEVELS[level].mirror?1:0;const buf=new THREE.Vector2();
+  let open=0,barTo=0,barFrom=0,barT=1,shown=-1,shownAt=-1,level=lite?2:BEST,W=0,H=0,D=16,off={x:0,y:0},dirty=true,mirror=LEVELS[level].mirror?1:0;const buf=new THREE.Vector2();
+  const effects=q=>{vault.plain=!q.shadow;vault.fine=q.fine?1:0;if(hall){hall.plain=!q.shadow;hall.fine=q.fine?1:0;hall.C.beam.visible=!!q.haze;}};   // phones: switches only, nothing is made anew
   const applyQuality=()=>{const q=LEVELS[level],r=lite?sharpness(W,H):Math.min(devicePixelRatio||1,q.dpr);
-    if(lite){if(buf.x!==Math.floor(W*r)||buf.y!==Math.floor(H*r)){renderer.setPixelRatio(r);renderer.setSize(W,H,false);renderer.getDrawingBufferSize(buf);post.size(buf.x,buf.y,q.aa,true,true);}post.use(!!q.bloom,!!q.contact);vault.plain=!q.shadow;if(hall){hall.plain=!q.shadow;hall.C.beam.visible=!!q.bloom;}dirty=true;return;}
+    if(lite){if(buf.x!==Math.floor(W*r)||buf.y!==Math.floor(H*r)){renderer.setPixelRatio(r);renderer.setSize(W,H,false);renderer.getDrawingBufferSize(buf);}effects(q);dirty=true;return;}
     if(renderer.getPixelRatio()!==r||renderer.domElement.width!==Math.floor(W*r)||renderer.domElement.height!==Math.floor(H*r)||applied!==q.aa+'|'+q.bloom+q.contact){renderer.setPixelRatio(r);renderer.setSize(W,H,false);renderer.getDrawingBufferSize(buf);post.size(buf.x,buf.y,q.aa,q.bloom,q.contact);applied=q.aa+'|'+q.bloom+q.contact;}dirty=true;};let applied='';
   /* phones: a level lost on the way to the first picture says nothing about the phone, so judging starts later (see frame) */
   let slow=0;
-  function judgePhone(avg,span){const half=LEVELS[level].half;
-    if(lastAvg&&!half&&avg>lastAvg*.93&&Math.abs(avg-33.3)<2.5&&!locked){level++;locked=true;lastAvg=0;why.push(`kept level ${level}: the browser caps the frame rate`);applyQuality();return;}
+  function judgePhone(avg,span){const last=!level;
+    if(lastAvg&&level>1&&avg>lastAvg*.93&&Math.abs(avg-33.3)<2.5&&!locked){level++;locked=true;lastAvg=0;why.push(`kept level ${level}: the browser caps the frame rate`);applyQuality();return;}
     if(locked&&(avg<25||avg>40))locked=false;
-    if(!half&&avg>20&&!locked){lastAvg=avg;level--;good=0;why.push(`${avg.toFixed(0)} ms, so level ${level}: ${LEVELS[level].name}`);if(clock-raised<12){patience*=4;if(++fails>2)patience=Infinity;}applyQuality();return;}
-    if(half&&avg>60){if((slow+=span)>6000)giveUp(`${avg.toFixed(0)} ms a frame`);return;}
-    slow=0;lastAvg=0;good=avg<(half?36:18.5)?good+span:0;
+    if(!last&&avg>(level>1?21:34)&&!locked){lastAvg=avg;level--;good=0;why.push(`${avg.toFixed(0)} ms, now ${level}: ${LEVELS[level].name}`);if(clock-raised<12){patience*=4;if(++fails>2)patience=Infinity;}applyQuality();return;}
+    if(last&&avg>60){if((slow+=span)>6000)giveUp(`${avg.toFixed(0)} ms a frame`);return;}
+    slow=0;lastAvg=0;good=avg<(last?31:18.5)?good+span:0;
   }
   function judge(avg,span){
     if(lite)return judgePhone(avg,span);
@@ -122,7 +124,11 @@ async function start(parts){
     const f=vault.scene.fog;f.near=Math.max(13,door.position.z+6);f.far=f.near+26;};
   /* what has to be drawn from here: the vault until the camera has left the passage, the chamber once the shutter moves */
   const rooms=s=>({vault:door.position.z>-11.3,hall:hall&&s>.6});
+  /* phones: under the words the page is dark. Once they are fully there, the picture behind them is not drawn. Counted from the top */
+  const lower=()=>{hall?.bars(open);chamber.style.setProperty('--low',open*(screenSize.full-screenSize.safe)+'px');};
+  const cutAt=()=>{if(!phone||post.silent||!hall||open!==screenSize.hidden||shownAt<0||clock-shownAt<.4)return 0;return tools[shown].offsetTop+screenSize.drop+10;};
   function draw(s){
+    if(lite){const y=cutAt();renderer.setScissorTest(!!y);if(y)renderer.setScissor(0,H-y,W,y);}
     const r=rooms(s);renderer.toneMappingExposure=mix(1.1,1,glide(s,.66,.88));
     if(r.hall&&mirror>0&&s>.8)hall.C.reflect(camera,buf.x,buf.y);
     if(r.vault&&r.hall)post.render(vault.scene,door,hall.scene,camera,hall.air,camera);else if(r.hall)post.render(hall.scene,camera,hall.air,camera);else if(hall&&s>.55)post.render(vault.scene,door,hall.air,camera);else post.render(vault.scene,door);
@@ -142,7 +148,7 @@ async function start(parts){
     if(hall){const s=stage.getBoundingClientRect(),b=$('[data-front]').getBoundingClientRect();
       if(phone){/* each machine gets all the room between the message and its own words */
         const l=said.getBoundingClientRect(),top=l.bottom-s.top+6;line2.fit();
-        hall.layout(W,H,tools.map(t=>({x:8,y:top,w:W-16,h:Math.max(90,t.offsetTop-10-top)})),hero.offsetHeight,{x:l.left-s.left+l.width/2,y:l.top-s.top+l.height/2});hall.letters([...(line2.key??'')],true,line2.spots());}
+        hall.layout(W,H,tools.map(t=>({x:8,y:top,w:W-16,h:Math.max(90,t.offsetTop-10-top)})),hero.offsetHeight,{x:l.left-s.left+l.width/2,y:l.top-s.top+l.height/2},screenSize.full-screenSize.safe);hall.letters([...(line2.key??'')],true,line2.spots());}
       else hall.layout(W,H,[{x:b.left-s.left,y:b.top-s.top,w:b.width,h:b.height}],lite?hero.offsetHeight:H);
       hall.reset();}
     /* the top bar is on the page's columns at the door and as wide as the chamber inside */
@@ -195,12 +201,14 @@ async function start(parts){
 
   /* ---- loop: draws only while something changes ---- */
   let raf=0,last=0,visible=true,acc=0,n=0,drawn='',hidden=null,now0=-1,ringWas=0,bolted=0;
+  const info3=renderer.info,card=debug?cardClock(gl):null,work=[],chip=info?String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)).replace(/^ANGLE \(|\)$/g,'').split(',').find(s=>/Mali|Adreno|PowerVR|Radeon|GeForce|Intel|Apple/i.test(s))?.trim().slice(0,22)??'':'';if(debug)info3.autoReset=false;moving=()=>lite&&!!raf&&p<2.2;
   const stats=window.__stage={frames:[],renderer,camera,vault,post,measure,tape,sound,goTo,S,spot,get hall(){return hall;},get press(){return press;},get p(){return p;},get level(){return level;},set level(x){level=x;applyQuality();wake();},get best(){return BEST;},get good(){return good;},get patience(){return patience;},get running(){return !!raf;},get mirror(){return mirror;},draws:0,hold:false};
   const show=(e,k)=>{e.style.opacity=phone?'':k;e.classList.toggle('show',k>.5);};
   /* phones: only a yes or no comes from the scroll. The fade itself is CSS, so it takes a quarter of a second at any frame rate and always ends */
   function showPhone(){
     const h=target<.09,i=lead>=0?lead:frontOf(rest.resting?target:p,rest.resting);
     hero.style.opacity=hero.style.transform='';hero.style.pointerEvents=h?'auto':'none';hero.classList.toggle('gone',!h);
+    if(i!==shown){shown=i;shownAt=i<0?-1:clock;}
     tools.forEach((e,n)=>show(e,+(n===i)));show(pick,+(p>.84));chamber.classList.toggle('lit',p>.84);
     said.classList.toggle('show',p>.6&&(i<0?at(p).j+(at(p).t>.5?1:0):i)!==4);chamber.style.removeProperty('--shade');
   }
@@ -220,10 +228,13 @@ async function start(parts){
     root.classList.toggle('entered',p>.13&&p<.8);
   }
   function frame(now){
-    raf=requestAnimationFrame(frame);if(lite&&last&&LEVELS[level].half&&now-last<30)return;
+    raf=requestAnimationFrame(frame);if(lite&&last&&holdBack(level,now-last))return;
     const raw=last?now-last:16.7,dt=Math.min(raw,lite?120:50)/1000;last=now;           // on phones time never runs slower than the clock, down to 8 frames a second
     if(first&&!hall&&progress()>WAIT)return;                  // reloaded inside the chamber: the still picture stays until it is built
     target=hall?progress():Math.min(progress(),WAIT);if(phone&&hall)target=rest.step(target,now,!!ride);
+    if(phone&&screenSize.hidden!==open){                      // the browser bars moved: a quarter of a second, slow at both ends
+      if(screenSize.hidden!==barTo){barTo=screenSize.hidden;barFrom=open;barT=0;}
+      barT=Math.min(1,barT+Math.min(dt,.034)/.28);open=barT===1?barTo:mix(barFrom,barTo,glide(barT,0,1));lower();dirty=true;}
     if(first)p=target;else{const w=11,x=p-target,t=(v+w*x)*dt,e=Math.exp(-w*dt);p=target+(x+t)*e;v=(v-w*t)*e;if(Math.abs(p-target)<4e-5&&Math.abs(v)<4e-4){p=target;v=0;}}
     const ease=(a,b,k)=>Math.abs(b-a)<.0008?b:mix(a,b,1-Math.exp(-dt*k));
     mx=ease(mx,tx,4);my=ease(my,ty,4);const now3=p+','+mx+','+my;   // compared with what is on screen, so the last step is drawn too
@@ -242,9 +253,9 @@ async function start(parts){
     if(!busy){if(n>=8)judge(acc/n,acc);acc=n=0;if(recover())busy=true;}
     if(!busy){cancelAnimationFrame(raf);raf=0;last=0;acc=n=0;if(sound.on)sound.follow(p>.8?1:0,0,0);return;}
     dirty=false;stats.draws++;stats.frames.push(raw);if(stats.frames.length>900)stats.frames.shift();
-    if(!stats.hold){acc+=Math.min(raw,250);n++;}
+    if(!stats.hold){acc+=Math.min(raw,lite&&level?80:250);n++;}
     if(n===45||(acc>900&&n>=8)){const a=acc/n,b=acc;acc=n=0;judge(a,b);}
-    apply();draw(p);
+    if(debug){info3.reset();card.begin();}const c0=debug?performance.now():0;apply();draw(p);if(debug){card.end();work.push(performance.now()-c0);if(work.length>60)work.shift();}
     if(first){first=false;root.classList.add('ready');}
   }
   stats.redraw=()=>{renderer.info.autoReset=false;renderer.info.reset();apply();draw(p);};
@@ -260,20 +271,25 @@ async function start(parts){
     if(i>=0&&track.getBoundingClientRect().bottom>0)tools[i].scrollIntoView({behavior:'instant',block:'start'});if(tools.some(t=>t.contains(typing)))typing.focus({preventScroll:true});
     gl.getExtension('WEBGL_lose_context')?.loseContext();};
   stats.giveUp=giveUp;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();giveUp('the graphics card stopped');});
-  debugLines=()=>{const f=stats.frames.slice(-60),m=f.reduce((a,b)=>a+b,0)/Math.max(1,f.length);return[`level ${level}/${BEST} ${LEVELS[level].name??''}, 3D ${buf.x}x${buf.y}, ${(buf.x/W).toFixed(2)}x`,`frame ${m.toFixed(1)} ms, worst ${Math.max(0,...f).toFixed(0)}${raf?'':', at rest'}, position ${p.toFixed(3)} of ${progress().toFixed(3)}`,info?String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)).slice(0,56):''];};
+  const mean=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:0;
+  debugLines=()=>{const f=stats.frames.slice(-60);return[`L${level}/${BEST} ${LEVELS[level].name??''} ${buf.x}x${buf.y} ${(buf.x/W).toFixed(2)}x ${chip}`,
+    `${mean(f).toFixed(1)}ms worst ${Math.max(0,...f).toFixed(0)}, cpu ${mean(work).toFixed(1)} gpu ${card.ms===null?'?':card.ms.toFixed(1)}, ${info3.render.calls} draws ${Math.round(info3.render.triangles/1000)}k${raf?'':' rest'} @${p.toFixed(3)}`];};
 
   /* the door first: compiled and on screen while the chamber is still being built */
   const compile=(...l)=>{renderer.setRenderTarget(post.target);const all=l.map(([a,b])=>renderer.compileAsync(a,b));renderer.setRenderTarget(null);return Promise.all(all);};
   await Promise.all([document.fonts.load('600 20px "Martian Mono"','0123456789abcdef'),document.fonts.load('600 20px Archivo'),document.fonts.ready]);
   await breathe();vault.drawGlyphs();resize();pose(0);await compile([vault.scene,door]);
   new ResizeObserver(()=>{resize();wake();}).observe(stage);
-  if(screenSize)screenSize.changed=()=>{if(ready){resize();wake();}};
+  if(screenSize){screenSize.changed=()=>{if(ready){resize();wake();}};screenSize.moved=()=>wake();}
   ready=true;wake();
   listeners.push(send);if(canEncrypt)setTimeout(()=>bytes&&send(bytes),700);
   /* the chamber, in small steps. Each place is drawn once out of sight, so scrolling never stalls later */
-  const h=await buildHall(THREE,renderer,lite,breathe);if(!ready)return;
-  const run=h.acts[0].run,quiet=f=>{hall=h;post.silent=true;f();post.silent=false;hall=null;};   // not open yet: between two steps the page goes on with the door
+  const h=await buildHall(THREE,renderer,lite,breathe,weld);if(!ready)return;
+  const run=h.acts[0].run,quiet=f=>{hall=h;post.silent=true;f();post.silent=false;hall=null;if(lite){pose(p);draw(p);}};   // not open yet: between two steps the page goes on with the door
   if(job)run.set(job);let built3;quiet(()=>{resize();hall.letters(job?.letters??[],true);pose(1);built3=compile([hall.scene,camera],[hall.air,camera]);});await built3;await breathe();quiet(()=>{pose(1);hall.C.bake();});
-  for(const s of[.12,.19,.3,.45,.55,.58,.63,.7,.8,.95,...Array(5).keys()].map(s=>Number.isInteger(s)?1.14+S.STEP*s:s)){await breathe();if(!ready)return;quiet(()=>{run.c=s>.9?2.5:0;pose(s);draw(s);run.c=0;});}
-  hall=h;enter();resize();lineKey=(job?.letters??[]).join('');if(phone){line2.set(job?.letters??[]);resize();}else h.letters(job?.letters??[],true);hidden=null;dirty=true;root.classList.add('open');stats.open=performance.now();wake();
+  for(const s of[.12,.19,.3,.45,.55,.58,.63,.7,.8,.95,...Array(5).keys()].map(s=>Number.isInteger(s)?1.14+S.STEP*s:s)){await breathe();if(!ready)return;quiet(()=>{run.c=s>.9?2.5:0;pose(s);if(lite)h.warm();draw(s);run.c=0;});}
+  /* phones: measure the heaviest place now, so the page starts at a level this phone can keep */
+  if(lite){const px=new Uint8Array(4),wait=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px),q=await firstLevel(async l=>{const t=[];for(let i=0;i<5;i++){await breathe();if(!ready)return 0;quiet(()=>{effects(LEVELS[l]);wait();const a=performance.now();pose(1.34+i*.004);const b=performance.now();draw(1.34);const c=performance.now();wait();const d=performance.now();t.push(Math.max(c-a,d-b));});}return t.sort((x,y)=>x-y)[2];});
+    if(!ready)return;level=q.level;why.push(`started at ${level}: ${q.ms.toFixed(0)} ms`);}
+  hall=h;if(phone){open=barTo=screenSize.hidden;lower();}enter();resize();lineKey=(job?.letters??[]).join('');if(phone){line2.set(job?.letters??[]);resize();}else h.letters(job?.letters??[],true);hidden=null;dirty=true;root.classList.add('open');stats.open=performance.now();wake();
 }
