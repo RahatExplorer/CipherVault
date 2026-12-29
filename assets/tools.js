@@ -33,7 +33,16 @@ $$('[data-copy]').forEach(b=>b.addEventListener('click',()=>copy($('#'+b.dataset
 
 /* ---------- tabs ---------- */
 const tabs=$$('.tab');
-tabs.forEach(tab=>tab.addEventListener('click',()=>selectTab(tab)));
+const LINK={hash:'hashing',encode:'encoder',aes:'aes',cipher:'ciphers',pass:'passwords',rsa:'rsa',breach:'breach'};   // toolkit.html#aes and so on
+tabs.forEach(tab=>tab.addEventListener('click',()=>pickTab(tab)));
+function pickTab(tab){ selectTab(tab); history.replaceState(null,'','#'+LINK[tab.dataset.tab]); }
+function openLinked(){
+  const tab=tabs.find(t=>'#'+LINK[t.dataset.tab]===location.hash);
+  if(!tab) return;
+  selectTab(tab);
+  $('.console').scrollIntoView({behavior:'instant',block:'start'});
+}
+window.addEventListener('hashchange',openLinked);
 function selectTab(tab){
   tabs.forEach(t=>t.setAttribute('aria-selected', t===tab));
   $$('.panel').forEach(p=>p.classList.remove('active'));
@@ -46,7 +55,7 @@ $('.tabs').addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
     e.preventDefault();
     const n=(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length;
-    tabs[n].focus(); selectTab(tabs[n]);
+    tabs[n].focus(); pickTab(tabs[n]);
   }
 });
 
@@ -198,6 +207,7 @@ async function aesDecrypt(){
   }
 }
 $('#aesRun').addEventListener('click',async function(){
+  if(!$('#aesPass').value){toast('Enter a passphrase first');$('#aesPass').focus();return;}
   this.disabled=true; const lbl=$('#aesBtnLbl').textContent; $('#aesBtnLbl').textContent='Working…';
   if(window.CVLoader) window.CVLoader.show(aesMode==='enc'?'Encrypting':'Decrypting');
   try{ aesMode==='enc' ? await aesEncrypt() : await aesDecrypt(); }
@@ -276,53 +286,94 @@ $('#cipKey').addEventListener('input',debounce(runCipher,150));
 /* ============================================================
    5. PASSWORD STRENGTH + GENERATOR
    ============================================================ */
+/* A small estimate, not a proof. It looks for the things people really do (common words, look-alike digits,
+   keyboard runs, repeats, years) and finds the cheapest way to build the password from them.
+   A checker this small knows few words, so a password can always be weaker than it says. */
+const COMMON=('password passwort passwd pass word letmein welcome login admin administrator root guest user default changeme secret master hello '+
+  'iloveyou love baby angel princess sunshine shadow dragon monkey football baseball basketball soccer hockey superman batman spiderman starwars pokemon '+
+  'michael jennifer jordan jessica ashley daniel andrew joshua matthew thomas robert charlie george hannah michelle nicole anthony william maggie '+
+  'summer winter spring autumn january february march april june july august september october november december '+
+  'monday tuesday wednesday thursday friday saturday sunday freedom whatever trustno computer internet samsung google facebook amazon apple '+
+  'cheese pepper ginger cookie flower banana chocolate orange purple yellow silver golden diamond black white green blue '+
+  'killer hunter ranger tiger eagle falcon phoenix buster harley mustang ferrari mercedes corvette yankees liverpool chelsea arsenal barcelona '+
+  'london paris berlin america canada india liverpool access server system test temp demo sample company office qwerty azerty abcdef money '+
+  'correct horse battery staple correcthorsebatterystaple the and you for not this that with from your have').split(' ');
+const RUNS=['abcdefghijklmnopqrstuvwxyz','01234567890','qwertyuiop','asdfghjkl','zxcvbnm','azertyuiop','!@#$%^&*()','qazwsxedcrfvtgbyhnujm','1qaz2wsx3edc4rfv5tgb','1q2w3e4r5t6y7u8i9o0p']
+  .flatMap(r=>[r,[...r].reverse().join('')]);
+const LOOKALIKE={'0':'o','1':'i','!':'i','3':'e','4':'a','@':'a','5':'s','$':'s','7':'t'};
+function cheapest(pw,charBits,depth){
+  const n=pw.length, low=Array.from({length:n},(_,i)=>{                // one character in, one out: lower case, without accents
+    const c=pw[i].normalize('NFD')[0].toLowerCase(); return c.length===1?c:pw[i]; }).join('');
+  const plain=[...Array(n).keys()].map(i=>LOOKALIKE[low[i]]||low[i]).join(''), plainL=plain.replace(/i/g,(c,i)=>low[i]==='1'?'l':c);
+  const best=[{bits:0,found:new Set()}];
+  const offer=(i,j,bits,kind)=>{ const total=best[i].bits+bits;
+    if(!best[j]||total<best[j].bits){ const found=new Set(best[i].found); if(kind)found.add(kind); best[j]={bits:total,found}; } };
+  for(let i=0;i<n;i++){
+    offer(i,i+1,/[\s._-]/.test(pw[i])&&i?2:charBits);
+    for(const w of COMMON){
+      const j=i+w.length; if(j>n||w.length<3) continue;
+      if([low,plain,plainL].some(t=>t.startsWith(w,i)))
+        offer(i,j,8+(pw.slice(i,j)!==low.slice(i,j)?1:0)+(low.startsWith(w,i)?0:1.5), w.length>3?'word':'');
+    }
+    for(const r of RUNS){ let len=0; while(i+len<n&&r.includes(low.slice(i,i+len+1))) len++; for(let k=3;k<=len;k++) offer(i,i+k,5+Math.log2(k),k>3?'run':''); }
+    const rest=pw.slice(i), date=/^(?:(?:0[1-9]|[12]\d|3[01])[./-]?(?:0[1-9]|1[0-2])[./-]?)?(?:19|20)\d\d/.exec(rest);
+    if(date){ offer(i,i+date[0].length,date[0].length>4?15:7,'year'); if(date[0].length>4&&/^(?:19|20)\d\d/.test(rest)) offer(i,i+4,7,'year'); }
+    // an ordinary-looking word that is not in the list: letters that can be spoken, standing on their own
+    const m=/^[A-Za-z][A-Za-z013457@$!]*[A-Za-z]/.exec(rest), before=i&&/\p{L}/u.test(pw[i-1]);
+    const other=!before&&/^(?=.*[^\x00-\x7f])\p{L}{2,}/u.exec(rest);   // the same for accents and other alphabets
+    if(other) offer(i,i+other[0].length,Math.min(14,2.6*other[0].length)+(other[0]!==other[0].toLowerCase()?1:0));
+    if(m&&!before){ const w=m[0], t=plain.slice(i,i+w.length), v=(t.match(/[aeiouy]/g)||[]).length/t.length;
+      if((w.length>3||/\s/.test(pw))&&/^[a-z]+$/.test(t)&&w.replace(/[^a-z]/gi,'').length>=w.length*.7&&/^([A-Z]?[^A-Z]+|[^a-z]+)$/.test(w)&&v>=.25&&v<=.7&&!/[^aeiouy]{5}/.test(t))
+        offer(i,i+w.length,(w.length<=12?Math.min(14,2.6*w.length):2.6*w.length)+(w!==w.toLowerCase()?1:0)+(/[^a-z]/i.test(w)?2:0)); }
+    if(depth<2) for(let size=1;size<=(n-i)/2;size++){                 // the same piece again and again
+      const piece=pw.slice(i,i+size); if((piece+piece).indexOf(piece,1)<size) continue;   // itself a repeat of something shorter
+      let times=1; while(pw.startsWith(piece,i+times*size)) times++;
+      if(times>1&&times*size>=3){ const one=cheapest(piece,charBits,depth+1).bits; for(let k=2;k<=times;k++) if(k*size>=3) offer(i,i+k*size,one+Math.log2(k),k*size>3?'repeat':''); }
+    }
+  }
+  return best[n];
+}
 function analyze(pw){
-  if(!pw)return{bits:0,pool:0,checks:{len:false,upper:false,lower:false,num:false,sym:false}};
-  let pool=0;
-  const checks={
-    lower:/[a-z]/.test(pw), upper:/[A-Z]/.test(pw),
-    num:/[0-9]/.test(pw), sym:/[^A-Za-z0-9]/.test(pw),
-    len:pw.length>=12
-  };
-  if(checks.lower)pool+=26; if(checks.upper)pool+=26;
-  if(checks.num)pool+=10; if(checks.sym)pool+=33;
-  const bits=pw.length*Math.log2(pool||1);
-  return{bits:Math.round(bits),pool,checks};
+  if(!pw)return{bits:0,checks:{}};
+  const t=pw.slice(0,72);                                           // longer than this changes nothing in the verdict
+  const pool=(/[a-z]/.test(t)?26:0)+(/[A-Z]/.test(t)?26:0)+(/[0-9]/.test(t)?10:0)+(/[^A-Za-z0-9]/.test(t)?33:0);
+  const {bits,found}=cheapest(t,Math.log2(pool),0);
+  return{bits:Math.round(bits),checks:{len:pw.length>=12,word:!found.has('word'),run:!found.has('run'),repeat:!found.has('repeat'),year:!found.has('year')}};
 }
 function crackTime(bits){
   const guesses=Math.pow(2,bits)/2;
   const perSec=1e10; // 10B/s offline attacker
   let s=guesses/perSec;
-  if(s<1)return'instant';
+  if(s<1)return'under a second';
   const units=[['years',3.154e7],['days',86400],['hours',3600],['minutes',60],['seconds',1]];
   for(const [name,secs] of units){
-    if(s>=secs){const v=s/secs; if(name==='years'&&v>1e6)return'centuries+';return Math.round(v)+' '+name;}
+    if(s>=secs){const v=s/secs; if(name==='years'&&v>1e6)return'centuries+';const n=Math.round(v);return n.toLocaleString()+' '+(n===1?name.slice(0,-1):name);}
   }
-  return'instant';
+  return'under a second';
 }
-const CHECK_META=[['len','12+ characters'],['upper','Uppercase'],['lower','Lowercase'],['num','Numbers'],['sym','Symbols']];
+const CHECK_META=[['len','12 or more characters','Shorter than 12 characters'],['word','No common word found','Contains a common word'],['run','No run like 1234 or qwerty','Contains a run like 1234 or qwerty'],['repeat','No repeats','Repeats itself'],['year','No year or date','Contains a year or date']];
 function renderStrength(){
   const pw=$('#pwTest').value;
   const {bits,checks}=analyze(pw);
   const bar=$('#pwBar');
-  let pct=Math.min(100, bits/1.28), color, verdict;
+  let pct=Math.min(100, bits/1.1), color, verdict;
   if(bits===0){color='var(--muted)';verdict='—';pct=0;}
-  else if(bits<40){color='var(--danger)';verdict='Weak';}
-  else if(bits<70){color='var(--warn)';verdict='Fair';}
-  else if(bits<100){color='var(--accent-2)';verdict='Strong';}
-  else{color='var(--accent)';verdict='Fortress';}
+  else if(bits<45){color='var(--danger)';verdict='Weak';}
+  else if(bits<65){color='var(--warn)';verdict='Fair';}
+  else if(bits<90){color='var(--accent-2)';verdict='Strong';}
+  else{color='var(--accent)';verdict='Very strong';}
   bar.style.width=pct+'%'; bar.style.background=color;
   $('#pwVerdict').textContent=verdict; $('#pwVerdict').style.color=color;
-  $('#pwEntropy').textContent=bits;
+  $('#pwEntropy').textContent=bits?'about '+bits:0;
   $('#pwCrack').textContent=bits?crackTime(bits):'—';
   const box=$('#pwChecks'); box.innerHTML='';
-  CHECK_META.forEach(([k,label])=>{
+  if(pw) CHECK_META.forEach(([k,good,poor])=>{
     const ok=checks[k];
     const el=document.createElement('div'); el.className='check'+(ok?' ok':'');
     el.innerHTML=(ok
       ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
       :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/></svg>')
-      +'<span>'+label+'</span>';
+      +'<span>'+(ok?good:poor)+'</span>';
     box.appendChild(el);
   });
 }
@@ -442,37 +493,53 @@ async function sha1hex(str){
   const buf=await crypto.subtle.digest('SHA-1', enc.encode(str));
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
 }
+/* Only a real answer counts. The service lists every known ending for the five characters we send, hundreds of them,
+   one "35 hex characters:count" per line. A login page, an empty or cut-off reply is not an answer. */
+const BR_MIN_LINES=100;
+function readRange(text){
+  const lines=text.split(/\r?\n/).filter(Boolean);
+  if(lines.length<BR_MIN_LINES||!lines.every(l=>/^[0-9A-F]{35}:\d+$/i.test(l))) throw new Error('bad reply');
+  return new Map(lines.map(l=>[l.slice(0,35).toUpperCase(),Number(l.slice(36))]));
+}
+let breachRun=null;                                                 // the check now running, if any
+function breachStop(){
+  if(breachRun) breachRun.abort();
+  breachRun=null;
+  const box=$('#breachResult'); box.className='breach-result'; box.innerHTML='';
+  $('#breachRun').disabled=false;
+}
 async function checkBreach(){
   const pw=$('#breachInput').value;
   if(!pw){ toast('Enter a password to check'); return; }
-  const box=$('#breachResult'), btn=$('#breachRun'), html=btn.innerHTML;
-  btn.disabled=true; btn.innerHTML='Checking…';
-  box.className='breach-result show'; box.style.borderColor=''; box.innerHTML='<div class="br-head" style="color:var(--fg-dim)">Querying Have I Been Pwned…</div>';
+  if(breachRun) return;
+  const run=breachRun=new AbortController(), box=$('#breachResult'), btn=$('#breachRun');
+  const show=(kind,color,icon,head,text)=>{ box.className='breach-result show'+kind; box.style.borderColor=kind?'':color;
+    box.innerHTML='<div class="br-head"'+(kind?'':' style="color:'+color+'"')+'>'+icon+head+'</div>'+(text?'<p>'+text+'</p>':''); };
+  btn.disabled=true;
+  show('','var(--fg-dim)','','Checking with Have I Been Pwned…','');
+  const timer=setTimeout(()=>run.abort(),12000);
+  let count=-1;                                                     // below zero: we do not know
   try{
-    const hash=await sha1hex(pw), prefix=hash.slice(0,5), suffix=hash.slice(5);
-    const res=await fetch('https://api.pwnedpasswords.com/range/'+prefix);
+    const hash=await sha1hex(pw);
+    const res=await fetch('https://api.pwnedpasswords.com/range/'+hash.slice(0,5),
+      {signal:run.signal,redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
     if(!res.ok) throw new Error('HTTP '+res.status);
-    const text=await res.text();
-    let count=0;
-    text.split('\n').forEach(line=>{ const p=line.trim().split(':'); if(p[0]===suffix) count=parseInt(p[1],10)||0; });
-    if(count>0){
-      box.className='breach-result show pwned';
-      box.innerHTML='<div class="br-head">'+BR_WARN+'Found in a breach</div>'+
-        '<p>This password has appeared <b>'+count.toLocaleString()+'</b> times in known data breaches. Attackers already have it — never use it anywhere. Generate a strong, unique one in the <b>Passwords</b> tab.</p>';
-    }else{
-      box.className='breach-result show safe';
-      box.innerHTML='<div class="br-head">'+BR_CHECK+'No breach found</div>'+
-        '<p>This password wasn’t found in any known breach dataset — a good sign. But “not breached” doesn’t mean “strong”; check its entropy in the <b>Passwords</b> tab too.</p>';
-    }
-  }catch(e){
-    box.className='breach-result show'; box.style.borderColor='var(--warn)';
-    box.innerHTML='<div class="br-head" style="color:var(--warn)">'+BR_WARN+'Couldn’t reach the service</div>'+
-      '<p>The Have I Been Pwned API couldn’t be reached ('+ (e.message||'network error') +'). This is the only tool that needs the network — check your connection and try again.</p>';
-  }finally{ btn.disabled=false; btn.innerHTML=html; }
+    count=readRange(await res.text()).get(hash.slice(5))||0;
+  }catch(e){ /* count stays unknown */ }
+  clearTimeout(timer);
+  if(breachRun!==run) return;                                       // the password was changed meanwhile
+  breachRun=null; btn.disabled=false;
+  if(count>0) show(' pwned','',BR_WARN,'Found in a breach',
+    'This password appears <b>'+count.toLocaleString()+'</b> times in known data breaches, so attackers will try it early. Do not use it anywhere. You can make a new one in the <b>Passwords</b> tab.');
+  else if(count===0) show(' safe','',BR_CHECK,'Not found in this list',
+    'Have I Been Pwned does not list this password. That does not prove it is strong or that nobody knows it.');
+  else show('','var(--warn)',BR_WARN,'The check failed',
+    'No usable answer came back from Have I Been Pwned, so this says <b>nothing</b> about your password. Check your connection and try again.');
 }
+$('#breachInput').addEventListener('input',breachStop);
 $('#breachRun').addEventListener('click',checkBreach);
 $('#breachInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); checkBreach(); } });
 
 /* ---------- init all tools ---------- */
-renderHashes(); runEncode(); runCipher(); renderStrength(); generate();
+renderHashes(); runEncode(); runCipher(); renderStrength(); generate(); openLinked();
 })();

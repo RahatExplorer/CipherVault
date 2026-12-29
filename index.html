@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>CipherVault — Interactive Cryptography Toolkit</title>
-<meta name="description" content="CipherVault is a secure, interactive cryptography toolkit for learners and professionals. Hash, encrypt, encode, sign and explore ciphers — all in your browser, nothing ever leaves your device." />
+<meta name="description" content="CipherVault is an interactive cryptography toolkit for learning. Hash, encrypt, encode, sign and explore ciphers in your browser. What you type is not sent or stored." />
 <meta name="keywords" content="cryptography toolkit, AES encryption, SHA-256 hash generator, RSA key generator, cipher tool, cybersecurity, Web Crypto, password strength, encoder, Base64" />
 <meta name="author" content="CipherVault" />
 <meta name="robots" content="index, follow" />
@@ -17,8 +17,8 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="CipherVault" />
 <meta property="og:url" content="https://cipher-vault-vert.vercel.app/" />
-<meta property="og:title" content="CipherVault — The cryptography toolkit that teaches while it protects" />
-<meta property="og:description" content="Hash, encrypt, encode, sign and break down classic ciphers in real time — 100% client-side, powered by the browser's native Web Crypto engine. Built for security learners and professionals." />
+<meta property="og:title" content="CipherVault — The cryptography toolkit that teaches" />
+<meta property="og:description" content="Hash, encrypt, encode, sign and try classic ciphers in your browser, with the browser's own Web Crypto engine. Built for learning." />
 <meta property="og:image" content="https://cipher-vault-vert.vercel.app/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -27,7 +27,7 @@
 <!-- Twitter / X -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="CipherVault — Interactive Cryptography Toolkit" />
-<meta name="twitter:description" content="Hash, encrypt, encode, sign and explore ciphers in real time — 100% client-side, nothing ever leaves your browser." />
+<meta name="twitter:description" content="Hash, encrypt, encode, sign and explore ciphers in your browser. What you type is not sent or stored." />
 <meta name="twitter:image" content="https://cipher-vault-vert.vercel.app/og-image.png" />
 <meta name="twitter:image:alt" content="CipherVault — interactive cryptography toolkit" />
 
@@ -41,7 +41,7 @@
   "applicationCategory": "SecurityApplication",
   "operatingSystem": "Any (web browser)",
   "browserRequirements": "Requires a modern browser with the Web Crypto API",
-  "description": "A secure, interactive cryptography toolkit for learners and professionals. Hashing, Base64/Hex encoding, AES-256-GCM encryption, RSA key generation with sign/verify, classic ciphers, and password tools — all running client-side.",
+  "description": "An interactive cryptography toolkit for learning. Hashing, Base64/Hex encoding, AES-256-GCM encryption, RSA key generation with sign/verify, classic ciphers and password tools run in the browser. A breach check asks Have I Been Pwned with the first five characters of a hash.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "featureList": [
     "SHA-256/384/512 & legacy hash generator",
@@ -49,7 +49,8 @@
     "AES-256-GCM encryption with PBKDF2",
     "RSA-OAEP encryption and RSA-PSS sign/verify",
     "Classic ciphers: Caesar, ROT13, Atbash, Vigenère, XOR",
-    "Password strength meter and secure generator"
+    "Password strength estimate and random generator",
+    "Breach check with Have I Been Pwned"
   ]
 }
 </script>
@@ -105,13 +106,13 @@
     <div class="feature-item"><span class="dot"></span><span><span class="fi-name">Web Crypto</span><br><span class="fi-val">native engine</span></span></div>
     <div class="feature-item"><span class="dot"></span><span><span class="fi-name">AES-256-GCM</span><br><span class="fi-val">for vaults</span></span></div>
     <div class="feature-item"><span class="dot"></span><span><span class="fi-name">RSA-2048</span><br><span class="fi-val">for key pairs</span></span></div>
-    <div class="feature-item"><span class="dot"></span><span><span class="fi-name">Zero-knowledge</span><br><span class="fi-val">client-side</span></span></div>
+    <div class="feature-item"><span class="dot"></span><span><span class="fi-name">No accounts</span><br><span class="fi-val">nothing to sign up for</span></span></div>
   </div>
 
   <div class="odyssey-content">
     <h1 class="reveal" style="transition-delay:.08s">Cipher<b>Vault</b></h1>
-    <h2 class="reveal" style="transition-delay:.16s">Securing the future, in your browser</h2>
-    <p class="reveal" style="transition-delay:.24s">Every hash, cipher and key is forged locally on your device — nothing ever leaves this tab. This lightning is 100&nbsp;% code; drag the slider to tune its hue.</p>
+    <h2 class="reveal" style="transition-delay:.16s">Learn cryptography by doing it, in your browser</h2>
+    <p class="reveal" style="transition-delay:.24s">Every hash, cipher and key is made on your device, and what you type is not sent or stored. This lightning is 100&nbsp;% code; drag the slider to tune its hue.</p>
     <div class="hero-cta reveal" style="transition-delay:.32s">
       <a href="toolkit.html" class="btn primary">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
@@ -135,38 +136,38 @@
   <div class="sec-head reveal">
     <div class="eyebrow">// why ciphervault</div>
     <h2>Security you can watch happen</h2>
-    <p>No accounts, no uploads, no telemetry. Just fast, honest cryptography built on open web standards.</p>
+    <p>No accounts, no uploads, no analytics scripts. Cryptography built on open web standards.</p>
   </div>
   <div class="feat-grid">
     <div class="feat reveal">
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6l8-4z"/></svg></div>
-      <h3>Truly client-side</h3>
-      <p>Every byte is processed in your browser tab. Your keys and plaintext never touch a server — verifiable in your network inspector.</p>
+      <h3>Runs in your browser</h3>
+      <p>Your messages, passwords and keys are not sent anywhere. Breach Check is the one tool that contacts a service, with the first five characters of a hash. Your browser’s network inspector shows every request.</p>
     </div>
     <div class="feat reveal">
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
       <h3>Native Web Crypto</h3>
-      <p>AES-GCM, PBKDF2, RSA and the SHA family run on the browser's audited cryptographic engine — the same primitives banks and browsers rely on.</p>
+      <p>AES-GCM, PBKDF2, RSA and the SHA family run on the browser's own cryptographic engine. MD5 and the classic ciphers are small scripts, for learning only.</p>
     </div>
     <div class="feat reveal">
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
       <h3>Learn as you go</h3>
-      <p>Each tool includes a clear explainer of the maths and the trade-offs, turning a utility into a hands-on cryptography lesson.</p>
+      <p>Each tool includes a short explainer of how it works and what the trade-offs are.</p>
     </div>
     <div class="feat reveal">
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg></div>
-      <h3>Works offline</h3>
-      <p>Once loaded, CipherVault needs no connection. Save the page, pull the ethernet cable, and every tool keeps working.</p>
+      <h3>Keeps working offline</h3>
+      <p>Once the toolkit page is open, you can disconnect and its tools keep working. Only Breach Check, and opening another page, need a connection.</p>
     </div>
     <div class="feat reveal">
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h6"/></svg></div>
-      <h3>Responsive by design</h3>
-      <p>From a 375px phone to an ultrawide monitor, the console reflows cleanly with 44px touch targets and full keyboard access.</p>
+      <h3>Phone or desktop</h3>
+      <p>Every tool works on a phone screen and on a large monitor. The tool tabs can be used with the arrow keys.</p>
     </div>
     <div class="feat reveal">
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
-      <h3>Lightweight &amp; auditable</h3>
-      <p>No frameworks, no trackers, no supply chain — just a small shared stylesheet and two readable scripts. Read every line before you trust it.</p>
+      <h3>Plain, readable code</h3>
+      <p>No frameworks and no analytics scripts: HTML, one stylesheet and a few scripts you can read. The fonts load from Google Fonts, so Google sees your IP address.</p>
     </div>
   </div>
 </section>
@@ -176,7 +177,7 @@
   <div class="sec-head reveal">
     <div class="eyebrow">// the toolkit</div>
     <h2>Six tools, one orbit</h2>
-    <p>Spin through the suite — tap any node to see what it does, how the tools connect, and launch it. Everything runs client-side.</p>
+    <p>Spin through the suite — tap any node to see what it does, how the tools connect, and open it. All six run in your browser.</p>
   </div>
   <div class="orbital-stage" id="orbital" aria-label="Interactive toolkit explorer" role="group"></div>
 </section>
@@ -186,13 +187,13 @@
   <div class="sec-head reveal">
     <div class="eyebrow">// how it works</div>
     <h2>From plaintext to protected in three steps</h2>
-    <p>The same secure flow powers the AES Vault behind the scenes.</p>
+    <p>This is what the AES Vault does with your message.</p>
   </div>
   <div class="step-grid">
     <div class="step reveal">
       <span class="step-num">01</span>
       <h3>Derive a key</h3>
-      <p>Your passphrase is salted and stretched through 250,000 rounds of PBKDF2 into a 256-bit AES key — slowing brute force to a crawl.</p>
+      <p>Your passphrase is salted and stretched through 250,000 rounds of PBKDF2 into a 256-bit AES key — so every guess at it costs an attacker more time.</p>
     </div>
     <div class="step reveal">
       <span class="step-num">02</span>
@@ -202,31 +203,19 @@
     <div class="step reveal">
       <span class="step-num">03</span>
       <h3>Share the blob</h3>
-      <p>Salt, IV and ciphertext are packed into one Base64 string. Send it anywhere — only the passphrase can unlock it.</p>
+      <p>Salt, IV and ciphertext are packed into one Base64 string. It can only be read with the passphrase, so its safety depends on how hard that is to guess.</p>
     </div>
   </div>
-</section>
-
-<!-- ============ NEWS TEASER ============ -->
-<section class="news-teaser-sec wrap" id="newsTeaserSec" hidden>
-  <div class="nt-head">
-    <div>
-      <div class="eyebrow">// live feed</div>
-      <h2>Latest from the newsroom</h2>
-    </div>
-    <a href="news.html" class="nt-all">All cybersecurity news <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-  </div>
-  <div class="news-teaser" id="newsTeaser"></div>
 </section>
 
 <!-- ============ CTA ============ -->
 <section class="cta-band wrap">
   <div class="cta-card reveal">
-    <h2>Your secrets never leave this tab.</h2>
-    <p>Start hashing, encrypting and exploring ciphers now — no sign-up, no install, no strings attached.</p>
+    <h2>Your messages, passwords and keys stay in this tab.</h2>
+    <p>Start hashing, encrypting and exploring ciphers now. No sign-up and nothing to install.</p>
     <a href="toolkit.html" class="btn primary" style="margin:0 auto">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
-      Open the Secure Console
+      Open the toolkit
     </a>
   </div>
 </section>
@@ -245,16 +234,18 @@
           </svg>
           Cipher<b>Vault</b>
         </a>
-        <p>An open, client-side cryptography toolkit for the security-curious. Built to teach the fundamentals honestly.</p>
+        <p>A cryptography toolkit that runs in your browser, built to teach the fundamentals.</p>
       </div>
       <div class="foot-cols">
         <div class="foot-col">
           <h4>Toolkit</h4>
-          <a href="toolkit.html">Hashing</a>
-          <a href="toolkit.html">Encoder</a>
-          <a href="toolkit.html">AES Vault</a>
-          <a href="toolkit.html">Ciphers</a>
-          <a href="toolkit.html">RSA Keys</a>
+          <a href="toolkit.html#hashing">Hashing</a>
+          <a href="toolkit.html#encoder">Encoder</a>
+          <a href="toolkit.html#aes">AES Vault</a>
+          <a href="toolkit.html#ciphers">Ciphers</a>
+          <a href="toolkit.html#passwords">Passwords</a>
+          <a href="toolkit.html#rsa">RSA Keys</a>
+          <a href="toolkit.html#breach">Breach Check</a>
         </div>
         <div class="foot-col">
           <h4>Learn</h4>
@@ -281,7 +272,6 @@
 <script src="assets/site.js"></script>
 <script src="assets/hero.js"></script>
 <script src="assets/orbital.js"></script>
-<script src="assets/news-teaser.js"></script>
 <script src="assets/tilt-cards.js"></script>
 </body>
 </html>

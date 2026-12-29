@@ -648,6 +648,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 /* ============================================================
    BREACH CHECK (Pwned Passwords) — toolkit tab
    ============================================================ */
+.console{scroll-margin-top:88px}
 .breach-result{margin-top:18px;border-radius:var(--radius-sm);padding:16px 18px;border:1px solid var(--border-strong);display:none}
 .breach-result.show{display:block;animation:fade .3s ease}
 .breach-result.safe{border-color:var(--accent);background:rgba(34,229,143,.06)}
@@ -661,73 +662,6 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .breach-privacy{margin-top:14px;font-size:12.5px;color:var(--fg-faint);font-family:var(--mono);display:flex;gap:9px;align-items:flex-start;line-height:1.6}
 .breach-privacy svg{width:15px;height:15px;flex:none;color:var(--accent-2);margin-top:1px}
 .breach-privacy code{background:var(--muted);padding:1px 6px;border-radius:5px;color:var(--accent)}
-
-/* ============================================================
-   NEWS PAGE — cybersecurity feed
-   ============================================================ */
-.news-toolbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;margin-bottom:var(--sp-4)}
-.news-sources{display:flex;gap:8px;flex-wrap:wrap}
-.news-chip{font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);
-  color:var(--fg-dim);cursor:pointer;transition:.2s;font-weight:500;backdrop-filter:blur(8px)}
-.news-chip:hover{color:var(--fg);border-color:var(--accent-2)}
-.news-chip.active{background:rgba(56,225,255,.14);border-color:var(--accent-2);color:var(--fg)}
-.news-status{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--fg-faint);font-family:var(--mono)}
-.news-live{display:inline-flex;align-items:center;gap:7px}
-.news-live .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pulse 2s infinite}
-.news-refresh{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:10px;border:1px solid var(--border-strong);
-  background:var(--muted);color:var(--fg);cursor:pointer;font-weight:600;font-size:13px;transition:.2s;font-family:var(--font)}
-.news-refresh:hover{border-color:var(--accent-2);transform:translateY(-1px)}
-.news-refresh svg{width:15px;height:15px}
-.news-refresh.spin svg{animation:spin360 .8s linear infinite}
-@keyframes spin360{to{transform:rotate(360deg)}}
-
-.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.news-card{display:flex;flex-direction:column;padding:var(--sp-3);border-radius:var(--radius);border:1px solid var(--border);
-  background:var(--surface);backdrop-filter:blur(10px);transition:transform .3s,border-color .3s,box-shadow .3s;text-decoration:none}
-.news-card:hover{transform:translateY(-4px);border-color:var(--accent-2);box-shadow:0 24px 50px -24px rgba(0,0,0,.8)}
-.news-card .nc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
-.news-card .nc-source{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;
-  border-radius:6px;background:rgba(56,225,255,.12);color:var(--accent-2);border:1px solid rgba(56,225,255,.25);white-space:nowrap}
-.news-card .nc-time{font-size:12px;color:var(--fg-faint);font-family:var(--mono);white-space:nowrap}
-.news-card .nc-title{font-size:16px;font-weight:700;line-height:1.35;color:var(--fg);margin-bottom:10px}
-.news-card:hover .nc-title{color:#fff}
-.news-card .nc-desc{font-size:13.5px;color:var(--fg-dim);line-height:1.6;flex:1;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.news-card .nc-more{margin-top:14px;font-size:13px;font-weight:600;color:var(--accent-2);display:inline-flex;align-items:center;gap:6px}
-.news-card .nc-more svg{width:14px;height:14px;transition:transform .2s}
-.news-card:hover .nc-more svg{transform:translateX(3px)}
-
-.news-skel{border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);padding:var(--sp-3)}
-.news-skel .sk{background:linear-gradient(90deg,var(--muted),rgba(120,150,200,.14),var(--muted));background-size:200% 100%;
-  animation:shimmer 1.4s infinite;border-radius:6px}
-@keyframes shimmer{to{background-position:-200% 0}}
-.news-note{text-align:center;color:var(--fg-faint);font-size:13px;margin:var(--sp-6) auto 0;max-width:620px;line-height:1.7}
-.news-note svg{width:14px;height:14px;vertical-align:-2px;color:var(--accent);margin-right:4px}
-.news-msg{text-align:center;padding:var(--sp-6) 0;color:var(--fg-dim);grid-column:1/-1}
-.news-msg svg{width:40px;height:40px;color:var(--fg-faint);margin-bottom:16px}
-.news-msg .mini{margin:16px auto 0}
-@media(max-width:900px){ .news-grid{grid-template-columns:1fr 1fr} }
-@media(max-width:600px){ .news-grid{grid-template-columns:1fr} .news-toolbar{align-items:flex-start;flex-direction:column} }
-
-/* ============================================================
-   HOME NEWS TEASER — latest 3 headlines linking to the News page
-   ============================================================ */
-.news-teaser-sec{padding:var(--sp-6) 0}
-.nt-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:var(--sp-4);flex-wrap:wrap}
-.nt-head h2{font-size:clamp(24px,4vw,34px);font-weight:800;margin-top:8px}
-.nt-all{display:inline-flex;align-items:center;gap:7px;color:var(--accent-2);font-weight:600;font-size:14px;white-space:nowrap}
-.nt-all svg{width:16px;height:16px;transition:transform .2s}
-.nt-all:hover svg{transform:translateX(3px)}
-.news-teaser{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.nt-item{display:flex;flex-direction:column;gap:9px;padding:18px;border-radius:var(--radius);border:1px solid var(--border);
-  background:var(--surface);backdrop-filter:blur(10px);transition:transform .3s,border-color .3s,box-shadow .3s;text-decoration:none}
-.nt-item:hover{transform:translateY(-3px);border-color:var(--accent-2);box-shadow:0 20px 44px -24px rgba(0,0,0,.8)}
-.nt-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.nt-src{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent-2)}
-.nt-time{font-family:var(--mono);font-size:11px;color:var(--fg-faint)}
-.nt-title{font-size:14.5px;font-weight:600;color:var(--fg);line-height:1.42}
-.nt-item:hover .nt-title{color:#fff}
-@media(max-width:760px){ .news-teaser{grid-template-columns:1fr} }
 
 /* ============================================================
    3D TILT CARDS (UIVERSE-style) — applied to .feat / .concept / .step,
