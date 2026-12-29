@@ -7,7 +7,7 @@ const TAU=Math.PI*2,EIGHTH=TAU/8,HALF=EIGHTH/2;
 export const DATA='#8fdcff',BG='#0f1417',FOV=32;
 export const bump=(p,a,b,c,d)=>glide(p,a,b)*(1-glide(p,c,d));
 
-export function buildVault(THREE,renderer,lite){
+export function buildVault(THREE,renderer,lite,weld=null){   // weld: weld.js, on phones only
   const scene=new THREE.Scene(),{N,grain,extrude,plate,arc,lathe,many}=kit(THREE,lite);
   const back=scene.background=new THREE.Color(BG).multiplyScalar(.55);scene.fog=new THREE.Fog(back.clone(),16,46);
 
@@ -28,7 +28,7 @@ export function buildVault(THREE,renderer,lite){
   const cv=document.createElement('canvas');cv.width=cv.height=512;const cx=cv.getContext('2d');
   cx.fillStyle='#b8b8b8';cx.fillRect(0,0,512,512);
   for(let i=0;i<5200;i++){const v=120+rnd()*135|0,y=rnd()*512|0,x=rnd()*512,w=60+rnd()*420;cx.fillStyle=`rgba(${v},${v},${v},${.12+rnd()*.35})`;cx.fillRect(x,y,w,1);cx.fillRect(x-512,y,w,1);}
-  const brush=new THREE.CanvasTexture(cv);brush.wrapS=brush.wrapT=THREE.RepeatWrapping;brush.anisotropy=8;brush.repeat.set(.12,.9);
+  const brush=new THREE.CanvasTexture(cv);brush.wrapS=brush.wrapT=THREE.RepeatWrapping;brush.anisotropy=lite?4:8;brush.repeat.set(.12,.9);
   const steel=(color,roughness,extra={})=>new THREE.MeshPhysicalMaterial({color,roughness,metalness:1,roughnessMap:brush,anisotropy:lite?0:.75,...extra});
   const M={
     ring:steel('#566268',.5),            // turned faces of the door
@@ -124,7 +124,7 @@ export function buildVault(THREE,renderer,lite){
   let wall=null,L=null;const flows={};
   const drop=g=>{scene.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.isMesh&&o.material.isShaderMaterial)o.material.dispose();});};
   function layout(v){                                // v: {U px per unit, port distance, turned}
-    L=v;if(wall)drop(wall.g);wall={g:new THREE.Group()};scene.add(wall.g);
+    L=v;if(wall){wall.one?.material.dispose();drop(wall.g);}wall={g:new THREE.Group()};scene.add(wall.g);
     const front=new THREE.Group();front.rotation.z=v.turned?Math.PI/2:0;wall.g.add(front);
     const P=v.port,GAP=.43,R=3.98,T=.3;
     /* wall: floor of the seams, then plates with bevelled edges */
@@ -143,6 +143,7 @@ export function buildVault(THREE,renderer,lite){
     for(let c=0;c<4;c++)plates.push([X1+.04+W*(c+.5),0,W-.05]);
     const mid=P+X1;for(const y of[-2,-1.5,1.5,2])if(Math.abs(y)===1.5)for(const e of[-.5,.5])plates.push([(-P+X1)/2+e*mid/2,Math.sign(y)*(Y+Y/2+.03),mid/2-.05,Y-.05]);
     for(const [x,y,w,hh] of plates){const left=x<-P||x>X1;add(plate(w,hh??(left?Y-.05:Y-.05),T,.03,.02),M.dark,front,x,left?y:y,-T);}
+    if(weld)wall.one=weld.weld(THREE,front,{name:'vault'});
     /* eight seams from the field, around the collar, in at eight places */
     const paths=[],entry=[];let longest=0;
     for(let k=0;k<8;k++){
@@ -158,8 +159,12 @@ export function buildVault(THREE,renderer,lite){
     const D=seams(THREE,dp,.05,stored,{color:DATA}),Dh=seams(THREE,dp.map(q=>({...q,pts:[[...q.pts[0].slice(0,2),.2],[...q.pts[1].slice(0,2),.28]]})),.5,stored,{halo:.022,color:DATA});
     wall.g.add(D,Dh);door.attach?.(D);door.add(D,Dh);wall.door=[D,Dh];flows.door=[D,Dh];
     const tp=entry.map(([a,lane])=>({lane,up:[-Math.cos(a),-Math.sin(a),0],pts:[-1,-11].map(z=>[Math.cos(a)*2.79,Math.sin(a)*2.79,z])}));
-    const Q=seams(THREE,tp,.08,stored,{color:DATA}),Qh=seams(THREE,tp.map(q=>({...q,pts:q.pts.map(([x,y,z])=>[x*.925,y*.925,z])})),.7,stored,{halo:.03,color:DATA});wall.g.add(Q,Qh);flows.bore=[Q,Qh];
+    const Q=seams(THREE,tp,.08,stored,{color:DATA}),Qh=seams(THREE,tp.map(q=>({...q,pts:q.pts.map(([x,y,z])=>[x*.925,y*.925,z])})),.7,stored,{halo:.03,color:DATA});wall.g.add(Q,Qh);flows.bore=[Q,Qh];if(weld){weld.toScreen(THREE,scene);for(const o of joined())o.material.dithering=true;fineAll();}
   }
+  /* phones: the door in one draw, everything that stays put in another */
+  let one=null,still=null,fine=1;const joined=()=>[one?.mesh,still?.mesh].filter(Boolean),fineAll=()=>{for(const q of [one,still,wall?.one])if(q)q.uniforms.fine.value=fine;};
+  if(weld){one=weld.weld(THREE,hinge,{moves:[door,ringB,ringC,...bolts],take:o=>o!==lens,name:'vault'});const fixed=new THREE.Group();[...scene.children].forEach(o=>{if(o===collar||o===bore||o.isMesh)fixed.add(o);});scene.add(fixed);
+    still=weld.weld(THREE,fixed,{moves:blades,name:'vault'});one.mesh.frustumCulled=still.mesh.frustumCulled=false;}
   const clearDoor=()=>{if(wall?.door)wall.door.forEach(o=>{door.remove(o);o.geometry.dispose();o.material.dispose();});};
 
   /* ---- camera ---- */
@@ -205,12 +210,12 @@ export function buildVault(THREE,renderer,lite){
     key.position.set(-5.5,7,10);key.target.position.set(.4,-.3,0);key.intensity=(wall.turned?320:430)*(1-glide(p,.5,.62));
     fill.position.set(cam.x+.9,cam.y+1.5,Math.min(4,cam.z-.6));fill.intensity=mix(0,200,bump(p,.62,.73,.79,.9));
     scene.environmentRotation.set(my*.22,-mx*.4,0);scene.environmentIntensity=mix(.62,.8,glide(p,.5,.8))+.55*bump(p,.45,.54,.78,.88);
-    door.visible=hinge.visible=p<.86;etch.visible=p<.7;
+    one?.sync();still?.sync();door.visible=hinge.visible=p<.86;etch.visible=p<.7;
     const sk=p<.05?0:p>.62?1:p.toFixed(vault.plain?1:4);if(sk!==shadowKey){shadowKey=sk;key.shadow.needsUpdate=true;}
     if(scene.background&&p>.6)scene.background=null;else if(!scene.background&&p<=.6)scene.background=back;   // from here the chamber is what lies behind
   }
   const relayout=v=>{clearDoor();layout(v);shadowKey='';};
   settle(THREE,scene);
-  const vault={scene,layout:relayout,pose,update,drawGlyphs,ringData,ringTex,live,stored,plain:false,get reach(){return wall.reach;}};   // plain: shadows follow in coarse steps
+  const vault={scene,layout:relayout,pose,update,drawGlyphs,ringData,ringTex,live,stored,plain:false,set fine(v){fine=v;fineAll();},get reach(){return wall.reach;}};   // plain: shadows follow in coarse steps
   return vault;
 }

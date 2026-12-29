@@ -23,20 +23,22 @@ export const VIEW=[
 const FONT='600 92px Archivo',MONO='600 100px "Martian Mono"',QUIET=4,   // machine 4 makes passwords: the message is never there
   REACH=[[1.85,2.5],[1.65,2.2],[1.85,2.2],[1.9,2.3],[1.95,2.35],[1.2,2.75]];   // how far each machine goes above and below its middle, in units, measured with every part
 
-export async function buildHall(THREE,renderer,lite,rest){
-  const C=await buildChamber(THREE,renderer,lite,rest),{scene,machines,lights:L,mirror}=C,V3=THREE.Vector3;scene.background=null;machines.forEach((_,i)=>C.dim(i,1));
+export async function buildHall(THREE,renderer,lite,rest,weld=null){   // weld: phones only
+  const C=await buildChamber(THREE,renderer,lite,rest,weld),{scene,machines,lights:L,mirror}=C,V3=THREE.Vector3;scene.background=null;machines.forEach((_,i)=>C.dim(i,1));
   L.key.shadow.autoUpdate=false;
   const abc=makeAtlas(THREE,FONT),mono=makeAtlas(THREE,MONO);
-  const air=new THREE.Scene(),flying=makeInk(THREE,abc,MAX*2,DATA);air.add(flying.mesh);          // drawn last, over both rooms
+  const air=new THREE.Scene(),flying=makeInk(THREE,abc,MAX*2,DATA);air.add(flying.mesh);if(weld)weld.toScreen(THREE,air);          // drawn last, over both rooms
   const tools={THREE,C,abc,mono,lite,narrow:()=>phone,ink:(atlas,n,front)=>makeInk(THREE,atlas,n,DATA,front)},inks=[],acts=[pressAct,encoderAct,aesAct,ciphersAct,passwordsAct,rsaAct].map((make,i)=>{inks[i]=[];return make({...tools,ink:(...a)=>{const q=tools.ink(...a);inks[i].push(q);return q;},view:VIEW[i],...machines[i]});});
+  if(weld)weld.toScreen(THREE,scene);
   let W=1,H=1,phone=false,lens=32,views=[],msg=[],said=[],size=1,sizeTo=1,LINE=1,arcR=9,order=[],rank=[],plain=false,sun=1;
 
   /* ---- views and places, worked out from the page layout ---- */
   /* boxes: the free space for each machine. safe: the height the text uses. The picture may be higher, then it only shows more at the bottom */
-  function layout(w,h,boxes,safe=h,line=null){
+  /* more: on phones, how much room the machines gain when the browser bars hide. Both views are worked out, bars() goes from one to the other */
+  function layout(w,h,boxes,safe=h,line=null,more=0){
     W=w;H=h;phone=W<1024;lens=2*Math.atan(Math.tan(16*Math.PI/180)*H/safe)*180/Math.PI;
-    views=VIEW.map((v,T)=>{
-      const box=boxes[T]??boxes[0],[above,below]=phone?REACH[T]:[1.95,1.95],px=phone?Math.min(box.h/(above+below),box.w/3.9):box.h/3.9,far=11,wide=phone?Math.max(Math.tan(23*Math.PI/180),safe/(2*far*px))*H/safe:Math.tan(v.fov*Math.PI/360);
+    const see=extra=>VIEW.map((v,T)=>{
+      const b0=boxes[T]??boxes[0],box=extra?{...b0,h:b0.h+extra}:b0,[above,below]=phone?REACH[T]:[1.95,1.95],px=phone?Math.min(box.h/(above+below),box.w/3.9):box.h/3.9,far=11,wide=phone?Math.max(Math.tan(23*Math.PI/180),safe/(2*far*px))*H/safe:Math.tan(v.fov*Math.PI/360);
       const fov=Math.atan(wide)*360/Math.PI,tan=wide,cam=new THREE.PerspectiveCamera(fov,W/H,.1,110),d=H/(2*tan*px),y=phone?v.h*.7+1.1:v.h;
       cam.position.set(0,y,RING+Math.min(d,11.4));cam.lookAt(0,v.look-(v.h-v.look)*.35*(phone?.4:1),RING-2);cam.updateMatrixWorld();
       const f=new V3(0,v.mid,RING).project(cam),ox=(f.x+1)/2*W-(box.x+box.w/2),oy=(1-f.y)/2*H-(box.y+box.h/2+(phone?(above-below)*px/2:0));cam.setViewOffset(W,H,ox,oy,W,H);cam.updateProjectionMatrix();
@@ -45,8 +47,13 @@ export async function buildHall(THREE,renderer,lite,rest){
       const a=phone?[0,near,2.3,Math.PI,-2.3,-near]:[0,find(low?.845:.868,1,low?2.1:1.65),find(last?.785:.765,1.65,2.5),find(last?.705:.675,2.1,2.8),find(last?.632:.6,2.4,3.1),find(last?.308:.325,-3.1,-2.2)];
       const mz=phone?RING-3.2:RING-5,spot=(X,Y)=>{const p=new V3(X/W*2-1,1-Y/H*2,.5).unproject(cam).sub(cam.position);return p.multiplyScalar((mz-cam.position.z)/p.z).add(cam.position);};
       return{pos:cam.position.clone(),q:cam.quaternion.clone(),fov,ox,oy,tan,a,r:a.map((_,i)=>phone&&(i===1||i===5)?nr:RING),mid:phone?spot(line?.x??W/2,line?.y??88):spot(W*.6,H*.17),wide:(phone?Math.min(W-56,480):W*.52)*(cam.position.z-mz)*2*tan/H};});
+    views=shut=see(0);hid=more?see(more):null;if(hid&&barsAt)bars(barsAt);
     letters(said,true);
   }
+  let shut=[],hid=null,barsAt=0;
+  /* k: 0 with the browser bars shown, 1 with them hidden. The machine grows into the room in the same quarter of a second in which the words move down */
+  function bars(k){barsAt=k;if(!hid)return;views=k<=0?shut:k>=1?hid:shut.map((a,i)=>{const b=hid[i],tan=mix(a.tan,b.tan,k);return{...a,pos:a.pos.clone().lerp(b.pos,k),q:a.q.clone().slerp(b.q,k),tan,fov:Math.atan(tan)*360/Math.PI,ox:mix(a.ox,b.ox,k),oy:mix(a.oy,b.oy,k),mid:a.mid.clone().lerp(b.mid,k),wide:mix(a.wide,b.wide,k)};});
+    ringKey='';if(phone)letters(said,true);}
 
   /* ---- the message: its letters keep their place in the line and glide when the text changes ---- */
   const SAMPLE=split('Meet me at the north gate at nine, bring the key');
@@ -102,7 +109,7 @@ export async function buildHall(THREE,renderer,lite,rest){
       const face=(v,m)=>{const an=v.a[m],X=Math.sin(an)*v.r[m],Z=Math.cos(an)*v.r[m];return m?Math.atan2(v.pos.x-X,v.pos.z-Z)+(m%2?.3:-.3):null;};
       let ra=face(a,f)??VIEW[j].turn,rb=face(x?b:a,g)??VIEW[x?n:j].turn;while(rb-ra>Math.PI)rb-=TAU;while(ra-rb>Math.PI)rb+=TAU;
       q.g.rotation.y=mix(ra,rb,t);q.g.updateMatrixWorld(true);
-      const k=clamp(f===0?1-t:f===1&&x?t:0);C.dim(i,mix(.7,1,k));q.rim.rimK.value=mix(.55,1.15,k);q.rim.rimD.value.set(mix(.55,.72,k),.5,mix(-.3,-.42,k)).normalize();});
+      const k=clamp(f===0?1-t:f===1&&x?t:0);C.dim(i,mix(.7,1,k));if(weld){q.g.visible=!phone||f<2||f===5||x>0&&f===2;q.one.mesh.castShadow=q.one.mesh.receiveShadow=f===0||f===1&&x>0;q.near=f===0?1-t:f===1?t:0;wear(q);}q.rim.rimK.value=mix(.55,1.15,k);q.rim.rimD.value.set(mix(.55,.72,k),.5,mix(-.3,-.42,k)).normalize();});
     lastA=j+roll(x,0,.09);
   }
 
@@ -119,7 +126,7 @@ export async function buildHall(THREE,renderer,lite,rest){
     /* in the passage: a line ahead of the camera that waits at the shutter until it opens */
     const z=smin(JOIN-5.4,cam.position.z-7,2.4),d1=cam.position.z-z,span=Math.min(3.5,2*.287*7*W/H*.8),s1=span/v.wide*size,lines=Math.min(...msg.map(l=>l.ty)),wideHalf=Math.max(1,...msg.map(l=>Math.abs(l.x)));
     /* what the machine in front takes from the line: {x: 0 to 1, spread, fly: seconds as shares of x, hot, one, at(i): mouth} */
-    const act=acts[j],F=x0<.12&&s>S_IN?act?.fall?.():null,hot=F?.one?F.hot:-1,lit=F?.lit??0;
+    const act=acts[j],F=x0<.12&&s>S_IN?act?.fall?.():null;if(phone&&(!F||F.x<=0||F.x>=1)){flying.end();return;}const hot=F?.one?F.hot:-1,lit=F?.lit??0;
     for(let i=0;i<n;i++){
       const l=msg[i],u=i/n,e=glide(s,.555+u*.05,.655+u*.05),side=(l.x/wideHalf)**2,f=glide(s,.672+side*.006,.81+side*.006),a=l.x*big/R,lane=((i*3)%8+.5)/8*TAU;
       /* seam -> line */
@@ -147,13 +154,20 @@ export async function buildHall(THREE,renderer,lite,rest){
   function near(X,Y,screen,most){let best=null,d=most;for(const l of msg)if(l.at){const q=screen(v1.copy(l.at)),e=Math.hypot(q.x-X,(q.y-Y)*.8);if(e<d){d=e;best=l.n;}}return best;}
 
   /* ---- everything together ---- */
+  /* scratches and brushing only on the machine in front. They come and go with it */
+  let fineK=1;const wear=q=>{q.one.uniforms.fine.value=fineK*glide(q.near??0,0,.4);};
+  let turnOf=0;const idle=[];
+  /* every kind of drawing is used once before the page opens, letters too: the first one in the middle of a scroll cost a long pause */
+  const warm=()=>{for(const q of [flying,...inks.flat()]){q.begin();q.put('A',0,-60,0,0,.01,.01,.01);q.end();}idle.length=0;for(const q of machines){q.g.visible=true;q.one.mesh.castShadow=true;}ringKey='';L.key.shadow.needsUpdate=true;};
   let shadow='',lastX=0,lastJ=0;const from=new V3(),to=new V3(0,1.7,RING);
   /* sinceHit: seconds since something struck, 0 when nothing did. The letters in the air feel it */
   function update(s,cam,mirrorK,sinceHit){
     turn(s);const {j,t:x}=at(s),n=Math.min(j+1,COUNT-1),t=smooth(x),p=phone?.6:1;lastJ=j;const A=VIEW[j],B=VIEW[n];
     /* a machine's writing shines only while it is the one at work */
     const away=j===QUIET?1-glide(x,.3,.75):j===QUIET-1?glide(x,.15,.6):0;                 // at Passwords no machine in the room shows the message
-    acts.forEach((q,i)=>{const f=i===j?1-t:i===n&&x?glide(t,.35,.9):0;q.draw(f);if(i!==QUIET&&away)for(const p of inks[i])p.k*=1-away;});
+    /* phones: a machine that stands aside does not move. Its writing is looked after every sixth picture */
+    if(weld)turnOf=(turnOf+1)%6;
+    acts.forEach((q,i)=>{const f=i===j?1-t:i===n&&x?glide(t,.35,.9):0;if(weld&&!f&&idle[i]&&i!==turnOf)return;idle[i]=!f;q.draw(f);if(weld)machines[i].one.sync();if(i!==QUIET&&away)for(const p of inks[i])p.k*=1-away;});
     message(s,cam,sinceHit);
     const mixK=i=>mix(A.key[i],B.key[i],t),g0=machines[j].g.position,g1=machines[n].g.position;
     /* the light goes with the machine that leaves, then waits for the next. It widens while two share it */
@@ -167,6 +181,6 @@ export async function buildHall(THREE,renderer,lite,rest){
     mirror.on.value=mirrorK*glide(s,.8,.9);
     lastX=x;const sk=plain?(x?shadow:ringKey):ringKey+'|'+acts.map(q=>q.pose?.()??'').join();if(sk!==shadow){shadow=sk;L.key.shadow.needsUpdate=true;}
   }
-  return {set plain(v){if(plain!==v){plain=v;shadow='';}},get lens(){return lens;},glow:(i,n)=>{const a=acts[lastJ],F=a?.fall?.();return F?.one&&F.x>0&&F.x<1&&F.hot===i||a?.glow?.(n)>.5;},C,scene,air,acts,views,near,layout,letters,ease,place,update,endZ,abc,mono,get ringTurn(){return lastA;},get phone(){return phone;},get view(){return views;},reset(){ringKey='';shadow='';}};
+  return {warm,bars,set fine(v){if(weld){fineK=v;machines.forEach(wear);C.shell.uniforms.fine.value=v;}},set plain(v){if(plain!==v){plain=v;shadow='';}},get lens(){return lens;},glow:(i,n)=>{const a=acts[lastJ],F=a?.fall?.();return F?.one&&F.x>0&&F.x<1&&F.hot===i||a?.glow?.(n)>.5;},C,scene,air,acts,views,near,layout,letters,ease,place,update,endZ,abc,mono,get ringTurn(){return lastA;},get phone(){return phone;},get view(){return views;},reset(){ringKey='';shadow='';}};
 }
 export {AXIS,JOIN};

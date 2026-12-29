@@ -5,7 +5,7 @@ const TAU=Math.PI*2,DATA='#8fdcff',R=22,TOP=12,STAND=.5;
 export const RING=9.4;
 
 /* rest: called between the slow steps, so the page can answer while the room is built */
-export async function buildChamber(THREE,renderer,lite,rest=()=>{}){
+export async function buildChamber(THREE,renderer,lite,rest=()=>{},weld=null){   // weld: weld.js, on phones only
   const scene=new THREE.Scene();scene.background=new THREE.Color('#05080a');scene.fog=new THREE.Fog('#141b1f',11,60);
   /* reflections: a tall soft light on the left, a thin one on the right, a ring overhead, dark below */
   const lamps=(s,q=1)=>{
@@ -42,7 +42,7 @@ export async function buildChamber(THREE,renderer,lite,rest=()=>{}){
     for(const r of [3.1,3.3,6.4,12.6,12.9,17])line(w,c,()=>fx.arc(0,0,r*u,0,TAU));
     for(let i=0;i<24;i++){const a=i/24*TAU+.06;line(w,c,()=>{fx.moveTo(Math.cos(a)*12.9*u,Math.sin(a)*12.9*u);fx.lineTo(Math.cos(a)*R*u,Math.sin(a)*R*u);});}
     for(let i=0;i<12;i++){const a=i/12*TAU+.13;line(w,c,()=>{fx.moveTo(Math.cos(a)*3.3*u,Math.sin(a)*3.3*u);fx.lineTo(Math.cos(a)*12.6*u,Math.sin(a)*12.6*u);});}}
-  const ft=new THREE.CanvasTexture(fc);ft.anisotropy=16;ft.onUpdate=()=>{ft.onUpdate=null;fc.width=fc.height=1;};   // the graphics card has it now, free the copy
+  const ft=new THREE.CanvasTexture(fc);ft.anisotropy=lite?4:16;ft.onUpdate=()=>{ft.onUpdate=null;fc.width=fc.height=1;};   // the graphics card has it now, free the copy
   const mirror={tex:{value:null},mat:{value:new THREE.Matrix4()},on:{value:1}};
   const floorM=new THREE.MeshStandardMaterial({color:'#161c20',map:ft,roughness:.62,metalness:.7,envMap:env,envMapIntensity:.12});
   floorM.onBeforeCompile=s=>{Object.assign(s.uniforms,{mTex:mirror.tex,mMat:mirror.mat,mOn:mirror.on});
@@ -55,7 +55,7 @@ export async function buildChamber(THREE,renderer,lite,rest=()=>{}){
         #include <opaque_fragment>`);};
   const floor=add(new THREE.CircleGeometry(R,128).rotateX(-Math.PI/2),floorM,scene);floor.castShadow=false;
   /* the rails the machines ride on */
-  for(const d of[-.95,.95])add(turned([[RING+d+.07,.02],[RING+d+.05,.035],[RING+d-.05,.035],[RING+d-.07,.02]].reverse()),ribM,scene).castShadow=false;
+  for(const d of[-.95,.95])add(turned([[RING+d+.07,.02],[RING+d+.05,.035],[RING+d-.05,.035],[RING+d-.07,.02]].reverse()),ribM,weld?room:scene).castShadow=false;
   let rt=null;const mc=new THREE.PerspectiveCamera(),B=new THREE.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
   /* the floor image is the room seen from under the floor */
   function reflect(camera,w,h){
@@ -70,15 +70,19 @@ export async function buildChamber(THREE,renderer,lite,rest=()=>{}){
   /* ---- machines on their stands ---- */
   const blob=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,60,128,128,128);g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(.45,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);return new THREE.CanvasTexture(c);})();
   const names=['Hashing','Encoder','AES Vault','Ciphers','Passwords','RSA Keys'];
+  /* phones: a whole machine in one draw, its engraved words in a second */
+  const one=q=>{const {g,m,body,rim}=q,moves=[body];body.traverse(o=>{if(o.userData.move||o===body.userData.needle)moves.push(o);});m.base.envMapIntensity=.22;m.black.envMapIntensity=.4;const nameOf=new Map(Object.entries(m).map(([n,v])=>[v,n]));
+    q.one=weld.weld(THREE,g,{moves,age:v=>k.ageOf(nameOf.get(v)),extra:{...rim,wearT:{value:k.wear}},name:'machine'});q.one.mesh.geometry.boundingSphere.radius+=.5;
+    const w=weld.weldMarks(THREE,g,moves,env);if(w)w.uniforms.parts.value=q.one.uniforms.parts.value;};
   await rest();const machines=[];for(const [i,make] of MACHINES.entries()){const rim={rimK:{value:0},rimD:{value:new THREE.Vector3(.75,.45,-.35).normalize()}},m=k.rimmed(k.set(),rim),g=new THREE.Group();scene.add(g);
     add(turned([[0,STAND],[1.44,STAND],[1.445,STAND-.018],[1.475,STAND-.018],[1.48,STAND],[1.72,STAND],[1.76,STAND-.04],[1.76,.36],[1.7,.33],[1.7,.13],[1.78,.1],[1.78,.02],[1.76,0]]),m.base,g);
     k.screws(g,m,[...Array(16)].map((_,j)=>{const a=(j+.5)/16*TAU;return[Math.cos(a)*1.61,STAND,Math.sin(a)*1.61];}),.05,'y');
     const sh=new THREE.Mesh(new THREE.PlaneGeometry(5.2,5.2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false,toneMapped:false}));sh.position.y=.006;g.add(sh);
-    const body=make(k,m);k.join(body);body.position.y=STAND;g.add(body);
+    const body=make(k,m);if(!weld)k.join(body);body.position.y=STAND;g.add(body);
     /* band on the stand where each result is written */
     add(turned([[1.712,.315],[1.712,.145]]),m.black,g);
-    machines.push({g,m,body,rim,name:names[i]});await rest();}
-  function dim(i,v){const {m}=machines[i];for(const n in m){const q=m[n];q.envMapIntensity=v*(n==='black'?.4:n==='base'?.22:1);q.userData.c??=q.color.clone();q.color.copy(q.userData.c).multiplyScalar(mix(.42,1,clamp(v)));}}
+    machines.push({g,m,body,rim,name:names[i]});if(weld)one(machines[i]);await rest();}
+  function dim(i,v){const {m,one}=machines[i];if(one){one.uniforms.shine.value=v;one.uniforms.tint.value=mix(.42,1,clamp(v));return;}for(const n in m){const q=m[n];q.envMapIntensity=v*(n==='black'?.4:n==='base'?.22:1);q.userData.c??=q.color.clone();q.color.copy(q.userData.c).multiplyScalar(mix(.42,1,clamp(v)));}}
 
   /* ---- writing made of light ---- */
   const inkM=t=>new THREE.ShaderMaterial({uniforms:{map:{value:t},color:{value:new THREE.Color(DATA)}},transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
@@ -108,8 +112,11 @@ export async function buildChamber(THREE,renderer,lite,rest=()=>{}){
   function bake(){
     const box=new THREE.Group(),front=machines[0].g;box.position.set(0,1.7,RING);lamps(box,.92);scene.add(box);front.visible=beam.visible=false;mirror.on.value=0;
     const g=new THREE.PMREMGenerator(renderer),t=g.fromScene(scene,.008,.1,60,{position:box.position}).texture;g.dispose();scene.remove(box);box.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});front.visible=beam.visible=true;
-    for(const {m} of machines)for(const q of Object.values(m))q.envMap=t;}
+    for(const {m,one} of machines)if(one)one.material.envMap=t;else for(const q of Object.values(m))q.envMap=t;
+    /* the camera only ever looks one way: the half of the room behind it is needed for reflections, and only until here */
+    if(shell){const wide=Math.max(innerWidth,innerHeight)>1023?1.1:.62;weld.trim(shell,(x,y,z)=>z<RING+12&&Math.abs(x)<(RING+12.5-z)*wide);}}
 
+  let shell=null;if(weld){shell=weld.weld(THREE,room,{side:THREE.DoubleSide,name:'room'});shell.mesh.castShadow=shell.mesh.receiveShadow=false;weld.toScreen(THREE,scene);}
   settle(THREE,scene);
-  return {scene,machines,bake,dim,writing,M4,reflect,mirror,shine,beam,lights:{key,wash,up,dataA,dataB},k,STAND};
+  return {scene,machines,bake,dim,writing,M4,reflect,mirror,shine,beam,lights:{key,wash,up,dataA,dataB},k,STAND,get shell(){return shell;}};
 }
