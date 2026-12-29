@@ -139,7 +139,7 @@
         <li><b>Digital signatures</b> — you sign the hash of a document, not the whole document.</li>
       </ul>
       <div class="callout warn"><b>Not all hashes are equal.</b> <code>MD5</code> and <code>SHA-1</code> are broken — attackers can craft collisions. Use <code>SHA-256</code> or better. For passwords specifically, use a <i>slow</i> hash like bcrypt, scrypt or Argon2, not a raw SHA.</div>
-      <a class="try-link" href="toolkit.html">Try live hashing in the toolkit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="try-link" href="toolkit.html#hashing">Try live hashing in the toolkit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </section>
 
     <section id="encoding" class="reveal">
@@ -151,7 +151,7 @@
         <li><code>URL encoding</code> — escapes characters that have special meaning in a URL (spaces, <code>&amp;</code>, <code>?</code>).</li>
       </ul>
       <div class="callout"><b>Rule of thumb:</b> if you can decode it without a secret, it was never protecting anything. Need confidentiality? Reach for AES.</div>
-      <a class="try-link" href="toolkit.html">Convert Base64 / Hex / URL / Binary <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="try-link" href="toolkit.html#encoder">Convert Base64 / Hex / URL / Binary <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </section>
 
     <section id="symmetric" class="reveal">
@@ -164,7 +164,7 @@
       </ul>
       <p>A fresh random <b>IV</b> (initialization vector) is used every time, so encrypting the same message twice yields different ciphertext. CipherVault packs the salt, IV and ciphertext into one Base64 blob so decryption is fully self-contained.</p>
       <div class="callout warn"><b>There is no backdoor.</b> Lose the passphrase and the data is unrecoverable — that's the point of strong encryption.</div>
-      <a class="try-link" href="toolkit.html">Encrypt a message with AES-256-GCM <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="try-link" href="toolkit.html#aes">Encrypt a message with AES-256-GCM <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </section>
 
     <section id="publickey" class="reveal">
@@ -176,7 +176,7 @@
       </ul>
       <p>RSA is slow and can only encrypt small payloads (a few hundred bytes), so real systems use <b>hybrid encryption</b>: RSA encrypts a random AES key, and AES encrypts the actual data. You get the key-exchange convenience of RSA with the speed of AES.</p>
       <div class="callout"><b>Try the tamper test:</b> in the toolkit, sign a message, then change one character and hit Verify. Watch it flip from valid to invalid — that's a digital signature protecting integrity.</div>
-      <a class="try-link" href="toolkit.html">Generate an RSA key pair &amp; sign a message <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="try-link" href="toolkit.html#rsa">Generate an RSA key pair &amp; sign a message <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </section>
 
     <section id="ciphers" class="reveal">
@@ -190,7 +190,7 @@
         <li><b>XOR</b> — combine each byte with a key byte. Secure <i>only</i> as a one-time pad (random key as long as the message, never reused); with a short repeating key it's easily cracked.</li>
       </ul>
       <div class="callout warn"><b>Never trust a classic cipher with real data.</b> They fall to frequency analysis or brute force in seconds. Learn from them, then use AES.</div>
-      <a class="try-link" href="toolkit.html">Play with Caesar, Vigenère &amp; XOR <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="try-link" href="toolkit.html#ciphers">Play with Caesar, Vigenère &amp; XOR <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </section>
 
     <section id="passwords" class="reveal">
@@ -202,7 +202,7 @@
         <li><b>Prefer length.</b> Four random words are stronger and more memorable than <code>P@ssw0rd!</code>.</li>
         <li><b>Never reuse.</b> One breach shouldn't unlock every account — use a password manager.</li>
       </ul>
-      <a class="try-link" href="toolkit.html">Score a password &amp; generate a strong one <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="try-link" href="toolkit.html#passwords">Score a password &amp; generate a strong one <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </section>
 
     <section id="golden" class="reveal">
@@ -253,11 +253,13 @@
       <div class="foot-cols">
         <div class="foot-col">
           <h4>Toolkit</h4>
-          <a href="toolkit.html">Hashing</a>
-          <a href="toolkit.html">Encoder</a>
-          <a href="toolkit.html">AES Vault</a>
-          <a href="toolkit.html">Ciphers</a>
-          <a href="toolkit.html">RSA Keys</a>
+          <a href="toolkit.html#hashing">Hashing</a>
+          <a href="toolkit.html#encoder">Encoder</a>
+          <a href="toolkit.html#aes">AES Vault</a>
+          <a href="toolkit.html#ciphers">Ciphers</a>
+          <a href="toolkit.html#passwords">Passwords</a>
+          <a href="toolkit.html#rsa">RSA Keys</a>
+          <a href="toolkit.html#breach">Breach Check</a>
         </div>
         <div class="foot-col">
           <h4>Learn</h4>

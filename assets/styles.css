@@ -648,6 +648,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 /* ============================================================
    BREACH CHECK (Pwned Passwords) — toolkit tab
    ============================================================ */
+.console{scroll-margin-top:88px}
 .breach-result{margin-top:18px;border-radius:var(--radius-sm);padding:16px 18px;border:1px solid var(--border-strong);display:none}
 .breach-result.show{display:block;animation:fade .3s ease}
 .breach-result.safe{border-color:var(--accent);background:rgba(34,229,143,.06)}

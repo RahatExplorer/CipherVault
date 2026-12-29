@@ -33,7 +33,16 @@ $$('[data-copy]').forEach(b=>b.addEventListener('click',()=>copy($('#'+b.dataset
 
 /* ---------- tabs ---------- */
 const tabs=$$('.tab');
-tabs.forEach(tab=>tab.addEventListener('click',()=>selectTab(tab)));
+const LINK={hash:'hashing',encode:'encoder',aes:'aes',cipher:'ciphers',pass:'passwords',rsa:'rsa',breach:'breach'};   // toolkit.html#aes and so on
+tabs.forEach(tab=>tab.addEventListener('click',()=>pickTab(tab)));
+function pickTab(tab){ selectTab(tab); history.replaceState(null,'','#'+LINK[tab.dataset.tab]); }
+function openLinked(){
+  const tab=tabs.find(t=>'#'+LINK[t.dataset.tab]===location.hash);
+  if(!tab) return;
+  selectTab(tab);
+  $('.console').scrollIntoView({behavior:'instant',block:'start'});
+}
+window.addEventListener('hashchange',openLinked);
 function selectTab(tab){
   tabs.forEach(t=>t.setAttribute('aria-selected', t===tab));
   $$('.panel').forEach(p=>p.classList.remove('active'));
@@ -46,7 +55,7 @@ $('.tabs').addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
     e.preventDefault();
     const n=(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length;
-    tabs[n].focus(); selectTab(tabs[n]);
+    tabs[n].focus(); pickTab(tabs[n]);
   }
 });
 
@@ -530,5 +539,5 @@ $('#breachRun').addEventListener('click',checkBreach);
 $('#breachInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); checkBreach(); } });
 
 /* ---------- init all tools ---------- */
-renderHashes(); runEncode(); runCipher(); renderStrength(); generate();
+renderHashes(); runEncode(); runCipher(); renderStrength(); generate(); openLinked();
 })();

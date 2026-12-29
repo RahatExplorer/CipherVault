@@ -20,12 +20,12 @@ const ICONS = {
 function svg(path, sw){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||2)+'" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'; }
 
 const TOOLS = [
-  {id:1,title:'Hashing',tech:'SHA-256 · one-way',icon:'hash',desc:'Fixed-length fingerprints that verify integrity and store passwords. Irreversible by design — flip one character and the whole digest changes.',related:[2,6]},
-  {id:2,title:'Encoder',tech:'Base64 · Hex · reversible',icon:'code',desc:'Reshape data so it survives text-only systems like URLs and JSON. Fully reversible by anyone — it is not encryption.',related:[1]},
-  {id:3,title:'AES Vault',tech:'AES-256-GCM · PBKDF2',icon:'lock',desc:'Authenticated symmetric encryption from a passphrase. One key locks and unlocks; tampering is detected on decrypt.',related:[4,6]},
-  {id:4,title:'RSA Keys',tech:'RSA-2048 · OAEP / PSS',icon:'key',desc:'Public-key cryptography: share a public key, guard a private one. Encrypt to anyone and sign to prove authenticity.',related:[3]},
-  {id:5,title:'Ciphers',tech:'Caesar · Vigenère · XOR',icon:'cipher',desc:'The classic substitution ciphers — perfect for learning modular arithmetic, but unsafe for anything real.',related:[1]},
-  {id:6,title:'Passwords',tech:'entropy · CSPRNG',icon:'shield',desc:'Measure strength in bits of entropy and generate secure passwords with a cryptographic random source, all locally.',related:[3,1]}
+  {id:1,title:'Hashing',link:'hashing',tech:'SHA-256 · one-way',icon:'hash',desc:'Fixed-length fingerprints that verify integrity and store passwords. Irreversible by design — flip one character and the whole digest changes.',related:[2,6]},
+  {id:2,title:'Encoder',link:'encoder',tech:'Base64 · Hex · reversible',icon:'code',desc:'Reshape data so it survives text-only systems like URLs and JSON. Fully reversible by anyone — it is not encryption.',related:[1]},
+  {id:3,title:'AES Vault',link:'aes',tech:'AES-256-GCM · PBKDF2',icon:'lock',desc:'Authenticated symmetric encryption from a passphrase. One key locks and unlocks; tampering is detected on decrypt.',related:[4,6]},
+  {id:4,title:'RSA Keys',link:'rsa',tech:'RSA-2048 · OAEP / PSS',icon:'key',desc:'Public-key cryptography: share a public key, guard a private one. Encrypt to anyone and sign to prove authenticity.',related:[3]},
+  {id:5,title:'Ciphers',link:'ciphers',tech:'Caesar · Vigenère · XOR',icon:'cipher',desc:'The classic substitution ciphers — perfect for learning modular arithmetic, but unsafe for anything real.',related:[1]},
+  {id:6,title:'Passwords',link:'passwords',tech:'entropy · CSPRNG',icon:'shield',desc:'Measure strength in bits of entropy and generate secure passwords with a cryptographic random source, all locally.',related:[3,1]}
 ];
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,7 +47,7 @@ TOOLS.forEach(t=>{
   n.setAttribute('aria-label',t.title+' — '+t.tech);
   n.innerHTML='<span class="node-glow"></span><button class="node-btn" tabindex="-1" aria-hidden="true">'+svg(ICONS[t.icon])+'</button><span class="node-label">'+t.title+'</span>';
   n.addEventListener('click',e=>{ e.stopPropagation(); toggle(t.id); });
-  n.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(t.id); } });
+  n.addEventListener('keydown',e=>{ if(e.target!==n) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(t.id); } });
   field.appendChild(n); nodeEls[t.id]=n;
 });
 
@@ -142,7 +142,7 @@ function buildCard(t){
     '<div class="oc-head"><span class="oc-badge">'+t.tech+'</span><div class="oc-title">'+t.title+'</div></div>'+
     '<div class="oc-body"><p class="oc-desc">'+t.desc+'</p>'+
       (t.related.length?'<div class="oc-connect"><h4>'+svg('<path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/>',2)+'Connected tools</h4><div class="oc-chips">'+chips+'</div></div>':'')+
-      '<a class="oc-launch" href="toolkit.html">'+svg('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',2.2)+'Open in the toolkit</a>'+
+      '<a class="oc-launch" href="toolkit.html#'+t.link+'">'+svg('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',2.2)+'Open in the toolkit</a>'+
     '</div>';
   c.querySelectorAll('.oc-chip').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); toggle(Number(b.dataset.rel)); }));
   return c;
