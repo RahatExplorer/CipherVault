@@ -100,6 +100,14 @@ html:not(.live):not(:has(.room)) .sound{display:none}                /* nothing 
 @media(max-width:399px){.brand{font-size:16px;font-stretch:110%}.bar nav{gap:12px}}
 @media(max-width:350px){.bar{--margin:16px}.bar nav{gap:var(--s2)}.brand{font-size:15px;font-stretch:100%}}
 
+/* low laptop screens: where two buttons need two lines the parts stand closer, so the heading keeps clear of the top bar */
+@media(min-width:1024px) and (max-width:1365px) and (max-height:799px){
+  .live .tool:has(.row) .field,.live .tool:has(.row) dl{margin-top:var(--s3)}
+  .live .tool:has(.row) :is(.what,.act,.say){margin-top:var(--s2)}
+  .live .tool:has(.row) .row{row-gap:var(--s1)}
+  .live .tool:has(.row) .btn.main{margin-top:var(--s3)}
+}
+
 /* ---- still page: the same tools with a picture each. Everything works except the movement ---- */
 html:not(.live) .chamber:has(.shot){--margin:inherit;--max:inherit;padding-block:var(--s9) 0;row-gap:var(--s9)}
 html:not(.live) .chamber:has(.shot) .front{display:none}
