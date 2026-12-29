@@ -42,9 +42,8 @@ On a phone there is one column with the chamber's margin.
 
 ## Movement
 
-One move, led by the scroll: the letters appear from left to right above their bytes. Scroll back and they
-close again. The byte being opened is the only light that moves. The still page shows the open message at once.
-Nothing below the chamber is drawn in 3D, and the 3D stops when it leaves the screen.
+The movements are listed in `motion.md`. The still page shows every result at once, the hash already apart and
+the message already open. Nothing below the chamber is drawn in 3D, and the 3D stops when it leaves the screen.
 
 ## Rounds
 
@@ -66,7 +65,34 @@ maker, not by visitors, so read the scores as a way to find the weakest part.
 | 2 | The lamp light was cut off at the chamber's edge; privacy only claimed | The light fades out below the edge (step from 13 levels to 1); a real hash shows the five characters sent |
 | 3 | The tools list was small and flat; "16 bytes seal it" said little | Tool names set large; plain words for what the 16 bytes do |
 
-Still weakest: the phone page is long below the chamber, about four screens.
+## The vault's material, carried down
+
+After the vault the page was plain text on a flat ground. The order and the grid stayed; this was added:
+
+- **Steel.** One small picture (14 KB) repeated, with thin cut seams between the sections and rows.
+- **Live rows.** Each row shows what its tool makes of the visitor's own message. Only Passwords ignores it, and says so.
+- **Privacy.** The five characters that are sent come loose from the hash as the page is scrolled.
+- **Ending.** Steel bolts lift off the letters. When the last one is open, a light runs to "Open the toolkit".
+
+Same films, same warning: these are the maker's own scores.
+
+| Area | Before | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|---|
+| Material | 4 | 6 | 8 | 8 |
+| Tool rows | 5 | 7 | 7.5 | 8.5 |
+| Privacy | 7 | 8.5 | 8.5 | 8.5 |
+| Ending | 7.5 | 8.5 | 8.5 | 8.5 |
+| Phone | 7 | 6.5 | 8 | 8 |
+| Smoothness on a slow phone | 9 | 6 | 6.5 | 7.5 |
+
+| Round | Two weakest areas | What changed |
+|---|---|---|
+| 1 | The steel looked like lines on a screen; the active row on a phone did not stand out | A softer steel; only the active row is bright |
+| 2 | Rows started almost together and read as noise; each row start held a slow phone up for about 0.1 s | Rows start 0.4 s apart; letters change inside the same text nodes, so the page is not styled again |
+
+Still weakest: smoothness. With the processor slowed 4 times, one frame in a hundred takes 17 ms or more, and the
+longest took 0.12 s (0.04 s before this work). Slowed 6 times, the longest was 0.28 s, just after a new message
+was typed. Not yet tried on a real phone.
 
 ## Accessibility review (WCAG 2.1 AA)
 

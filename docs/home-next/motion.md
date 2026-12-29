@@ -70,4 +70,18 @@ The next machine pushes the last one out of the front.
 
 ## Below the chamber
 
-One move: the letters of the message appear above their bytes, from left to right, led by the scroll and undone by scrolling back. Everything else stands still. See `ending.md`.
+Everything else stands still. The only light is on bytes that move, and on the seam above the row that is working.
+
+| Part | What moves | Answers |
+|---|---|---|
+| Hashing | The message is pressed flat and comes back as the hash | The row coming into view, the pointer or keyboard focus |
+| Encoder | Groups of four letters drop in, one group for every three | same |
+| AES Vault | Two halves close towards the middle, then one short jolt | same |
+| Ciphers | The line clicks round three times, one letter further each time | same |
+| Passwords | Twelve wheels stop one after another | same |
+| RSA Keys | A key pushes the letters up like pins, from left to right | same |
+| Privacy | The five characters come loose from the hash | Scroll, and back again |
+| Ending | Steel bolts lift off the letters on the `heavy` curve, then a light runs along the seam to the button | Scroll, and back again |
+
+A row takes 1.7 to 2.3 seconds and never repeats by itself. On a phone only the row nearest the middle works.
+No movement changes the size of anything. See `ending.md`.
