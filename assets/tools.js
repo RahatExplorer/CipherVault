@@ -481,34 +481,50 @@ async function sha1hex(str){
   const buf=await crypto.subtle.digest('SHA-1', enc.encode(str));
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
 }
+/* Only a real answer counts. The service lists every known ending for the five characters we send, hundreds of them,
+   one "35 hex characters:count" per line. A login page, an empty or cut-off reply is not an answer. */
+const BR_MIN_LINES=100;
+function readRange(text){
+  const lines=text.split(/\r?\n/).filter(Boolean);
+  if(lines.length<BR_MIN_LINES||!lines.every(l=>/^[0-9A-F]{35}:\d+$/i.test(l))) throw new Error('bad reply');
+  return new Map(lines.map(l=>[l.slice(0,35).toUpperCase(),Number(l.slice(36))]));
+}
+let breachRun=null;                                                 // the check now running, if any
+function breachStop(){
+  if(breachRun) breachRun.abort();
+  breachRun=null;
+  const box=$('#breachResult'); box.className='breach-result'; box.innerHTML='';
+  $('#breachRun').disabled=false;
+}
 async function checkBreach(){
   const pw=$('#breachInput').value;
   if(!pw){ toast('Enter a password to check'); return; }
-  const box=$('#breachResult'), btn=$('#breachRun'), html=btn.innerHTML;
-  btn.disabled=true; btn.innerHTML='Checking…';
-  box.className='breach-result show'; box.style.borderColor=''; box.innerHTML='<div class="br-head" style="color:var(--fg-dim)">Querying Have I Been Pwned…</div>';
+  if(breachRun) return;
+  const run=breachRun=new AbortController(), box=$('#breachResult'), btn=$('#breachRun');
+  const show=(kind,color,icon,head,text)=>{ box.className='breach-result show'+kind; box.style.borderColor=kind?'':color;
+    box.innerHTML='<div class="br-head"'+(kind?'':' style="color:'+color+'"')+'>'+icon+head+'</div>'+(text?'<p>'+text+'</p>':''); };
+  btn.disabled=true;
+  show('','var(--fg-dim)','','Checking with Have I Been Pwned…','');
+  const timer=setTimeout(()=>run.abort(),12000);
+  let count=-1;                                                     // below zero: we do not know
   try{
-    const hash=await sha1hex(pw), prefix=hash.slice(0,5), suffix=hash.slice(5);
-    const res=await fetch('https://api.pwnedpasswords.com/range/'+prefix);
+    const hash=await sha1hex(pw);
+    const res=await fetch('https://api.pwnedpasswords.com/range/'+hash.slice(0,5),
+      {signal:run.signal,redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
     if(!res.ok) throw new Error('HTTP '+res.status);
-    const text=await res.text();
-    let count=0;
-    text.split('\n').forEach(line=>{ const p=line.trim().split(':'); if(p[0]===suffix) count=parseInt(p[1],10)||0; });
-    if(count>0){
-      box.className='breach-result show pwned';
-      box.innerHTML='<div class="br-head">'+BR_WARN+'Found in a breach</div>'+
-        '<p>This password has appeared <b>'+count.toLocaleString()+'</b> times in known data breaches. Attackers already have it — never use it anywhere. Generate a strong, unique one in the <b>Passwords</b> tab.</p>';
-    }else{
-      box.className='breach-result show safe';
-      box.innerHTML='<div class="br-head">'+BR_CHECK+'No breach found</div>'+
-        '<p>This password wasn’t found in any known breach dataset — a good sign. But “not breached” doesn’t mean “strong”; check its entropy in the <b>Passwords</b> tab too.</p>';
-    }
-  }catch(e){
-    box.className='breach-result show'; box.style.borderColor='var(--warn)';
-    box.innerHTML='<div class="br-head" style="color:var(--warn)">'+BR_WARN+'Couldn’t reach the service</div>'+
-      '<p>The Have I Been Pwned API couldn’t be reached ('+ (e.message||'network error') +'). This is the only tool that needs the network — check your connection and try again.</p>';
-  }finally{ btn.disabled=false; btn.innerHTML=html; }
+    count=readRange(await res.text()).get(hash.slice(5))||0;
+  }catch(e){ /* count stays unknown */ }
+  clearTimeout(timer);
+  if(breachRun!==run) return;                                       // the password was changed meanwhile
+  breachRun=null; btn.disabled=false;
+  if(count>0) show(' pwned','',BR_WARN,'Found in a breach',
+    'This password appears <b>'+count.toLocaleString()+'</b> times in known data breaches, so attackers will try it early. Do not use it anywhere. You can make a new one in the <b>Passwords</b> tab.');
+  else if(count===0) show(' safe','',BR_CHECK,'Not found in this list',
+    'Have I Been Pwned does not list this password. That does not prove it is strong or that nobody knows it.');
+  else show('','var(--warn)',BR_WARN,'The check failed',
+    'No usable answer came back from Have I Been Pwned, so this says <b>nothing</b> about your password. Check your connection and try again.');
 }
+$('#breachInput').addEventListener('input',breachStop);
 $('#breachRun').addEventListener('click',checkBreach);
 $('#breachInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); checkBreach(); } });
 
