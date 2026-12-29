@@ -394,7 +394,6 @@ function generate(){
   let out='';
   for(let i=0;i<len;i++)out+=pool[rnd[i]%pool.length];
   $('#genOut').value=out;
-  $('#pwTest').value=out; renderStrength();
 }
 $('#genRun').addEventListener('click',generate);
 
