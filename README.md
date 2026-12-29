@@ -32,7 +32,8 @@ The strength estimate knows a short list of words and nothing about you. Treat i
 - **Two themes** — dark by default, with a light mode. The choice is kept in `localStorage`; nothing else is.
 - **Motion** — a particle network, a lightning canvas and scroll reveals, reduced or switched off for `prefers-reduced-motion`.
 - **Phone and desktop** — the tool tabs also work with the arrow keys.
-- **No frameworks, packages or build step** — three HTML pages, one stylesheet and five scripts. No analytics scripts.
+- **No packages or build step.** The three pages use one stylesheet and five scripts, with no framework. No analytics scripts.
+- **New home page, in progress** — `home-next.html` is a 3D version of the home page. It uses Three.js 0.188.0 and fonts that are stored in this repository, so it asks no other site for anything.
 
 ---
 
@@ -51,6 +52,11 @@ assets/
   hero.js           # Lightning (index.html)
   orbital.js        # Tool explorer (index.html)
   tilt-cards.js     # Cards (index.html, learn.html)
+  home-next/        # Scripts, styles, fonts and stills of the new home page
+  vendor/           # Three.js 0.188.0
+home-next.html      # New home page, in progress (3D)
+chamber-still.html  # Its six machines as stills, for review
+docs/home-next/     # Design notes, scores and measurements
 og-image.png        # 1200×630 social share card
 og-image.svg        # Editable source for the card
 ```
@@ -96,7 +102,7 @@ npx -y sharp-cli -i og-image.svg -o . -f png resize 1200 630
 ## 🔒 Security notes
 
 - All cryptographic operations run **in your browser**. The site's code sends no message, password or key. You can check this in the network inspector.
-- **Requests to others:** the fonts come from Google Fonts, and Breach Check asks `api.pwnedpasswords.com` when you press its button. Both can see your IP address.
+- **Requests to others:** the fonts of the current pages come from Google Fonts, and Breach Check asks `api.pwnedpasswords.com` when you press its button. Both can see your IP address.
 - RSA key pairs are made in the browser and are gone when the page is closed, unless you copy them.
 - AES keys come from your passphrase with 250,000 rounds of PBKDF2, so a passphrase that is easy to guess gives weak protection.
 - Legacy algorithms (MD5, SHA-1) and classic ciphers are included **for education and comparison only** — never use them for real security.
