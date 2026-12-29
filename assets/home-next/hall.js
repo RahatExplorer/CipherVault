@@ -20,7 +20,8 @@ export const VIEW=[
   {h:2.5,look:1.8,fov:34,turn:-.52,mid:1.75,key:[4.6,7.6,6,220],b:2.8},
   {h:4.7,look:1.6,fov:36,turn:.34,mid:1.6,key:[-4.6,8,5.4,270],b:2.1},
   {h:2,look:1.9,fov:36,turn:-.6,mid:1.6,key:[-4.4,6.6,6.2,170],b:1.6}];
-const FONT='600 92px Archivo',MONO='600 100px "Martian Mono"',QUIET=4;   // machine 4 makes passwords: the message is never there
+const FONT='600 92px Archivo',MONO='600 100px "Martian Mono"',QUIET=4,   // machine 4 makes passwords: the message is never there
+  REACH=[[1.85,2.5],[1.65,2.2],[1.85,2.2],[1.9,2.3],[1.95,2.35],[1.2,2.75]];   // how far each machine goes above and below its middle, in units, measured with every part
 
 export async function buildHall(THREE,renderer,lite,rest){
   const C=await buildChamber(THREE,renderer,lite,rest),{scene,machines,lights:L,mirror}=C,V3=THREE.Vector3;scene.background=null;machines.forEach((_,i)=>C.dim(i,1));
@@ -28,20 +29,22 @@ export async function buildHall(THREE,renderer,lite,rest){
   const abc=makeAtlas(THREE,FONT),mono=makeAtlas(THREE,MONO);
   const air=new THREE.Scene(),flying=makeInk(THREE,abc,MAX*2,DATA);air.add(flying.mesh);          // drawn last, over both rooms
   const tools={THREE,C,abc,mono,lite,narrow:()=>phone,ink:(atlas,n,front)=>makeInk(THREE,atlas,n,DATA,front)},inks=[],acts=[pressAct,encoderAct,aesAct,ciphersAct,passwordsAct,rsaAct].map((make,i)=>{inks[i]=[];return make({...tools,ink:(...a)=>{const q=tools.ink(...a);inks[i].push(q);return q;},view:VIEW[i],...machines[i]});});
-  let W=1,H=1,phone=false,views=[],msg=[],said=[],size=1,sizeTo=1,LINE=1,arcR=9,order=[],rank=[];
+  let W=1,H=1,phone=false,lens=32,views=[],msg=[],said=[],size=1,sizeTo=1,LINE=1,arcR=9,order=[],rank=[],plain=false,sun=1;
 
   /* ---- views and places, worked out from the page layout ---- */
-  function layout(w,h,box){
-    W=w;H=h;phone=W<1024;
+  /* boxes: the free space for each machine. safe: the height the text uses. The picture may be higher, then it only shows more at the bottom */
+  function layout(w,h,boxes,safe=h,line=null){
+    W=w;H=h;phone=W<1024;lens=2*Math.atan(Math.tan(16*Math.PI/180)*H/safe)*180/Math.PI;
     views=VIEW.map((v,T)=>{
-      const fov=phone?46:v.fov,tan=Math.tan(fov*Math.PI/360),cam=new THREE.PerspectiveCamera(fov,W/H,.1,110),px=phone?Math.min(box.h/3.55,box.w/3.35):box.h/3.9,d=H/(2*tan*px),y=phone?v.h*.7+1.1:v.h;
+      const box=boxes[T]??boxes[0],[above,below]=phone?REACH[T]:[1.95,1.95],px=phone?Math.min(box.h/(above+below),box.w/3.9):box.h/3.9,far=11,wide=phone?Math.max(Math.tan(23*Math.PI/180),safe/(2*far*px))*H/safe:Math.tan(v.fov*Math.PI/360);
+      const fov=Math.atan(wide)*360/Math.PI,tan=wide,cam=new THREE.PerspectiveCamera(fov,W/H,.1,110),d=H/(2*tan*px),y=phone?v.h*.7+1.1:v.h;
       cam.position.set(0,y,RING+Math.min(d,11.4));cam.lookAt(0,v.look-(v.h-v.look)*.35*(phone?.4:1),RING-2);cam.updateMatrixWorld();
-      const f=new V3(0,v.mid,RING).project(cam),ox=(f.x+1)/2*W-(box.x+box.w/2),oy=(1-f.y)/2*H-(box.y+box.h/2);cam.setViewOffset(W,H,ox,oy,W,H);cam.updateProjectionMatrix();
+      const f=new V3(0,v.mid,RING).project(cam),ox=(f.x+1)/2*W-(box.x+box.w/2),oy=(1-f.y)/2*H-(box.y+box.h/2+(phone?(above-below)*px/2:0));cam.setViewOffset(W,H,ox,oy,W,H);cam.updateProjectionMatrix();
       const sx=a=>new V3(Math.sin(a)*RING,1.5,Math.cos(a)*RING).project(cam).x*.5+.5,find=(x,lo,hi)=>{let b=lo,e=9;for(let a=lo;a<=hi;a+=.004){const q=Math.abs(sx(a)-x);if(q<e){e=q;b=a;}}return b;},low=W/H<1.8;
       const near=Math.atan2(3.25,RING-2.1),nr=Math.hypot(3.25,RING-2.1),last=T===5;
       const a=phone?[0,near,2.3,Math.PI,-2.3,-near]:[0,find(low?.845:.868,1,low?2.1:1.65),find(last?.785:.765,1.65,2.5),find(last?.705:.675,2.1,2.8),find(last?.632:.6,2.4,3.1),find(last?.308:.325,-3.1,-2.2)];
       const mz=phone?RING-3.2:RING-5,spot=(X,Y)=>{const p=new V3(X/W*2-1,1-Y/H*2,.5).unproject(cam).sub(cam.position);return p.multiplyScalar((mz-cam.position.z)/p.z).add(cam.position);};
-      return{pos:cam.position.clone(),q:cam.quaternion.clone(),fov,ox,oy,tan,a,r:a.map((_,i)=>phone&&(i===1||i===5)?nr:RING),mid:phone?spot(W/2,W>=600?104:H<=640?72:88):spot(W*.6,H*.17),wide:(phone?Math.min(W-56,480):W*.52)*(cam.position.z-mz)*2*tan/H};});
+      return{pos:cam.position.clone(),q:cam.quaternion.clone(),fov,ox,oy,tan,a,r:a.map((_,i)=>phone&&(i===1||i===5)?nr:RING),mid:phone?spot(line?.x??W/2,line?.y??88):spot(W*.6,H*.17),wide:(phone?Math.min(W-56,480):W*.52)*(cam.position.z-mz)*2*tan/H};});
     letters(said,true);
   }
 
@@ -49,16 +52,23 @@ export async function buildHall(THREE,renderer,lite,rest){
   const SAMPLE=split('Meet me at the north gate at nine, bring the key');
   const wrap=list=>{if(!phone)return[list];const out=[];let l=[];for(const w of list.join('').split(' ')){const a=split(w);while(a.length>27)out.push(a.splice(0,27));if(l.length&&l.length+1+a.length>27){out.push(l);l=a;}else l=l.length?[...l,' ',...a]:a;}out.push(l);return out.filter(q=>q.length);};
   const wide=l=>l.reduce((n,c)=>n+abc.width(c),0);
-  function letters(list,snap){
-    said=list;if(!views[0])return;
+  /* where: on phones the message is text on the page. Its letters give the places, in pixels from the middle of the line, where copies start to fall */
+  let spots=null;
+  function letters(list,snap,where){
+    said=list;if(!views[0])return;if(where)spots=where;
+    if(phone&&spots?.at.length){const u=views[0].wide/Math.min(W-56,480);size=sizeTo=spots.size*u*1.39;arcR=views[0].wide*1.05;msg=spots.at.map(q=>({ch:q.ch,n:q.n,tx:q.x*u/size,ty:-q.y*u/size,x:q.x*u/size,y:-q.y*u/size,g:1}));rankAll();return;}
     abc.use(list);const lines=wrap(list),most=Math.max(1,...lines.map(wide)),full=views[0].wide/Math.max(...wrap(SAMPLE).map(wide));
     sizeTo=Math.min(views[0].wide/most,full*1.2);LINE=.98;const next=[];let n=0;                       // n: place in the message, spaces counted
     lines.forEach((l,r)=>{let x=-wide(l)/2;if(r&&list[n]===' ')n++;for(const ch of l){const w=abc.width(ch);if(ch!==' ')next.push({ch,n,tx:x+w/2,ty:-r*LINE});x+=w;n++;}});
     msg=next.map((n,i)=>{const o=msg[i];return snap||!o?{...n,x:n.tx,y:n.ty,g:snap?1:0}:{...n,x:o.x,y:o.y,g:o.ch===n.ch?o.g:.15};});
-    if(snap)size=sizeTo;arcR=views[0].wide*1.05;
+    if(snap)size=sizeTo;arcR=views[0].wide*1.05;rankAll();
+  }
+  function rankAll(){
     order=msg.map((l,i)=>[Math.abs(l.tx),i]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);rank=[];order.forEach((i,n)=>rank[i]=n/Math.max(1,order.length));
   }
   function ease(dt){let busy=false;const k=1-Math.exp(-dt*13);
+    /* saving work: no shadow while the ring turns, one new shadow when it stands still */
+    const want=plain&&lastX?0:1;if(sun!==want){sun=Math.abs(want-sun)<.02?want:mix(sun,want,k);L.key.shadow.intensity=sun;busy=true;}
     if(Math.abs(size-sizeTo)>sizeTo*1e-4){size=mix(size,sizeTo,k);busy=true;}else size=sizeTo;
     for(const l of msg){if(Math.abs(l.x-l.tx)+Math.abs(l.y-l.ty)+1-l.g>.002){l.x=mix(l.x,l.tx,k);l.y=mix(l.y,l.ty,k);l.g=mix(l.g,1,k);busy=true;}else{l.x=l.tx;l.y=l.ty;l.g=1;}}
     return busy;}
@@ -73,7 +83,7 @@ export async function buildHall(THREE,renderer,lite,rest){
     else cam.position.lerpVectors(a.pos,b.pos,t).add(v2.set(mx*.22,my*.12,0));
     qa.copy(a.q).slerp(b.q,t);if(s<=1)cam.quaternion.slerp(qa,k);else cam.quaternion.copy(qa);
     cam.position.addScaledVector(cam.getWorldDirection(fwd),near-Math.sin(Math.PI*t)*.8);   // a step back while the ring turns
-    cam.fov=mix(mix(32,a.fov,k),b.fov,t);const o=1-glide(s,.05,.2);
+    cam.fov=mix(mix(lens,a.fov,k),b.fov,t);const o=1-glide(s,.05,.2);
     cam.setViewOffset(W,H,-offX*o+mix(a.ox,b.ox,t)*k,-offY*o+mix(a.oy,b.oy,t)*k,W,H);cam.updateMatrixWorld();
   }
 
@@ -119,7 +129,7 @@ export async function buildHall(THREE,renderer,lite,rest){
       /* line -> arc */
       pt.set(mid.x+Math.sin(a)*R,mid.y+l.y*big,mid.z+(1-Math.cos(a))*R);
       const y=Math.sin(Math.PI*f)*1.1,w=mix(s1,big,f);st.lerp(pt,f);st.y+=y+(jolt?Math.sin(jolt*26-Math.abs(a)*16)*Math.exp(-jolt*7-Math.abs(a)*2)*.07*clamp(jolt*20):0);
-      flying.put(l.ch,st.x,st.y,st.z,-a*f,w,w,glide(s,.55+u*.05,.59+u*.05)*l.g*mix(.85,1,f)*(i===hot?1+lit:1-lit*.35)*(1-gone)*shine(act,l.n,x0));(l.at??=new V3()).copy(st);
+      if(!phone)flying.put(l.ch,st.x,st.y,st.z,-a*f,w,w,glide(s,.55+u*.05,.59+u*.05)*l.g*mix(.85,1,f)*(i===hot?1+lit:1-lit*.35)*(1-gone)*shine(act,l.n,x0));(l.at??=new V3()).copy(st);
       /* a copy falls into the machine */
       if(!F||F.x<=0||F.x>=1||f<.9)continue;const near=Math.abs(i-hot);if(F.one&&near>=F.near||F.only&&!F.only(i))continue;
       const k0=F.delay?F.delay(i):(F.one?near/F.near:rank[i])*F.spread;if(k0<0)continue;const h=lin(F.x,.02+k0,.02+k0+F.fly);
@@ -137,10 +147,10 @@ export async function buildHall(THREE,renderer,lite,rest){
   function near(X,Y,screen,most){let best=null,d=most;for(const l of msg)if(l.at){const q=screen(v1.copy(l.at)),e=Math.hypot(q.x-X,(q.y-Y)*.8);if(e<d){d=e;best=l.n;}}return best;}
 
   /* ---- everything together ---- */
-  let shadow='';const from=new V3(),to=new V3(0,1.7,RING);
+  let shadow='',lastX=0,lastJ=0;const from=new V3(),to=new V3(0,1.7,RING);
   /* sinceHit: seconds since something struck, 0 when nothing did. The letters in the air feel it */
   function update(s,cam,mirrorK,sinceHit){
-    turn(s);const {j,t:x}=at(s),n=Math.min(j+1,COUNT-1),t=smooth(x),p=phone?.6:1,A=VIEW[j],B=VIEW[n];
+    turn(s);const {j,t:x}=at(s),n=Math.min(j+1,COUNT-1),t=smooth(x),p=phone?.6:1;lastJ=j;const A=VIEW[j],B=VIEW[n];
     /* a machine's writing shines only while it is the one at work */
     const away=j===QUIET?1-glide(x,.3,.75):j===QUIET-1?glide(x,.15,.6):0;                 // at Passwords no machine in the room shows the message
     acts.forEach((q,i)=>{const f=i===j?1-t:i===n&&x?glide(t,.35,.9):0;q.draw(f);if(i!==QUIET&&away)for(const p of inks[i])p.k*=1-away;});
@@ -155,8 +165,8 @@ export async function buildHall(THREE,renderer,lite,rest){
     const la=acts[j]?.lamp?.()??.3,lb=acts[n]?.lamp?.()??.3;
     L.dataB.position.set(mix(j%2?-.4:.25,n%2?-.4:.25,t),mix(A.b,B.b,t),RING+1.25);L.dataB.intensity=mix(la,lb,t);
     mirror.on.value=mirrorK*glide(s,.8,.9);
-    const sk=ringKey+'|'+acts.map(q=>q.pose?.()??'').join();if(sk!==shadow){shadow=sk;L.key.shadow.needsUpdate=true;}
+    lastX=x;const sk=plain?(x?shadow:ringKey):ringKey+'|'+acts.map(q=>q.pose?.()??'').join();if(sk!==shadow){shadow=sk;L.key.shadow.needsUpdate=true;}
   }
-  return {C,scene,air,acts,views,near,layout,letters,ease,place,update,endZ,abc,mono,get ringTurn(){return lastA;},get phone(){return phone;},get view(){return views;},reset(){ringKey='';shadow='';}};
+  return {set plain(v){if(plain!==v){plain=v;shadow='';}},get lens(){return lens;},glow:(i,n)=>{const a=acts[lastJ],F=a?.fall?.();return F?.one&&F.x>0&&F.x<1&&F.hot===i||a?.glow?.(n)>.5;},C,scene,air,acts,views,near,layout,letters,ease,place,update,endZ,abc,mono,get ringTurn(){return lastA;},get phone(){return phone;},get view(){return views;},reset(){ringKey='';shadow='';}};
 }
 export {AXIS,JOIN};

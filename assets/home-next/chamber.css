@@ -10,6 +10,7 @@
 .sound:hover span{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 .chamber{--margin:clamp(24px,3.8vw,112px);--max:100%;position:relative;z-index:1}
 .room .chamber,.live .chamber{height:100%;grid-template-rows:minmax(0,1fr) auto;padding-top:var(--bar)}
+.live .chamber{height:var(--safe)}
 .front{grid-column:4/span 5;grid-row:1;height:62svh;align-self:end;margin-bottom:2.5svh;pointer-events:none}
 .tool{grid-column:1/span 3;grid-row:1;align-self:center;outline:0}
 .room .tool{display:none}
@@ -69,9 +70,6 @@
 @media(min-width:1024px) and (max-width:1700px){.tool .field input{font-size:15px;padding:0 10px;letter-spacing:-.012em}}
 
 /* ---- moving page ---- */
-@media(max-width:1023px){.live .hero,.live .tool,.live .pick{will-change:opacity,transform}   /* ready from the start: made mid-scroll, this layer cost phones 180 ms */
-  .live .chamber::before,.live .chamber::after{opacity:var(--shade,0)}
-  .live .chamber::after{content:"";position:absolute;inset:0 calc(-1*var(--margin)) auto;height:80px;background:linear-gradient(rgb(8 11 13/.86) 55%,transparent)}}
 .sound .on{display:none}.sound[aria-pressed=true] .on{display:inline}.sound[aria-pressed=true] .off{display:none}
 .live .sound[aria-pressed=false] span::after{content:" off"}.live .sound[aria-pressed=true] span::after{content:" on"}
 html:not(.live):not(:has(.room)) .sound{display:none}                /* nothing moves there, so there is nothing to hear */
@@ -101,8 +99,6 @@ html:not(.live):not(:has(.room)) .sound{display:none}                /* nothing 
 @media(max-width:1023px){.live .front{height:auto}.live .pick ul{position:relative}}
 @media(max-width:399px){.brand{font-size:16px;font-stretch:110%}.bar nav{gap:12px}}
 @media(max-width:350px){.bar{--margin:16px}.bar nav{gap:var(--s2)}.brand{font-size:15px;font-stretch:100%}}
-/* short phones: the sentence gives way, the words sit on a darker ground */
-@media(max-width:1023px) and (max-height:640px){.live .front{margin-top:112px}.live .tool .what{display:none}.live .tool h3{font-size:26px}.live .tool .act{margin-top:var(--s1)}.live .chamber::before{height:48%}}
 
 /* ---- still page: the same tools with a picture each. Everything works except the movement ---- */
 html:not(.live) .chamber:has(.shot){--margin:inherit;--max:inherit;padding-block:var(--s9) 0;row-gap:var(--s9)}
@@ -128,7 +124,7 @@ html:not(.js) .chamber:has(.shot) :is(.field,dl,.act){display:none}
 .live .grab.held{cursor:grabbing}
 .turn input{cursor:pointer}
 .tool .big{overflow-wrap:anywhere;min-height:2.8em}
-@media(max-width:1023px){.live .grab{grid-column:1/-1;height:auto;align-self:stretch;margin:150px 0 40px}.tool .turn{font-size:13px;line-height:18px}.tool .turn input{height:44px}.tool .big{font-size:17px;line-height:22px;min-height:44px}}
+@media(max-width:1023px){.tool .turn{font-size:13px;line-height:18px}.tool .turn input{height:44px}.tool .big{font-size:17px;line-height:22px;min-height:44px}}
 .act .say{text-wrap:balance}
 .pair{display:grid;gap:2px;margin-top:var(--s2)}
 .pair .bits{color:var(--data)}
@@ -137,8 +133,40 @@ html:not(.js) .chamber:has(.shot) :is(.field,dl,.act){display:none}
 .knob{display:none;position:absolute;left:0;top:0;width:88px;height:88px;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none}
 .live .knob.on{display:block;pointer-events:auto;cursor:grab}
 .live .knob.held{cursor:grabbing}
-/* narrow screens: the dark ground belongs to the words, so it always reaches as high as they do */
-@media(max-width:1023px){.live .tool::before{content:"";position:absolute;z-index:-1;inset:-44px calc(-1*var(--margin)) -8px;background:linear-gradient(transparent,rgb(8 11 13/.8) 44px,rgb(8 11 13/.6));pointer-events:none}.live .tool{position:relative}}
 /* wide screens: the top links stay readable when a lamp stands behind them */
 @media(min-width:1024px){.live:not(.entered) .chamber::after{content:"";position:absolute;inset:0 calc(50% - 50vw) auto;height:104px;background:linear-gradient(rgb(8 11 13/.78) 40%,transparent);opacity:var(--shade,0);pointer-events:none}}
 @media(min-width:1024px){.live .chamber::before{content:"";position:absolute;inset:auto calc(50% - 50vw) 0;height:88px;background:linear-gradient(transparent,rgb(8 11 13/.62) 45%);opacity:var(--shade,0);pointer-events:none}}
+
+/* ---- moving page on narrow screens: message, machine, words and names, one under the other, each in its own space.
+   Nothing here depends on the scroll position: main.js says yes or no, and these transitions finish on time at any frame rate ---- */
+.said{display:none}
+@media(max-width:1023px){
+  .live .chamber{grid-template-rows:auto minmax(0,1fr) auto auto}
+  .live .front,.live .grab{grid-row:2;grid-column:1/-1;height:auto;align-self:stretch;margin:0}
+  .live .tool{position:relative;grid-row:3;align-self:end}
+  .live .pick{grid-row:4;margin-block:var(--s1) var(--s2)}
+  .live .pick ul{position:relative}
+  .live .said{display:block;grid-row:1;grid-column:1/-1;height:48px;overflow:hidden;font-weight:600;font-size:18px;line-height:24px;font-stretch:110%;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:var(--ink);opacity:0;transition:opacity .24s linear}
+  .live .said.show{opacity:1;pointer-events:none}
+  .said i{font-style:normal}.said i.hot{color:var(--data);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .live .hero,.live .tool,.live .pick{will-change:opacity;transition:opacity .24s linear,translate .24s var(--ease)}   /* ready from the start: made mid-scroll, this layer cost phones 180 ms */
+  .live .hero{opacity:.999}.live .hero.gone{opacity:0}
+  .live .tool.show,.live .pick.show{opacity:1}
+  .live .tool,.live .pick{translate:0 var(--drop)}   /* the browser bars are hidden: the words follow the lower edge */
+  /* dark ground: solid under the words, above them a short edge that ends below the machine */
+  .live .tool::before{content:"";position:absolute;z-index:-1;inset:-12px calc(-1*var(--margin)) -200px;background:linear-gradient(transparent,rgb(8 11 13/.94) 16px);pointer-events:none}
+  .live .chamber::before,.live .chamber::after{content:"";position:absolute;inset:auto calc(-1*var(--margin)) calc(var(--safe) - var(--full));height:calc(64px + var(--full) - var(--safe));background:linear-gradient(transparent,rgb(8 11 13/.94) 16px);opacity:.004;transition:opacity .24s linear;pointer-events:none}
+  .live .chamber::after{inset:0 calc(-1*var(--margin)) auto;height:132px;background:linear-gradient(rgb(8 11 13/.9) 84%,transparent);z-index:-1}
+  .live .chamber.lit::before,.live .chamber.lit::after{opacity:1}
+  .live .tool .wrap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:18px}
+}
+/* short phones: the sentence and the small captions give way to the machine */
+@media(max-width:1023px) and (max-height:700px){
+  .live .tool .what,.live #ciphers .say,.live #passwords .say{display:none}
+  .live .tool h3{font-size:26px}
+  .live .tool :is(.field,dl,.act){margin-top:var(--s1)}
+  .live .tool .wrap{-webkit-line-clamp:2}
+  .live .turn{font-size:0;line-height:0}
+  .live .pair{margin-top:0;grid-template-columns:auto 1fr;column-gap:var(--s3);align-items:baseline}
+  .live .act .row+.say{margin-top:var(--s1);min-height:40px}
+}
