@@ -271,9 +271,9 @@ async function start(parts){
   document.addEventListener('visibilitychange',()=>document.hidden?halt():wake());
   addEventListener('scroll',wake,{passive:true});
   /* to the still page, at the same machine */
-  let over=false;const giveUp=reason=>{if(over)return;over=true;why.push('still page: '+reason);debugLines=()=>['still page'];const i=p>.68?at(p).j+(at(p).t>.5?1:0):-1,typing=document.activeElement;
+  let over=false;const giveUp=reason=>{if(over)return;over=true;why.push('still page: '+reason);debugLines=()=>['still page'];const i=p>.68?at(p).j+(at(p).t>.5?1:0):-1,typing=document.activeElement,below=track.getBoundingClientRect().bottom<=0,mark=below&&[...document.querySelectorAll('.after section,.foot')].findLast(e=>e.getBoundingClientRect().top<innerHeight*.5),was=mark&&mark.getBoundingClientRect().top;   // where the visitor is, measured before the page gets shorter
     ready=false;halt();onJob=null;root.classList.remove('live','ready','entered');clean();placeStill();Object.values(others).forEach(t=>t.detach());panel.hide(false);if(job)panel.show(job,true);
-    if(i>=0&&track.getBoundingClientRect().bottom>0)tools[i].scrollIntoView({behavior:'instant',block:'start'});if(tools.some(t=>t.contains(typing)))typing.focus({preventScroll:true});
+    if(mark)scrollBy({top:mark.getBoundingClientRect().top-was,behavior:'instant'});else if(i>=0&&!below)tools[i].scrollIntoView({behavior:'instant',block:'start'});if(tools.some(t=>t.contains(typing)))typing.focus({preventScroll:true});
     gl.getExtension('WEBGL_lose_context')?.loseContext();};
   stats.giveUp=giveUp;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();giveUp('the graphics card stopped');});
   const mean=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:0;
