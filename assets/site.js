@@ -30,7 +30,7 @@ if(menuBtn && !document.querySelector('.cm-root')){
 
   // active page
   const cur = (location.pathname.split('/').pop() || 'index').replace('.html','') || 'index';
-  const LINKS = [['Home','index.html'],['Toolkit','toolkit.html'],['Learn','learn.html'],['News','news.html']];
+  const LINKS = [['Home','index.html'],['Toolkit','toolkit.html'],['Learn','learn.html']];
 
   const root = document.createElement('div');
   root.className='cm-root'; root.id='cmRoot';
