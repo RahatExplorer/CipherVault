@@ -4,7 +4,7 @@
 :root{
   --cols:12; --gutter:24px; --margin:48px; --max:1344px;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
-  --s7:48px; --s8:64px; --s9:96px; --s10:128px;
+  --s7:48px; --s8:64px; --s9:96px; --s10:128px; --s11:192px;
   --bar:64px; --control:48px;
   --ease:cubic-bezier(.22,1,.36,1);
 }

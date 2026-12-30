@@ -1,17 +1,17 @@
 /* The end of the page: the visitor's message is encrypted once more, really decrypted, and opens letter by letter as it is scrolled to.
-   In AES-GCM byte n of the ciphertext hides byte n of the message, so each letter can stand above its own bytes. The last 16 are the tag.
+   In AES-GCM byte n of the ciphertext hides byte n of the message, so each letter can stand above its own bytes.
    Also here: the five characters that Breach Check sends come loose from their hash, and the top bar gets its dark ground.
    No 3D. Everything follows the scroll through one spring, like the vault door, and nothing runs when the page stands still. */
 import {lock,unlock} from './work.js';
 import {clamp,glide,lin} from './parts.js';
-const enc=new TextEncoder(),TAG=16,two=b=>b.toString(16).padStart(2,'0');
+const enc=new TextEncoder(),two=b=>b.toString(16).padStart(2,'0');
 const make=(tag,cls,text='')=>Object.assign(document.createElement(tag),{className:cls,textContent:text});
 const letters=t=>globalThis.Intl?.Segmenter?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(t),s=>s.segment):[...t];
 /* a bolt: barely moves for the first fifth, goes a little past its stop, comes back */
 const heavy=x=>{x=clamp(x);return x<.72?1.03*(x/.72)**2.6:x<.88?1.03-.04*glide(x,.72,.88):.99+.01*glide(x,.88,1);};
 
 export function makeEnd(root){
-  const $=s=>document.querySelector(s),part=$('#yours'),line=$('[data-line]'),plain=$('[data-plain]'),title=$('[data-title]'),seal=$('[data-seal]'),track=$('[data-track]'),proof=$('[data-proof]'),bar=$('.bar');
+  const $=s=>document.querySelector(s),part=$('#yours'),line=$('[data-line]'),plain=$('[data-plain]'),title=$('[data-title]'),track=$('[data-track]'),proof=$('[data-proof]'),bar=$('.bar');
   let text='',own=false,stale=false,close=false,turn=0,cells=[],asked=0,then=0;
   const open={p:0,v:0,to:0,was:-1},split={p:0,v:0,to:0,was:-1};
   async function build(){
@@ -21,7 +21,7 @@ export function makeEnd(root){
       const n=enc.encode(ch).length,el=make('span','cell'),codes=make('small',''),b=make('b',''),face=make('span','ch',ch),bolt=make('span','bolt');el.style.setProperty('--n',n);
       for(let i=0;i<n;i++)codes.append(make('i','',two(box.data[k++])));
       b.append(face,bolt);el.append(b,codes);if(!word){word=make('span','word');words.push(word);}word.append(el);cells.push({el,face,bolt,was:-1});if(ch===' ')word=null;}
-    line.replaceChildren(...words);seal.replaceChildren(...Array.from(box.data.slice(-TAG),b=>make('i','',two(b))));
+    line.replaceChildren(...words);
     plain.textContent=out;title.textContent=own?'Your message, open again':'The message, open again';aim();open.p=open.to;paint();ask();
   }
   /* where the scroll wants things. The last letter is always reached, also on very high screens */

@@ -3,21 +3,21 @@
 @media(min-width:1024px){.live .after{--margin:clamp(24px,3.8vw,112px);--max:100%}}   /* the still page keeps the page grid throughout */
 .after h2{grid-column:1/-1;font-size:clamp(26px,2.9vw,72px);line-height:1.1;font-weight:560;letter-spacing:-.02em;text-wrap:balance}
 :where(.after p){margin:0}
-.after section{padding-top:var(--s10)}
+.after section{padding-top:var(--s11)}
 .after a:not(.btn,.brand){text-decoration:underline;text-decoration-color:var(--edge);text-decoration-thickness:1px;text-underline-offset:5px}
 .after a:not(.btn):hover{text-decoration-color:currentColor}
 .after a{scroll-margin:96px 0 24px}
-.lede,.aside,.sees,.how,.foot p,.list li>span{color:var(--ink-2)}
+.when,.how,.foot p,details p{color:var(--ink-2)}
 
 /* the vault's steel goes on: one small brushed tile over the page colour. A seam is a cut with a dark side and a lit lower edge */
 .after{--cut:#05080a;--edge-lit:rgb(214 228 233/.2);--steel:url(steel.webp)}
 main>.after,footer.after{background:var(--steel) 0 0/512px 512px,var(--bg)}
 /* the way out: the room's own darkness, lifting slowly into the page */
 .live main>.after{background:linear-gradient(var(--floor),rgb(8 11 13/.75) 120px,transparent 620px),var(--steel) 0 0/512px 512px,var(--bg)}
-.after section+section{position:relative;margin-top:var(--s10)}
+.after section+section{position:relative;margin-top:var(--s11)}
 .after section+section::before{content:"";position:absolute;left:50%;top:0;width:100vw;margin-left:-50vw;height:3px;background:var(--cut);border-bottom:1px solid var(--edge-lit)}
 .after{overflow-x:clip}
-.live .list{padding-top:var(--s9)}
+.live .list{padding-top:var(--s10)}
 .past.bar::before{opacity:.95}
 /* wide screens: the lamp's pool of light on the floor is not cut off at the edge but fades out below it. Colours measured there */
 @media(min-width:1024px){
@@ -26,20 +26,16 @@ main>.after,footer.after{background:var(--steel) 0 0/512px 512px,var(--bg)}
 }
 
 .list{outline:0}
-.lede{grid-column:1/-1;margin-top:var(--s3)}
-.list ul{grid-column:1/-1;margin-top:var(--s7)}
+.list ul{grid-column:1/-1;margin-top:var(--s8)}
 .list li{display:grid;grid-template-columns:subgrid}
 .list ul,.ledger ul{display:grid;grid-template-columns:subgrid}
 .list li,.ledger li{grid-column:1/-1;border-top:2px solid var(--cut);box-shadow:inset 0 1px var(--edge-lit);align-items:baseline;padding-block:var(--s3)}
-.list li>:nth-child(1){grid-column:1/span 3}
-.list li>:nth-child(2){grid-column:4/span 5}
-.list li>:nth-child(3){grid-column:9/-1}
 .list a{justify-self:start;padding-block:10px}
 /* the result: 64 places in a line, 32 on phones. The room for it is always there, so nothing moves when it changes */
-.list li{position:relative;--per:64;padding-block:var(--s4) var(--s5)}
+.list li{position:relative;--per:64;padding-block:var(--s6);row-gap:var(--s3)}
 .list ul{--per:64}
-.cap{grid-column:1/span 3;color:var(--ink-2)}
-.cap,.made{align-self:start}.cap{padding-top:.2em}
+.to{grid-column:1/span 3}
+.why{grid-column:4/-1}
 .made{grid-column:4/-1;container-type:inline-size;font-size:16px;line-height:1}
 .cells{display:flex;height:calc(64/var(--per)*1lh);flex-wrap:wrap;--w:calc(99.9cqw/var(--per));font-size:min(calc(var(--w)*1.5),30px);line-height:1.5;color:var(--ink-2)}
 .cells i{width:var(--w);height:1lh;font-style:normal;contain:strict}
@@ -54,20 +50,25 @@ main>.after,footer.after{background:var(--steel) 0 0/512px 512px,var(--bg)}
 .pulse{position:absolute;left:0;right:0;top:-2px;height:2px;overflow:clip;visibility:hidden}
 .pulse i{display:block;width:160px;height:2px;background:linear-gradient(90deg,transparent,var(--data) 85%,#e4f7ff)}
 .runs .pulse{visibility:visible}
-html:not(.js) :is(.cap,.made){display:none}
+@media(min-width:1024px){.made{margin-top:10px}}      /* level with the name */
+html:not(.js) .made{display:none}
 .after .to{font-weight:540;font-size:clamp(22px,1.95vw,46px);line-height:1.2;letter-spacing:-.01em;padding-block:9px}
 
-.aside{grid-column:1/span 3;margin-top:var(--s7)}
-.aside p+p{margin-top:var(--s4)}
-.ledger{grid-column:4/-1;margin-top:var(--s7);display:grid;grid-template-columns:subgrid}
-.ledger h3{grid-column:1/-1;margin:0 0 var(--s3);font-size:1em;font-weight:600}
-.ledger ul{grid-column:1/-1}
+/* privacy: the one exception and its proof first, then who is involved, the rest behind one control */
+.aside{grid-column:1/span 3;margin-top:var(--s8)}
+.proof{grid-column:4/-1;margin-top:var(--s8);color:var(--ink-2)}
+.ledger{grid-column:1/-1;margin-top:var(--s10);display:grid;grid-template-columns:subgrid}
+.ledger h3{grid-column:1/span 3;margin:0;padding-block:var(--s5);font-size:1em;line-height:inherit;font-weight:600}
+.ledger ul{grid-column:4/-1}
 .ledger li{display:grid;grid-template-columns:subgrid;padding-block:var(--s5)}
-.who{grid-column:1/span 5;padding-right:var(--s6)}
-.sees{grid-column:6/-1}
-.proof{grid-column:1/-1;margin-top:var(--s5);color:var(--ink-2)}
+.who{grid-column:1/span 5;font-weight:600}
+.when{grid-column:6/-1}
+details{grid-column:4/-1;margin-top:var(--s5)}
+summary{width:max-content;min-height:44px;padding-block:10px;cursor:pointer}
+summary:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+details p{max-width:62ch;margin-top:var(--s4)}
 /* the whole hash in one piece; as it is scrolled up, the first five come loose. --k: 0 together, 1 apart */
-.sha{--k:1;--gap:clamp(56px,7vw,150px);margin-top:var(--s5);display:grid;grid-template-columns:max-content 1fr;column-gap:var(--gap);row-gap:var(--s2);container-type:inline-size}
+.sha{--k:1;--gap:clamp(56px,7vw,150px);display:grid;grid-template-columns:max-content 1fr;column-gap:var(--gap);row-gap:var(--s2);container-type:inline-size}
 .hash{display:contents;font-size:inherit}
 .sha mark,.hash span{font:500 clamp(18px,1.62vw,40px)/1.2 "Martian Mono",monospace;font-stretch:87.5%;padding-block:.35em}
 .sha mark{color:var(--bg);background:var(--ink);padding-inline:.35em;transform:translateX(calc((1 - var(--k))*var(--gap)))}
@@ -76,7 +77,7 @@ html:not(.js) :is(.cap,.made){display:none}
 .goes{color:var(--ink);font-weight:600}
 
 /* the message: every cell is one byte wide, so letters and bytes stay together at any size */
-.opened{grid-column:1/-1;margin-top:var(--s7);container-type:inline-size;--per:26}
+.opened{grid-column:1/-1;margin-top:var(--s8);container-type:inline-size;--per:26}
 .line,.word{display:flex;flex-wrap:wrap}
 .word{max-width:100%}
 .cell{--w:calc(99.9cqw/var(--per));width:calc(min(var(--n),var(--per))*var(--w));padding-bottom:calc(var(--w)*.5)}
@@ -88,20 +89,17 @@ html:not(.js) :is(.cap,.made){display:none}
 .cell small{display:flex;flex-wrap:wrap;font:400 clamp(11px,calc(var(--w)*.25),20px)/1.5 "Martian Mono",monospace;font-stretch:75%;color:var(--ink-2)}
 .cell small i{width:var(--w);font-style:normal}
 .cell.now small{color:var(--data)}
-.seal{grid-column:1/span 3;margin-top:var(--s6)}
-.tag{display:grid;grid-template-columns:repeat(8,max-content);gap:0 .7em;margin-top:var(--s2);font-size:clamp(12px,.74vw,17px);font-stretch:75%;color:var(--ink-2)}
-.tag i{font-style:normal}
-.how{grid-column:4/span 4;margin-top:var(--s6)}
+.how{grid-column:1/span 5;margin-top:var(--s7)}
 /* the last step: one wide plate. The light of the opened message ends here */
-.next{grid-column:9/-1;margin-top:var(--s6);position:relative;display:grid;gap:var(--s2);align-self:start}
+.next{grid-column:9/-1;margin-top:var(--s7);position:relative;display:grid;gap:var(--s2);align-self:start}
 .after .next .main{height:clamp(68px,5.4vw,128px);justify-content:flex-start;padding-inline:var(--s5);font-size:clamp(22px,1.95vw,46px);font-weight:600;letter-spacing:-.01em}
 .opened{position:relative;padding-bottom:var(--s5);border-bottom:2px solid var(--cut);box-shadow:0 1px var(--edge-lit)}
 .opened::after{content:"";position:absolute;left:0;bottom:-2px;width:calc(66.9% + 2px);height:2px;opacity:0;background:linear-gradient(90deg,transparent,var(--data) 85%,#e4f7ff) calc(var(--go,0)*(100% + 200px) - 200px) 0/200px 2px no-repeat}
 .sent .opened::after{opacity:1}
 .next .or{justify-self:start;padding-block:10px}
-html:not(.js) :is(.opened,.seal,.how,[data-title]){display:none}
+html:not(.js) :is(.opened,.how,[data-title]){display:none}
 
-.foot{margin-top:var(--s10);padding-block:var(--s6) var(--s7);align-items:baseline;position:relative}
+.foot{margin-top:var(--s11);padding-block:var(--s7) var(--s8);align-items:baseline;position:relative}
 .foot::before{content:"";position:absolute;inset:0 calc(50% - 50vw) auto;height:3px;background:var(--cut);border-bottom:1px solid var(--edge-lit)}
 .foot .brand{justify-self:start}
 .foot p{grid-column:4/span 4}
@@ -110,26 +108,26 @@ html:not(.js) :is(.opened,.seal,.how,[data-title]){display:none}
 .foot nav a{display:inline-block;padding-block:10px}
 
 @media(max-width:1023px){
-  .after section{padding-top:var(--s9)}
-  .list li{row-gap:0;padding-block:var(--s2)}
-  .list li>:nth-child(1),.cap{grid-column:1/span 3}
-  .list li>:nth-child(2),.list li>:nth-child(3),.made{grid-column:4/-1}
+  .after section{padding-top:var(--s10)}
+  .after section+section{margin-top:var(--s10)}
   .list li,.list ul{--per:32}
-  .aside,.ledger,.how,.seal,.next,.foot .brand,.foot p,.foot nav{grid-column:1/-1}
-  .aside{margin-top:var(--s5)}
-  .who,.sees{grid-column:1/-1;padding:0}
-  .sees{margin-top:var(--s2)}
+  .aside,.proof,.ledger h3,.ledger ul,details,.how,.next,.foot .brand,.foot p,.foot nav{grid-column:1/-1}
+  .aside{margin-top:var(--s6)}
+  .proof{margin-top:var(--s7)}
+  .ledger{margin-top:var(--s9)}
+  .ledger h3{padding-top:0}
+  .who,.when{grid-column:1/-1}
+  .when{margin-top:var(--s1)}
   .opened{--per:20}
-  .seal,.how,.next{margin-top:var(--s5)}
-  .foot{margin-top:var(--s9);row-gap:var(--s2)}
+  .how,.next{margin-top:var(--s6)}
+  .foot{margin-top:var(--s10);row-gap:var(--s4)}
 }
 @media(max-width:639px){
   .opened{--per:14;margin-top:var(--s6)}
-  .list ul{margin-top:var(--s6)}
+  .list ul{margin-top:var(--s7)}
+  .to,.why,.list .made{grid-column:1/-1}
+  .list li{padding-block:var(--s5);row-gap:var(--s2)}
   .foot ul{column-gap:var(--s4)}
-  .list li>:nth-child(1),.list li>:nth-child(2),.list li>:nth-child(3),.list .cap,.list .made{grid-column:1/-1}
-  .list .cap{font-size:14px;margin-top:var(--s1)}
-  .list .made{margin-top:var(--s1)}
   /* phones: the five lift off upwards, there is no room beside the hash */
   .sha{--gap:36px;grid-template-columns:max-content 1fr;column-gap:var(--s3);row-gap:0}
   .sha mark{grid-row:1;transform:translateY(calc((1 - var(--k))*var(--gap)))}
