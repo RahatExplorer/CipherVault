@@ -8,23 +8,23 @@ const pair=n=>n.toString(16).padStart(2,'0');
 export function aesTool(root,{announce,wake}){
   const $=s=>root.querySelector(s),out=$('[data-out]'),say=$('[data-say]'),bTamper=$('[data-tamper]'),bOpen=$('[data-open]');
   let me=0,box=null,text='',letters=[],bad=null,open=false,act=null,want='';
-  const tell=(t,loud)=>{say.textContent=t;if(loud)announce(t);},LOCKED='Locked. The key is random and never leaves this tab.';
+  const tell=(t,loud)=>{say.textContent=t;if(loud)announce(t);},LOCKED='Locked';
   function show(){const h=hex(box.data);out.replaceChildren();if(bad)out.append(h.slice(0,bad.i*2),Object.assign(document.createElement('b'),{textContent:h.slice(bad.i*2,bad.i*2+2)}),h.slice(bad.i*2+2));else out.textContent=h;
-    bTamper.textContent=bad?'Undo the change':'Tamper with one byte';bOpen.textContent=open?'Lock it again':'Open the lock';}
+    bTamper.textContent=bad?'Undo':'Change one byte';bOpen.textContent=open?'Lock it':'Open it';}
   async function set(t,quiet){
     if(t===want&&quiet)return;want=t;const id=++me,b=await lock(t);if(id!==me)return;      // only the newest result is ever shown
     const l=split(t),d=text?difference(letters,l):null;box=b;text=t;letters=l;bad=null;open=false;show();
     if(act){if(!act.waiting)tell('');act.set({text:t,letters:l,hex:hex(b.data),at:d?.at,one:!!d?.one},act.clock?.()??0);wake();}else tell(LOCKED,!quiet);}
   bTamper.addEventListener('click',()=>{if(!box)return;++me;
-    if(bad){box.data[bad.i]=bad.was;const i=bad.i;bad=null;show();tell(`Byte ${i+1} is back as it was.`,true);act?.undo(hex(box.data));}
+    if(bad){box.data[bad.i]=bad.was;const i=bad.i;bad=null;show();tell(`Byte ${i+1} is back`,true);act?.undo(hex(box.data));}
     else{const i=4+crypto.getRandomValues(new Uint8Array(1))[0]%12,was=box.data[i];let x=0;while(!x)x=crypto.getRandomValues(new Uint8Array(1))[0];box.data[i]=was^x;bad={i,was};open=false;show();
-      tell(`Byte ${i+1} changed from ${pair(was)} to ${pair(box.data[i])}. Now try to open it.`,true);act?.tamper(i,hex(box.data));}wake();});
+      tell(`Byte ${i+1}: ${pair(was)} is now ${pair(box.data[i])}`,true);act?.tamper(i,hex(box.data));}wake();});
   bOpen.addEventListener('click',async()=>{if(!box)return;
     if(open){const t=text;want='';set(t,false);return;}
     const id=++me,plain=await unlock(box);if(id!==me)return;                              // the real decryption decides
-    const done=()=>{if(id!==me)return;if(plain===null)tell('Refused. The bytes no longer match their seal, so AES-GCM gives back nothing.',true);else{open=true;show();tell(`Opened. It says: ${plain}`,true);}};
+    const done=()=>{if(id!==me)return;if(plain===null)tell('Refused. A byte was changed',true);else{open=true;show();tell(`Opened: ${plain}`,true);}};
     if(act){tell('');act.turn(plain!==null,done);wake();}else done();});
-  return{set,get text(){return text;},attach(a,clock){act=a;if(!a)return;a.clock=clock;a.on('locked',()=>tell(LOCKED));if(box)a.set({text,letters,hex:hex(box.data)},0);tell('');},detach(){act=null;if(box)tell(open?`Opened. It says: ${text}`:LOCKED);}};
+  return{set,get text(){return text;},attach(a,clock){act=a;if(!a)return;a.clock=clock;a.on('locked',()=>tell(LOCKED));if(box)a.set({text,letters,hex:hex(box.data)},0);tell('');},detach(){act=null;if(box)tell(open?`Opened: ${text}`:LOCKED);}};
 }
 
 /* Ciphers: a slider for keys and screen readers, the dial itself for mouse and finger. Both set the same number */
@@ -47,17 +47,17 @@ export function ciphersTool(root,{announce,wake,screen,grab}){
 export function rsaTool(root,{announce,wake}){
   const $=s=>root.querySelector(s),out=$('[data-out]'),say=$('[data-say]'),bWrong=$('[data-wrong]'),bRight=$('[data-right]');
   let me=0,box=null,text='',want='',open=false,act=null,awake=false;
-  const tell=(t,loud)=>{say.textContent=t;if(loud)announce(t);},LOCKED='Locked. The public key can lock, but it cannot open.';
-  const show=()=>{const c=b64(box);out.textContent=c.slice(0,72)+'…';bRight.textContent=open?'Lock it again':'Use the private key';};
+  const tell=(t,loud)=>{say.textContent=t;if(loud)announce(t);},LOCKED='Locked';
+  const show=()=>{const c=b64(box);out.textContent=c.slice(0,72)+'…';bRight.textContent=open?'Lock it':'Right key';};
   async function make(loud){awake=true;const id=++me,t=want;if(!box)out.textContent='Making the keys';const b=await rsaLock(t);if(id!==me)return;box=b;text=t;open=false;show();
     if(act){if(!act.waiting)tell('');act.set({text:t,letters:split(t),code:b64(b)},act.clock());wake();}else tell(LOCKED,loud);makeKeys();}
   const begin=()=>{if(!awake)make(false);};
   async function use(right){if(!box)return;if(right&&open){make(true);return;}
     const id=++me;const plain=await rsaOpen(box,right);if(id!==me)return;open=false;show();                    // the real decryption decides
-    const done=()=>{if(id!==me)return;if(plain===null)tell('Refused. This key belongs to another pair, so nothing comes back.',true);else{open=true;show();tell(`Opened. It says: ${plain}`,true);}};
+    const done=()=>{if(id!==me)return;if(plain===null)tell('Refused. Not its partner',true);else{open=true;show();tell(`Opened: ${plain}`,true);}};
     if(act){tell('');act.turn(right,plain!==null,done);wake();}else done();}
   bWrong.addEventListener('click',()=>use(false));bRight.addEventListener('click',()=>use(true));root.addEventListener('focusin',begin);
-  return{set(t,quiet){if(t===want)return;want=t;if(awake)make(!quiet);},begin,attach(a,clock){act=a;if(!a)return;a.clock=clock;a.on('locked',()=>tell(LOCKED));if(box){a.set({text,letters:split(text),code:b64(box)},0);tell('');}},detach(){act=null;if(box)tell(open?`Opened. It says: ${text}`:LOCKED);}};
+  return{set(t,quiet){if(t===want)return;want=t;if(awake)make(!quiet);},begin,attach(a,clock){act=a;if(!a)return;a.clock=clock;a.on('locked',()=>tell(LOCKED));if(box){a.set({text,letters:split(text),code:b64(box)},0);tell('');}},detach(){act=null;if(box)tell(open?`Opened: ${text}`:LOCKED);}};
 }
 
 /* Encoder: which bits belong to which letter, and in which characters they end up */

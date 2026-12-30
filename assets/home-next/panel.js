@@ -23,6 +23,6 @@ export function makePanel(){
       shown=job;for(let i=0;i<64;i++){const c=cells[i],v=job.hex[i];if(c.textContent!==v)c.textContent=v;c.className=landed&&job.marks?.[i]?'on':'';}
       say.textContent=landed?this.words(job):'';},
     hide(on){for(const c of cells)c.className=on?'wait':'';if(on)say.textContent='';},
-    words(job){return job.bits===null||job.bits===undefined?'Change one letter and see what happens':job.bits===0?'Same message, same fingerprint':job.one?`One letter changed: ${job.bits} of 256 bits are different`:`Message changed: ${job.bits} of 256 bits are different`;},
+    words(job){return job.bits===null||job.bits===undefined?'':job.bits===0?'Same fingerprint':`${job.bits} of 256 bits changed`;},
     get shown(){return shown;}};
 }
