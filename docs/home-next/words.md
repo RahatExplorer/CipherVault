@@ -10,7 +10,7 @@ not counted. The sample message in the fields is counted: it stands there six ti
 | Phone, moving | 678 | 302 |
 | Phone, still | 667 | 293 |
 
-The text behind "Details" (86 words) is not in the count, because it is closed until someone opens it.
+The text behind "Details" (82 words) is not in the count, because it is closed until someone opens it.
 
 ## Every text
 
@@ -123,7 +123,7 @@ Number of words before and after. "Hidden" means removed from sight and kept for
 No text was made smaller, and nothing was added to fill the room.
 
 - Between two sections on a wide screen there are now 384 px, before 256. On phones 256, before 224.
-- Each tool row has its result on one line and the link under it.
+- Each tool row has its result first and the link under it.
 - Beside the machines the name, field, result and button stand 24 to 48 px apart on screens at least 800 px high.
 - On phones the one sentence now also fits on short screens, from which it had been taken away.
 
