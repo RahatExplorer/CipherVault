@@ -22,6 +22,11 @@ are only the things a visitor needs to go on: where to go, and what happens to t
 - **A link to the source code.** No page links to it today. That is the owner's choice.
 - **Pictures.** The chamber was the picture.
 
+## What the pictures on the still page may show
+
+Only machines and fixed labels such as SHA-256. No message, result, password or shift: those change with what
+the visitor types, and a picture cannot. The text beside each picture shows the real result.
+
 ## The facts behind section 3
 
 Checked in the code, and by recording every request each page makes.
@@ -69,7 +74,7 @@ maker, not by visitors, so read the scores as a way to find the weakest part.
 
 After the vault the page was plain text on a flat ground. The order and the grid stayed; this was added:
 
-- **Steel.** One small picture (14 KB) repeated, with thin cut seams between the sections and rows.
+- **Steel.** One small picture (12 KB) repeated, with thin cut seams between the sections and rows.
 - **Live rows.** Each row shows what its tool makes of the visitor's own message. Only Passwords ignores it, and says so.
 - **Privacy.** The five characters that are sent come loose from the hash as the page is scrolled.
 - **Ending.** Steel bolts lift off the letters. When the last one is open, a light runs to "Open the toolkit".
@@ -99,7 +104,7 @@ was typed. Not yet tried on a real phone.
 | Finding | Where | Result |
 |---|---|---|
 | "Only the marked part is sent" could not be understood without seeing the mark | Privacy | Fixed: the sentence says which part |
-| With forced wide letter spacing at 320 px the page scrolls 70 px sideways (1.4.12) | Chamber, still version. There before this work | Open: the chamber was not to be changed |
+| With forced wide letter spacing at 320 px the page scrolls 70 px sideways (1.4.12) | Chamber, still version. There before this work | Fixed: buttons and hash groups go to a new line |
 
 Passed below the chamber: lowest text contrast 8.4:1, targets at least 44 px high (the Breach Check link inside
 a sentence is exempt), all 20 links in order by keyboard and never under the top bar, 200% and 400% zoom,
