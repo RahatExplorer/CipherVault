@@ -33,19 +33,19 @@
     <section class="grid hero" aria-labelledby="title">
       <div class="copy">
         <div class="intro">
-          <h1 id="title">Open up cryptography and see how it works</h1>
-          <p class="lead">Six working tools for hashing, encryption, keys and passwords. Start here: whatever you type is encrypted as you type it.</p>
+          <h1 id="title">See how cryptography works</h1>
+          <p class="lead">Six tools that run in your browser</p>
         </div>
         <form class="send" novalidate>
           <label for="msg">Type a short message</label>
           <input id="msg" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" aria-describedby="note" placeholder="Meet me at the north gate at nine, bring the key">
           <p class="hex" aria-hidden="true"></p>
-          <p class="note" id="note">Encrypted in this tab with AES-256-GCM. Nothing you type is stored or sent.</p>
+          <p class="note" id="note">Encrypted in this tab. Never sent or stored.</p>
         </form>
-        <div class="actions"><a class="btn main" href="toolkit.html">Open the toolkit</a><a class="btn quiet" href="learn.html">Learn the concepts</a></div>
+        <div class="actions"><a class="btn main" href="toolkit.html">Open the toolkit</a></div>
       </div>
       <div class="focus" data-focus></div>
-      <p class="hint">Scroll to unlock the vault, or <a href="#tools">skip to the tools</a></p>
+      <p class="hint">Scroll to unlock, or <a href="#tools">skip<span class="sr"> to the tools</span></a></p>
     </section>
     <section class="grid chamber" id="chamber" aria-labelledby="six">
       <h2 class="sr" id="six">Inside the vault</h2>
@@ -55,58 +55,58 @@
       <div class="knob" aria-hidden="true"></div>
       <article class="tool" id="hashing" aria-labelledby="t-hashing" tabindex="-1">
         <h3 id="t-hashing">Hashing</h3>
-        <p class="what">Crushes any message into 64 characters that cannot be turned back</p>
-        <form class="field" novalidate><label for="m-hashing">Your message. Change one letter</label><input id="m-hashing" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key" data-msg></form>
-        <dl><div><dt>Its SHA-256 fingerprint</dt><dd class="result mono" data-print></dd></div></dl>
+        <p class="what">Change one letter, get a new fingerprint</p>
+        <form class="field" novalidate><label class="sr" for="m-hashing">Your message</label><input id="m-hashing" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key" data-msg></form>
+        <dl><div><dt class="sr">Its SHA-256 fingerprint</dt><dd class="result mono" data-print></dd></div></dl>
         <div class="act"><p class="say" data-say></p></div>
         <a class="btn main" href="toolkit.html#hashing" aria-label="Open tool: Hashing">Open tool</a>
         <img class="shot" src="assets/home-next/stills/hashing.jpg" alt="" width="1280" height="800" loading="lazy">
       </article>
       <article class="tool" id="encoder" aria-labelledby="t-encoder" tabindex="-1">
         <h3 id="t-encoder">Encoder</h3>
-        <p class="what">Cuts the same bits into new groups and writes them as Base64</p>
-        <form class="field" novalidate><label for="m-encoder">Your message</label><input id="m-encoder" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key" data-msg></form>
-        <dl><div><dt>In Base64</dt><dd class="result mono wrap" data-out></dd></div></dl>
-        <div class="act"><label class="turn">Point at a letter, or slide to one<input type="range" min="0" max="47" value="0"></label><p class="pair"><span class="mono bits" data-bits></span> <span class="say" data-say></span></p></div>
+        <p class="what">The same bits, regrouped into Base64</p>
+        <form class="field" novalidate><label class="sr" for="m-encoder">Your message</label><input id="m-encoder" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key" data-msg></form>
+        <dl><div><dt class="sr">In Base64</dt><dd class="result mono wrap" data-out></dd></div></dl>
+        <div class="act"><label class="turn"><span class="sr">Choose a letter</span><input type="range" min="0" max="47" value="0"></label><p class="say" data-say></p><p class="sr" data-bits></p></div>
         <a class="btn main" href="toolkit.html#encoder" aria-label="Open tool: Encoder">Open tool</a>
         <img class="shot" src="assets/home-next/stills/encoder.jpg" alt="" width="1280" height="800" loading="lazy">
       </article>
       <article class="tool" id="aes" aria-labelledby="t-aes" tabindex="-1">
         <h3 id="t-aes">AES Vault</h3>
-        <p class="what">Locks the message so that only its key can open it</p>
-        <form class="field" novalidate><label for="m-aes">Your message</label><input id="m-aes" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key" data-msg></form>
-        <dl><div><dt>Locked with AES-256-GCM</dt><dd class="result mono wrap" data-out></dd></div></dl>
-        <div class="act"><div class="row"><button class="btn quiet" type="button" data-tamper>Tamper with one byte</button><button class="btn quiet" type="button" data-open>Open the lock</button></div><p class="say" data-say></p></div>
+        <p class="what">Only the right key opens it</p>
+        <form class="field" novalidate><label class="sr" for="m-aes">Your message</label><input id="m-aes" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key" data-msg></form>
+        <dl><div><dt class="sr">Locked with AES-256-GCM</dt><dd class="result mono wrap" data-out></dd></div></dl>
+        <div class="act"><div class="row"><button class="btn quiet" type="button" data-tamper>Change one byte</button><button class="btn quiet" type="button" data-open>Open it</button></div><p class="say" data-say></p></div>
         <a class="btn main" href="toolkit.html#aes" aria-label="Open tool: AES Vault">Open tool</a>
         <img class="shot" src="assets/home-next/stills/aes.jpg" alt="" width="1280" height="800" loading="lazy">
       </article>
       <article class="tool" id="ciphers" aria-labelledby="t-ciphers" tabindex="-1">
         <h3 id="t-ciphers">Ciphers</h3>
-        <p class="what">Turns the dial to swap every letter for one further along the alphabet</p>
-        <form class="field" novalidate><label for="m-ciphers">Your message</label><input id="m-ciphers" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key" data-msg></form>
+        <p class="what">Turn the dial to shift every letter</p>
+        <form class="field" novalidate><label class="sr" for="m-ciphers">Your message</label><input id="m-ciphers" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key" data-msg></form>
         <dl><div><dt>Shifted by <span data-n>3</span></dt><dd class="big" data-out></dd></div></dl>
-        <div class="act"><label class="turn">Turn the dial<input type="range" min="0" max="25" value="3"></label><p class="say">There are only 25 shifts, so anyone can try them all</p></div>
+        <div class="act"><label class="turn"><span class="sr">Turn the dial</span><input type="range" min="0" max="25" value="3"></label></div>
         <a class="btn main" href="toolkit.html#ciphers" aria-label="Open tool: Ciphers">Open tool</a>
         <img class="shot" src="assets/home-next/stills/ciphers.jpg" alt="" width="1280" height="800" loading="lazy">
       </article>
       <article class="tool" id="passwords" aria-labelledby="t-passwords" tabindex="-1">
         <h3 id="t-passwords">Passwords</h3>
-        <p class="what">Ignores your message and spins up a random password</p>
-        <dl><div><dt>New password</dt><dd class="mono code" data-out></dd></div></dl>
-        <div class="act"><button class="btn quiet" type="button" data-pull>Pull the lever</button><p class="say">12 random characters from a set of 64. That is 72 bits, and nobody else has seen them</p></div>
+        <p class="what">Twelve random characters, new with every pull</p>
+        <dl><div><dt class="sr">New password</dt><dd class="mono code" data-out></dd></div></dl>
+        <div class="act"><button class="btn quiet" type="button" data-pull>Pull the lever</button></div>
         <a class="btn main" href="toolkit.html#passwords" aria-label="Open tool: Passwords">Open tool</a>
         <img class="shot" src="assets/home-next/stills/passwords.jpg" alt="" width="1280" height="800" loading="lazy">
       </article>
       <article class="tool" id="rsa" aria-labelledby="t-rsa" tabindex="-1">
         <h3 id="t-rsa">RSA Keys</h3>
-        <p class="what">One key locks the message, and only its partner opens it</p>
-        <form class="field" novalidate><label for="m-rsa">Your message</label><input id="m-rsa" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key" data-msg></form>
-        <dl><div><dt>Locked with the public key, shown in part</dt><dd class="result mono wrap" data-out></dd></div></dl>
-        <div class="act"><div class="row"><button class="btn quiet" type="button" data-wrong>Try a wrong key</button><button class="btn quiet" type="button" data-right>Use the private key</button></div><p class="say" data-say></p></div>
+        <p class="what">One key locks, only its partner opens</p>
+        <form class="field" novalidate><label class="sr" for="m-rsa">Your message</label><input id="m-rsa" type="text" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" enterkeyhint="done" placeholder="Meet me at the north gate at nine, bring the key" data-msg></form>
+        <dl><div><dt class="sr">Locked with the public key, shown in part</dt><dd class="result mono wrap" data-out></dd></div></dl>
+        <div class="act"><div class="row"><button class="btn quiet" type="button" data-wrong>Wrong key</button><button class="btn quiet" type="button" data-right>Right key</button></div><p class="say" data-say></p></div>
         <a class="btn main" href="toolkit.html#rsa" aria-label="Open tool: RSA Keys">Open tool</a>
         <img class="shot" src="assets/home-next/stills/rsa.jpg" alt="" width="1280" height="800" loading="lazy">
       </article>
-      <nav class="pick" aria-label="Tools in the vault"><ul><li><a href="#hashing">Hashing</a></li><li><a href="#encoder">Encoder</a></li><li><a href="#aes">AES Vault</a></li><li><a href="#ciphers">Ciphers</a></li><li><a href="#passwords">Passwords</a></li><li><a href="#rsa">RSA Keys</a></li><li class="past"><a href="#tools">Skip the chamber</a></li></ul><i class="needle" aria-hidden="true"></i></nav>
+      <nav class="pick" aria-label="Tools in the vault"><ul><li><a href="#hashing">Hashing</a></li><li><a href="#encoder">Encoder</a></li><li><a href="#aes">AES Vault</a></li><li><a href="#ciphers">Ciphers</a></li><li><a href="#passwords">Passwords</a></li><li><a href="#rsa">RSA Keys</a></li><li class="past"><a href="#tools">Skip<span class="sr"> the chamber</span></a></li></ul><i class="needle" aria-hidden="true"></i></nav>
     </section>
   </div>
 </div>

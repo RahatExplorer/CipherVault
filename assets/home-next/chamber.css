@@ -32,7 +32,6 @@
 .act .row .btn{flex:0 0 auto;padding:0 var(--s3);white-space:nowrap}
 .say{font-size:clamp(15px,.82vw,21px);line-height:1.5}
 .row+.say,.btn+.say{margin-top:var(--s3)}
-.bits{color:var(--ink-2)}
 .turn input{display:block;width:100%;height:44px;margin:0;accent-color:var(--ink)}
 .tool .btn{height:clamp(44px,2.1vw,56px);font:inherit;font-weight:500;font-size:clamp(15px,.82vw,21px);cursor:pointer}
 .tool .quiet{color:var(--ink);padding:0 var(--s4)}
@@ -53,11 +52,11 @@
   .tool h3{font-size:30px}
   .tool .what,.tool .field,.tool dl,.act{grid-column:1/-1}
   .tool .what{font-size:15px;line-height:20px;margin-top:var(--s2)}
-  .tool .field{margin-top:var(--s2)}.tool .field input{padding:0 8px;letter-spacing:-.015em}.tool .field label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .tool dl{margin-top:var(--s2)}.tool dt{font-size:13px;line-height:18px}.tool dd{margin:0}
+  .tool .field{margin-top:var(--s4)}.tool .field input{padding:0 8px;letter-spacing:-.015em}
+  .tool dl{margin-top:var(--s4)}.tool dt{font-size:13px;line-height:18px}.tool dd{margin:0}
   .tool .result{font-size:13px;line-height:20px;grid-template-columns:repeat(4,max-content);justify-content:space-between;column-gap:0}
   .tool .wrap{display:block;font-size:12px}
-  .act{margin-top:var(--s2)}.say{font-size:14px;line-height:20px}
+  .act{margin-top:var(--s3)}.say{font-size:14px;line-height:20px}
   .tool .btn.main{grid-area:1/2;margin:0;padding:0 var(--s4)}
   .pick{grid-row:3;z-index:1;margin:var(--s2) calc(-1*var(--margin)) var(--s2)}
   .pick ul{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 var(--margin);gap:var(--s5);border:0;scroll-snap-type:x proximity}
@@ -90,7 +89,7 @@ html:not(.live):not(:has(.room)) .sound{display:none}                /* nothing 
 .needle{display:none}
 .live .pick{position:relative}
 .live .pick ul{grid-template-columns:repeat(6,1fr) auto}
-.live .pick .past a{color:var(--ink-2);padding:0}
+.live .pick .past a{color:var(--ink-2);padding:0;min-width:44px}
 .live .pick a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 @media(min-width:1024px){
   .live .needle{display:block;position:absolute;left:0;top:0;height:2px;width:100px;background:var(--ink);transform-origin:0 0}
@@ -100,6 +99,16 @@ html:not(.live):not(:has(.room)) .sound{display:none}                /* nothing 
 @media(max-width:399px){.brand{font-size:16px;font-stretch:110%}.bar nav{gap:12px}}
 @media(max-width:350px){.bar{--margin:16px}.bar nav{gap:var(--s2)}.brand{font-size:15px;font-stretch:100%}}
 
+/* clear of the press and of the left key */
+@media(min-width:1024px){#hashing .what{max-width:14em}}
+@media(min-width:1024px) and (max-width:1099px){.live #rsa dd{max-width:92%}}
+/* the words stand well apart where the screen is high enough */
+@media(min-width:1024px) and (min-height:800px){
+  .tool .what{margin-top:var(--s5)}
+  .tool .field{margin-top:var(--s7)}
+  .tool dl,.act{margin-top:var(--s6)}
+  .tool .btn.main{margin-top:var(--s7)}
+}
 /* low laptop screens: where two buttons need two lines the parts stand closer, so the heading keeps clear of the top bar */
 @media(min-width:1024px) and (max-width:1365px) and (max-height:799px){
   .live .tool:has(.row) .field,.live .tool:has(.row) dl{margin-top:var(--s3)}
@@ -120,7 +129,7 @@ html:not(.live) .chamber:has(.shot) .pick{display:none}     /* the full list fol
 @media(max-width:1023px){
   html:not(.live) .chamber:has(.shot) .tool>*,html:not(.live) .chamber:has(.shot) .tool>.shot{grid-column:1/-1;grid-row:auto}
   html:not(.live) .chamber:has(.shot) .tool>.shot{order:-1;margin-bottom:var(--s4)}
-  html:not(.live) .chamber:has(.shot) .tool .btn.main{grid-area:auto/1/auto/-1;margin-top:var(--s4)}
+  html:not(.live) .chamber:has(.shot) .tool .btn.main{grid-area:auto/1/auto/-1;margin-top:var(--s5)}
 }
 /* the RSA result comes a few seconds late: its room is there from the start, so the button under it never moves away from a click */
 html:not(.live) #rsa dd{min-height:2lh}
@@ -144,8 +153,6 @@ html:not(.js) .chamber:has(.shot) :is(.field,dl,.act){display:none}
 .tool .big{overflow-wrap:anywhere;min-height:2.8em}
 @media(max-width:1023px){.tool .turn{font-size:13px;line-height:18px}.tool .turn input{height:44px}.tool .big{font-size:17px;line-height:22px;min-height:44px}}
 .act .say{text-wrap:balance}
-.pair{display:grid;gap:2px;margin-top:var(--s2)}
-.pair .bits{color:var(--data)}
 .tool .code{font-size:clamp(22px,1.7vw,40px);line-height:1.4;letter-spacing:0}
 /* the ball on the lever at Passwords */
 .knob{display:none;position:absolute;left:0;top:0;width:88px;height:88px;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -163,7 +170,7 @@ html:not(.js) .chamber:has(.shot) :is(.field,dl,.act){display:none}
   .live .chamber{grid-template-rows:auto minmax(0,1fr) auto auto}
   .live .front,.live .grab{grid-row:2;grid-column:1/-1;height:auto;align-self:stretch;margin:0}
   .live .tool{position:relative;grid-row:3;align-self:end}
-  .live .pick{grid-row:4;margin-block:var(--s1) var(--s2)}
+  .live .pick{grid-row:4;margin-block:var(--s3) var(--s2)}
   .live .pick ul{position:relative}
   .live .said{display:block;grid-row:1;grid-column:1/-1;height:48px;overflow:hidden;font-weight:600;font-size:18px;line-height:24px;font-stretch:110%;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:var(--ink);opacity:0;will-change:opacity;transition:opacity .24s linear}
   .live .said.show{opacity:1;pointer-events:none}
@@ -180,13 +187,11 @@ html:not(.js) .chamber:has(.shot) :is(.field,dl,.act){display:none}
   .live .chamber.lit::before,.live .chamber.lit::after{opacity:1}
   .live .tool .wrap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:18px}
 }
-/* short phones: the sentence and the small captions give way to the machine */
+/* short phones: the words stand closer, and on the shortest the sentence gives way to the machine */
 @media(max-width:1023px){
-  .live.low700 .tool .what,.live.low700 #ciphers .say,.live.low700 #passwords .say{display:none}
+  .live.low600 .tool .what{display:none}
   .live.low700 .tool h3{font-size:26px}
   .live.low700 .tool :is(.field,dl,.act){margin-top:var(--s1)}
   .live.low700 .tool .wrap{-webkit-line-clamp:2}
-  .live.low700 .turn{font-size:0;line-height:0}
-  .live.low700 .pair{margin-top:0;grid-template-columns:auto 1fr;column-gap:var(--s3);align-items:baseline}
   .live.low700 .act .row+.say{margin-top:var(--s1);min-height:40px}
 }

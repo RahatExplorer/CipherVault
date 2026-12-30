@@ -40,9 +40,10 @@ html:not(.live) .bar::before{display:none}
 .copy{grid-column:1/span 6;grid-row:1;align-self:center;display:grid;grid-template-columns:subgrid;z-index:1}
 .intro{grid-column:1/-1}
 h1{font-size:clamp(30px,4.1vw,60px);line-height:1.06;font-weight:560;font-stretch:125%;letter-spacing:-.02em;text-wrap:balance}
+@media(min-width:1024px){.hero h1{max-width:9.5em}}    /* clear of the door */
 h2{font-size:clamp(22px,2.8vw,40px);line-height:1.1;font-weight:540;font-stretch:125%;letter-spacing:-.01em}
 .lead{color:var(--ink-2);font-size:18px;line-height:28px;margin-top:var(--s5);max-width:32em}
-.send{grid-column:1/span 5;margin-top:var(--s6);position:relative}
+.send{grid-column:1/span 5;margin-top:var(--s7);position:relative}
 .send label{display:block;font-weight:500;margin-bottom:var(--s2)}
 .send input{display:block;width:100%;height:56px;padding:0 var(--s4);font:inherit;font-size:17px;color:var(--ink);background:#0a0e10;border:1px solid var(--edge);border-radius:var(--r)}
 .send input::placeholder{color:var(--ink-2);opacity:1}
@@ -51,7 +52,7 @@ h2{font-size:clamp(22px,2.8vw,40px);line-height:1.1;font-weight:540;font-stretch
 .hex{font:400 11px/18px "Martian Mono",monospace;font-stretch:75%;color:var(--ink-2);display:grid;grid-template-columns:repeat(32,1fr);margin-top:var(--s3);height:36px;overflow:hidden}
 .hex i{font-style:normal;transition:color .9s var(--ease)}
 .hex i.on{color:var(--data);transition:none}
-.note{font-size:14px;line-height:20px;color:var(--ink-2);margin-top:var(--s2)}
+.note{font-size:14px;line-height:20px;color:var(--ink-2);margin-top:var(--s3)}
 .actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--s4);margin-top:var(--s6)}
 .btn{display:inline-flex;border:1px solid transparent;align-items:center;height:var(--control);padding:0 var(--s5);border-radius:var(--r);font-weight:500;transition:background-color .16s var(--ease),transform .16s var(--ease)}
 .btn:active{transform:scale(.98)}
