@@ -115,3 +115,9 @@ Checked with axe and scripts, not with a real screen reader.
 
 When a phone is too slow, the page drops to its still form at the same place. The longer page broke that:
 the place was measured after the page had shrunk. It is now measured before, and also kept below the chamber.
+
+## Fewer words
+
+Later the page was cut to under half its words, see `words.md`. What changed here: the tool rows lost their descriptions and captions,
+the hash with its five loose characters now comes first under Privacy, what each service sees went behind "Details", and the 16 bytes
+of the seal are no longer shown. They are still checked when the message is opened.
