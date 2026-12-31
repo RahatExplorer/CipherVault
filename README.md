@@ -53,9 +53,12 @@ assets/
   orbital.js        # Tool explorer (index.html)
   tilt-cards.js     # Cards (index.html, learn.html)
   home-next/        # Scripts, styles, fonts and stills of the new home page
+  toolkit-next/     # Scripts and styles of the new toolkit
   vendor/           # Three.js 0.188.0
 home-next.html      # New home page, in progress (3D)
+toolkit-next.html   # New toolkit, in progress (AES Vault only)
 chamber-still.html  # Its six machines as stills, for review
+docs/toolkit-next/  # Its plan, review and pictures of every state
 docs/home-next/     # Design notes, scores and measurements
 tests/              # Browser checks; .vercelignore keeps them off the site
 og-image.png        # 1200×630 social share card
