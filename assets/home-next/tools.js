@@ -6,10 +6,12 @@ import {difference} from './panel.js';
 const pair=n=>n.toString(16).padStart(2,'0');
 
 export function aesTool(root,{announce,wake}){
-  const $=s=>root.querySelector(s),out=$('[data-out]'),say=$('[data-say]'),bTamper=$('[data-tamper]'),bOpen=$('[data-open]');
+  const $=s=>root.querySelector(s),out=$('[data-out]'),say=$('[data-say]'),bTamper=$('[data-tamper]'),bOpen=$('[data-open]'),shot=$('.shot');
   let me=0,box=null,text='',letters=[],bad=null,open=false,act=null,want='';
   const tell=(t,loud)=>{say.textContent=t;if(loud)announce(t);},LOCKED='Locked';
-  function show(){const h=hex(box.data);out.replaceChildren();if(bad)out.append(h.slice(0,bad.i*2),Object.assign(document.createElement('b'),{textContent:h.slice(bad.i*2,bad.i*2+2)}),h.slice(bad.i*2+2));else out.textContent=h;
+  /* without 3D the picture shows the lock as it is. The new one is loaded first, so there is never a gap */
+  const picture=async()=>{if(act||!shot)return;const src=`assets/home-next/stills/aes${open?'-open':''}.jpg`;if(shot.getAttribute('src')===src)return;const i=new Image(),was=open;i.src=src;try{await i.decode();}catch{return;}if(!act&&open===was)shot.src=src;};
+  function show(){picture();const h=hex(box.data);out.replaceChildren();if(bad)out.append(h.slice(0,bad.i*2),Object.assign(document.createElement('b'),{textContent:h.slice(bad.i*2,bad.i*2+2)}),h.slice(bad.i*2+2));else out.textContent=h;
     bTamper.textContent=bad?'Undo':'Change one byte';bOpen.textContent=open?'Lock it':'Open it';}
   async function set(t,quiet){
     if(t===want&&quiet)return;want=t;const id=++me,b=await lock(t);if(id!==me)return;      // only the newest result is ever shown
@@ -24,7 +26,7 @@ export function aesTool(root,{announce,wake}){
     const id=++me,plain=await unlock(box);if(id!==me)return;                              // the real decryption decides
     const done=()=>{if(id!==me)return;if(plain===null)tell('Refused. A byte was changed',true);else{open=true;show();tell(`Opened: ${plain}`,true);}};
     if(act){tell('');act.turn(plain!==null,done);wake();}else done();});
-  return{set,get text(){return text;},attach(a,clock){act=a;if(!a)return;a.clock=clock;a.on('locked',()=>tell(LOCKED));if(box)a.set({text,letters,hex:hex(box.data)},0);tell('');},detach(){act=null;if(box)tell(open?`Opened: ${text}`:LOCKED);}};
+  return{set,get text(){return text;},attach(a,clock){act=a;if(!a)return;a.clock=clock;a.on('locked',()=>tell(LOCKED));if(box)a.set({text,letters,hex:hex(box.data)},0);tell('');},detach(){act=null;picture();if(box)tell(open?`Opened: ${text}`:LOCKED);}};
 }
 
 /* Ciphers: a slider for keys and screen readers, the dial itself for mouse and finger. Both set the same number */
