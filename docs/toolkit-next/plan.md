@@ -45,8 +45,10 @@ Below 1024 px there is one column in the same order: names, tool, options, input
 ## Switching
 
 Each name is a normal link with its own address: `#hashing`, `#encoder`, `#aes`, `#ciphers`, `#passwords`, `#rsa`, `#breach`, the
-same as in the old toolkit. Back and Forward work, and Tab and Enter are all the keyboard needs. While only AES Vault is built, the other
-names are plain text, and one line leads to the old toolkit. An address such as `#hashing` makes that line lead to that tool.
+same as in the old toolkit. Back and Forward work, and Tab and Enter are all the keyboard needs. After a change the focus is on the
+tool, so its name is read out and Tab goes to its first control. Each tool keeps its own text while the page is open; no text goes from
+one to another, into the address or into storage. Without an address Hashing opens, as before. RSA Keys and Breach Check are not
+built: their names are plain text, and one line leads to the old toolkit.
 
 ## AES Vault
 
@@ -82,3 +84,79 @@ Decisions:
 
 The result is on the page before the movement starts. Changing the mode or the text moves nothing: the shackle is simply where it belongs.
 With reduced motion it always is. No light except on the seam while the browser is working.
+
+## The four tools without a lock: what the old toolkit has
+
+Everything here is kept. "Now" says where it is, or what is different.
+
+| Hashing | Now |
+|---|---|
+| MD5, SHA-1, SHA-256, SHA-384, SHA-512 of the text, all at once, while typing | The same five. SHA-1 and MD5 stand last, under "Not safe for security" |
+| Copy for each hash | Copy in each row |
+| Size in bytes | On the plate |
+| Hash of an empty text | Shown from the start |
+| Line: SHA from Web Crypto, MD5 from a small script | Under the field. **Question: is it worth keeping?** |
+
+| Encoder | Now |
+|---|---|
+| Base64, Hex, URL, Binary | Format, one row |
+| Encode while typing; Decode by button | Encode or Decode is chosen first, both follow the typing. The text stays when the choice changes |
+| Swap: result and text change places | Swap also turns the direction round, so pressing it twice gives the start back |
+| Copy | On the plate |
+
+| Ciphers | Now |
+|---|---|
+| Caesar, ROT13, Atbash, Vigenère, XOR with hex | The same list |
+| Encode and Decode | The same |
+| Shift (any whole number), keyword, key; hidden where none is needed; start values 3, LEMON, secret | The same. Each cipher keeps its own key |
+| Follows the typing; "Transform" button | Follows the typing, no button |
+| Copy | On the plate |
+
+| Passwords | Now |
+|---|---|
+| Strength while typing: verdict, bar, bits, time to guess, five checks | "Test". The password is hidden until Show |
+| Generator: length 8 to 64, four character sets, one made at the start | "Generate". One is made when it is opened |
+| Generating leaves the tested password alone | The same |
+| Copy | On the plate |
+
+In all four: the example text in the fields is gone, as in AES Vault, and the explanation is the chapter in Learn.
+
+## Their states
+
+| State | What is seen |
+|---|---|
+| Empty | An empty window. Hashing shows the hashes of an empty text |
+| Result | At once, with every letter typed |
+| Long text (over 20,000 characters) | The old result goes away at once, the seam is lit, the result comes when the typing pauses |
+| Input or key that cannot be used | No result. After 0.4 s without typing, a message in the place of the help line |
+| Copied | As in AES Vault |
+| Generated password, then another setting | The password is cleared: it was made with the old setting |
+
+**An old result never looks current, in any tool.** It is replaced in the same moment, or it is hidden and cannot be copied.
+
+## Plate without a shackle
+
+Only AES Vault locks something. The plate of the other tools is the same, its top edge at the same height. Two things move: the bar of
+the strength glides for 0.2 s, and the seam is lit for 0.3 s when a password was made. Neither with reduced motion.
+
+## Where the results differ from the old toolkit
+
+Compared by `tests/toolkit-next/tools.js` with both pages open: English, accents, Bangla, emoji, line breaks, empty and very long text.
+Everything that the old toolkit does right is the same. It gives wrong or misleading answers in these cases:
+
+| Case | Old | New |
+|---|---|---|
+| Hex with a missing or wrong character | Wrong text, no word about it | "Not valid Hex" |
+| Hex written 0x48 0x65 | Wrong text | Read correctly |
+| Binary without spaces | Wrong text | Read correctly |
+| Binary with other digits | Wrong text | "Not valid Binary" |
+| Decoding empty Binary | An invisible character | Nothing |
+| Hex or Binary whose bytes are not text | Replacement signs | "These bytes are not text" |
+| Caesar with a shift that is no number | The text unchanged, as if encoded | "Whole numbers" |
+| Caesar with 3.7 | Shifts by 3 | "Whole numbers" |
+| Vigenère with a key without A to Z | The text unchanged, as if encoded | "Use letters A to Z" |
+| XOR with an empty key | The text unchanged, as if encoded | "Enter a key" |
+| XOR with a key outside Latin letters, such as Bangla | Output that can never be decoded | "Use letters A to Z" |
+| XOR decode with the wrong key or bad hex | Replacement signs or wrong text | A message |
+
+Caesar, ROT13, Atbash and Vigenère change only A to Z, in both. When the text has other letters, the page says so.
