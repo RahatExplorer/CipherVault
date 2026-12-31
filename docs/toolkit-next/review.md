@@ -28,3 +28,33 @@ Measured on the picture: no text in any state is under 4.5 to 1; the faintest, t
 The whole job works with the keyboard. Nothing is cut at 400% zoom or with wide text spacing. With reduced motion nothing moves.
 
 Not done: a real screen reader, a real phone, Safari and Firefox.
+
+# Hashing, Encoder, Ciphers and Passwords
+
+Reviewed in every state. Pictures: `frames/hashing-desktop.jpg`, `frames/hashing-phone.jpg`, and the same for `encoder`, `ciphers` and `passwords`.
+
+## Design
+
+| Found | Weight | Done |
+|---|---|---|
+| Atbash and ROT13 still showed the key of the cipher before | High | The key is gone where none is needed |
+| Every name in the list had the mark of the open tool | High | Only the open one |
+| Cipher and Shift stood at different heights | Middle | On one line |
+| The plates ended at different heights | Small | All are at least as high as the one of AES Vault |
+| "Not complete Hex" was wrong for a text like zz | Small | "Not valid Hex" |
+| Text such as Bangla comes out of Caesar unchanged, which could look like a fault | Middle | "Changes only A to Z", only when it matters |
+
+## Accessibility (WCAG 2.1 AA)
+
+| Found | Criterion | Done |
+|---|---|---|
+| On phones Tab reached a result that was half outside the screen | 2.4.7 | The whole window comes into view |
+| On phones a name in the row of tools could have the focus while half of it was cut off | 2.4.7 | It moves to the middle |
+| Five buttons were all called Copy | 2.4.6 | "Copy SHA-256" and so on for screen readers |
+| Errors appeared while a word was still being typed | 3.3.1 | Shown and announced after a pause |
+| A tool that is not shown could still speak | 4.1.3 | Only the open tool announces |
+
+Measured: axe finds nothing in any state at 1440 and 360 px, and no text in any state is under 4.5 to 1 (two states with very long text are
+checked for layout only). Nothing is cut at 400% zoom or with wide text spacing.
+
+Not done: a real screen reader, a real phone, Safari and Firefox.
