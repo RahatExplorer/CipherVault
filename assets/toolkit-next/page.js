@@ -1,27 +1,28 @@
-/* What every tool shares: its address, announcements, copying. Nothing is read from or written to storage. */
+/* Shows one tool at a time. The address says which one, with the names of the first toolkit, and never holds a text */
+import {announcer} from './parts.js';
 import {aesVault} from './aes-vault.js';
-const $=s=>document.querySelector(s),status=$('[role=status]');
+const $=s=>document.querySelector(s),FIRST='aes',TOOLS={aes:aesVault};
+/* not built yet: still found in the first toolkit */
+const OLD={passwords:'Passwords',ciphers:'Ciphers',encoder:'Encoder',hashing:'Hashing',rsa:'RSA Keys',breach:'Breach Check'};
+let shown='';
 
-let later=0;
-/* one voice for screen readers. Emptied first, so that the same words twice are read twice */
-const announce=t=>{clearTimeout(later);status.textContent='';later=setTimeout(()=>status.textContent=t,120);};
+/* on phones the names are one row that scrolls: bring one to the middle */
+function centre(li){li.parentElement.scrollLeft=li.offsetLeft-li.parentElement.offsetWidth/2+li.offsetWidth/2;}
+$('.names').addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))centre(e.target.parentElement);});
 
-/* Copy, with the old way for browsers that refuse the new one */
-function copier(button,from){
-  let back=0;const reset=()=>{clearTimeout(back);button.textContent='Copy';};
-  button.addEventListener('click',async()=>{
-    let ok=true;try{await navigator.clipboard.writeText(from.value);}catch{from.select();ok=document.execCommand('copy');button.focus();}
-    clearTimeout(back);button.textContent=ok?'Copied':'Not copied';announce(ok?'Copied':'Not copied. Select the text and copy it yourself.');back=setTimeout(reset,2000);});
-  return reset;
+function show(id){
+  shown=id;for(const s of document.querySelectorAll('.tool'))s.hidden=s.id!==id;
+  const tool=$('#'+id),name=tool.querySelector('h1').textContent,[href,words]=tool.dataset.learn.split('|'),learn=$('.learn a');
+  document.title=name+': CipherVault toolkit';$('.skip').href='#'+id;learn.href='learn.html'+href;learn.textContent=words;
+  for(const a of document.querySelectorAll('.names a'))a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  centre($('.names [aria-current]').parentElement);
 }
-
-/* the addresses of the first toolkit. A tool that is not built yet is still found there */
-const NAMES={hashing:'Hashing',encoder:'Encoder',ciphers:'Ciphers',passwords:'Passwords',rsa:'RSA Keys',breach:'Breach Check'};
-function address(){
-  const id=location.hash.slice(1),name=Object.hasOwn(NAMES,id)?NAMES[id]:'',line=$('.others'),old=$('[data-old]');
-  old.href='toolkit.html'+(name?'#'+id:'');line.firstChild.textContent=name?name+' is still in the ':'Other tools are still in the ';line.classList.toggle('asked',!!name);
+function address(first){
+  const id=location.hash.slice(1),name=Object.hasOwn(OLD,id)?OLD[id]:'',old=$('[data-old]'),next=Object.hasOwn(TOOLS,id)?id:!id||!shown?FIRST:shown;
+  old.href='toolkit.html'+(name?'#'+id:'');$('.others').firstChild.textContent=name?name+' is still in the ':'Other tools are still in the ';$('.others').classList.toggle('asked',!!name);
+  if(next===shown)return;
+  show(next);
+  if(first!==true){scrollTo(0,0);$('#'+next).focus({preventScroll:true});}      // its name is read out, and Tab goes on to its first control
 }
-addEventListener('hashchange',address);address();
-$('.names ul').scrollLeft=(e=>e.offsetLeft-e.parentElement.offsetWidth/2+e.offsetWidth/2)($('.names [aria-current]').parentElement);
-
-aesVault($('#aes'),{announce,copier});
+for(const [id,start] of Object.entries(TOOLS)){const root=$('#'+id);start(root,{announce:announcer(root)});}
+addEventListener('hashchange',address);address(true);

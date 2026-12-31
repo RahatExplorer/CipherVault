@@ -7,8 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f1417">
-<title>AES Vault: CipherVault toolkit</title>
-<meta name="description" content="Encrypt a message with a passphrase, or open one. Everything runs in your browser.">
+<title>CipherVault toolkit</title>
+<meta name="description" content="Hashes, encodings, AES encryption, classic ciphers and passwords. Everything runs in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230f1417'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23dfe6e8' stroke-width='4' stroke-dasharray='5.46 2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23dfe6e8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/home-next/grid.css">
 <link rel="stylesheet" href="assets/home-next/home.css">
@@ -28,7 +28,7 @@
     <ul>
       <li><span>Hashing<span class="sr">, not ready yet</span></span></li>
       <li><span>Encoder<span class="sr">, not ready yet</span></span></li>
-      <li><a href="#aes" aria-current="page">AES Vault</a></li>
+      <li><a href="#aes">AES Vault</a></li>
       <li><span>Ciphers<span class="sr">, not ready yet</span></span></li>
       <li><span>Passwords<span class="sr">, not ready yet</span></span></li>
       <li><span>RSA Keys<span class="sr">, not ready yet</span></span></li>
@@ -36,8 +36,9 @@
     </ul>
   </nav>
   <div class="tools">
-    <!-- every tool has these places: .name .options .input .result (see docs/toolkit-next/plan.md) -->
-    <section class="tool" id="aes" aria-labelledby="aes-name" tabindex="-1">
+    <noscript><p class="help bad">The tools need JavaScript</p></noscript>
+    <!-- page.js shows one of them. Every tool has these places: .name .options .input .result (see docs/toolkit-next/plan.md) -->
+    <section class="tool" id="aes" aria-labelledby="aes-name" data-learn="#symmetric|How AES works" tabindex="-1" hidden>
       <h1 class="name" id="aes-name">AES Vault</h1>
       <fieldset class="options">
         <legend class="sr">What to do</legend>
@@ -58,19 +59,18 @@
           <p class="help" id="aes-pass-help">A lost passphrase cannot be recovered</p>
         </div>
         <button class="btn main" type="submit" data-run>Encrypt</button>
-        <noscript><p class="help bad">This tool needs JavaScript</p></noscript>
       </form>
       <div class="result" data-plate>
         <svg class="shackle" viewBox="0 -24 200 208" aria-hidden="true"><g><path d="M35 260V116a65 65 0 0 1 130 0v84"/><path d="M35 260V116a65 65 0 0 1 130 0v84"/><path d="M35 260V116a65 65 0 0 1 130 0v84"/><path d="M35 260V116a65 65 0 0 1 130 0v84"/><path d="M35 260V116a65 65 0 0 1 130 0v84"/></g></svg>
         <div class="plate">
-          <label for="aes-out" data-out-label>Encrypted text</label>
+          <label class="title" for="aes-out" data-out-label>Encrypted text</label>
           <button class="small" type="button" data-copy hidden>Copy</button>
           <div class="window"><textarea id="aes-out" class="mono" aria-describedby="aes-note" readonly rows="6" spellcheck="false" autocomplete="off"></textarea><p class="note" id="aes-note" data-note></p></div>
         </div>
       </div>
     </section>
   </div>
-  <p class="learn"><a href="learn.html#symmetric">How AES works</a></p>
+  <p class="learn"><a href="learn.html">Learn</a></p>
   <p class="others">Other tools are still in the <a href="toolkit.html" data-old>old toolkit</a></p>
 </main>
 <footer class="grid foot">
