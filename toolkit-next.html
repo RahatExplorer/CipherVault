@@ -29,7 +29,7 @@
       <li><a href="#hashing">Hashing</a></li>
       <li><a href="#encoder">Encoder</a></li>
       <li><a href="#aes">AES Vault</a></li>
-      <li><span>Ciphers<span class="sr">, not ready yet</span></span></li>
+      <li><a href="#ciphers">Ciphers</a></li>
       <li><span>Passwords<span class="sr">, not ready yet</span></span></li>
       <li><span>RSA Keys<span class="sr">, not ready yet</span></span></li>
       <li class="apart"><span>Breach Check<span class="sr">, not ready yet</span></span></li>
@@ -112,6 +112,40 @@
           <label class="title" for="enc-out" data-out-label>Base64</label>
           <button class="small" type="button" data-copy hidden>Copy</button>
           <div class="window"><textarea id="enc-out" aria-describedby="enc-out-note" readonly rows="6" spellcheck="false" autocomplete="off"></textarea><p class="note" id="enc-out-note" data-note></p></div>
+        </div>
+      </div>
+    </section>
+    <section class="tool plain" id="ciphers" aria-labelledby="ciphers-name" data-learn="#ciphers|How ciphers work" tabindex="-1" hidden>
+      <h1 class="name" id="ciphers-name">Ciphers</h1>
+      <fieldset class="options">
+        <legend class="sr">What to do</legend>
+        <label><input type="radio" name="cip-dir" value="enc" autocomplete="off" checked><span>Encode</span></label>
+        <label><input type="radio" name="cip-dir" value="dec" autocomplete="off"><span>Decode</span></label>
+      </fieldset>
+      <div class="input">
+        <div class="field">
+          <label for="cip-text" data-text-label>Text</label>
+          <textarea id="cip-text" rows="6" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="cip-text-help"></textarea>
+          <button class="small" type="button" data-clear hidden>Clear</button>
+          <p class="help" id="cip-text-help">Not safe for secrets</p>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="cip-type">Cipher</label>
+            <select id="cip-type" autocomplete="off"><option value="caesar" selected>Caesar</option><option value="rot13">ROT13</option><option value="atbash">Atbash</option><option value="vigenere">Vigenère</option><option value="xor">XOR</option></select>
+          </div>
+          <div class="field" data-key>
+            <label for="cip-key" data-key-label>Shift</label>
+            <input id="cip-key" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="cip-key-help">
+            <p class="help" id="cip-key-help"></p>
+          </div>
+        </div>
+      </div>
+      <div class="result" data-plate>
+        <div class="plate">
+          <label class="title" for="cip-out" data-out-label>Cipher text</label>
+          <button class="small" type="button" data-copy hidden>Copy</button>
+          <div class="window"><textarea id="cip-out" aria-describedby="cip-out-note" readonly rows="6" spellcheck="false" autocomplete="off"></textarea><p class="note" id="cip-out-note" data-note></p></div>
         </div>
       </div>
     </section>
