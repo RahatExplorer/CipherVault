@@ -3,7 +3,7 @@ require('../base');const C=require('crypto'),{chromium}=require('playwright-core
 exports.ok=(n,v,x='')=>console.log(v?'pass':'FAIL',n,v||x===''?'':JSON.stringify(x).slice(0,400));
 exports.launch=()=>chromium.launch({channel:'chrome',headless:true});
 /* slow: ms added before each key is made, to see the working state */
-exports.page=async(b,{w=1440,h=900,calm=false,slow=0,hash='',...o}={})=>{
+exports.page=async(b,{w=1440,h=900,calm=false,slow=0,hash='#aes',...o}={})=>{
   const phone=w<1024,c=await b.newContext({viewport:{width:w,height:h},isMobile:phone,hasTouch:phone,reducedMotion:calm?'reduce':'no-preference',permissions:['clipboard-read','clipboard-write'],...o}),p=await c.newPage();p.setDefaultTimeout(8000);
   p.errs=[];p.out=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>m.type()==='error'&&p.errs.push(m.text()));p.on('request',r=>{const u=new URL(r.url());if(/^http/.test(u.protocol)&&u.host!==new URL(process.env.BASE).host)p.out.push(r.url());});
   await p.addInitScript(slow=>{window.__n=0;const S=crypto.subtle,d=S.deriveKey.bind(S);S.deriveKey=async(...a)=>{__n++;if(slow)await new Promise(r=>setTimeout(r,slow));return d(...a);};
