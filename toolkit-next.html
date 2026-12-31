@@ -30,7 +30,7 @@
       <li><a href="#encoder">Encoder</a></li>
       <li><a href="#aes">AES Vault</a></li>
       <li><a href="#ciphers">Ciphers</a></li>
-      <li><span>Passwords<span class="sr">, not ready yet</span></span></li>
+      <li><a href="#passwords">Passwords</a></li>
       <li><span>RSA Keys<span class="sr">, not ready yet</span></span></li>
       <li class="apart"><span>Breach Check<span class="sr">, not ready yet</span></span></li>
     </ul>
@@ -146,6 +146,45 @@
           <label class="title" for="cip-out" data-out-label>Cipher text</label>
           <button class="small" type="button" data-copy hidden>Copy</button>
           <div class="window"><textarea id="cip-out" aria-describedby="cip-out-note" readonly rows="6" spellcheck="false" autocomplete="off"></textarea><p class="note" id="cip-out-note" data-note></p></div>
+        </div>
+      </div>
+    </section>
+    <section class="tool plain" id="passwords" aria-labelledby="passwords-name" data-learn="#passwords|How password strength works" tabindex="-1" hidden>
+      <h1 class="name" id="passwords-name">Passwords</h1>
+      <fieldset class="options">
+        <legend class="sr">What to do</legend>
+        <label><input type="radio" name="pw-mode" value="test" form="pw-form" autocomplete="off" checked><span>Test</span></label>
+        <label><input type="radio" name="pw-mode" value="make" form="pw-form" autocomplete="off"><span>Generate</span></label>
+      </fieldset>
+      <form class="input" id="pw-form" novalidate>
+        <div class="field" data-only="test">
+          <label for="pw-text">Password</label>
+          <input id="pw-text" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="pw-text-help">
+          <button class="small" type="button" data-show aria-controls="pw-text">Show<span class="sr"> password</span></button>
+          <p class="help" id="pw-text-help">An estimate. Leaks are not checked</p>
+        </div>
+        <div class="field" data-only="make" hidden>
+          <label for="pw-length">Length</label><b class="size" data-length>20</b>
+          <input id="pw-length" type="range" min="8" max="64" value="20" autocomplete="off">
+        </div>
+        <div class="field" data-only="make" role="group" aria-labelledby="pw-sets" hidden>
+          <span class="title" id="pw-sets">Characters</span>
+          <div class="checks"><label><input type="checkbox" data-set="upper" autocomplete="off" aria-describedby="pw-sets-help" checked> A–Z</label><label><input type="checkbox" data-set="lower" autocomplete="off" aria-describedby="pw-sets-help" checked> a–z</label><label><input type="checkbox" data-set="digits" autocomplete="off" aria-describedby="pw-sets-help" checked> 0–9</label><label><input type="checkbox" data-set="signs" autocomplete="off" aria-describedby="pw-sets-help" checked> !@#$</label></div>
+          <p class="help bad" id="pw-sets-help"></p>
+        </div>
+        <button class="btn main" type="submit" data-only="make" hidden>Generate</button>
+      </form>
+      <div class="result" data-plate>
+        <div class="plate">
+          <label class="title" for="pw-out" data-out-label>Strength</label>
+          <button class="small" type="button" data-copy hidden>Copy</button>
+          <div class="window">
+            <div class="strength" data-only="test"><div data-strength hidden>
+              <p class="verdict" data-verdict></p><div class="meter"><i data-meter></i></div>
+              <p data-bits></p><p>To guess: <b data-time></b></p><p class="basis">At 10 billion guesses a second</p>
+              <ul data-checks></ul></div></div>
+            <div data-only="make" hidden><textarea id="pw-out" class="mono" aria-describedby="pw-out-note" readonly rows="6" spellcheck="false" autocomplete="off"></textarea><p class="note" id="pw-out-note" data-note></p></div>
+          </div>
         </div>
       </div>
     </section>

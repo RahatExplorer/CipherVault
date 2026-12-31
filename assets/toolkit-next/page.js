@@ -4,9 +4,10 @@ import {hashing} from './hashing.js';
 import {encoder} from './encoder.js';
 import {aesVault} from './aes-vault.js';
 import {ciphers} from './classic.js';
-const $=s=>document.querySelector(s),FIRST='hashing',TOOLS={hashing,encoder,aes:aesVault,ciphers};
+import {passwords} from './passwords.js';
+const $=s=>document.querySelector(s),FIRST='hashing',TOOLS={hashing,encoder,aes:aesVault,ciphers,passwords};
 /* not built yet: still found in the first toolkit */
-const OLD={passwords:'Passwords',rsa:'RSA Keys',breach:'Breach Check'};
+const OLD={rsa:'RSA Keys',breach:'Breach Check'};
 let shown='';
 
 /* on phones the names are one row that scrolls: bring one to the middle */
