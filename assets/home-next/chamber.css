@@ -116,6 +116,8 @@ html:not(.live):not(:has(.room)) .sound{display:none}                /* nothing 
   .live .tool:has(.row) .row{row-gap:var(--s1)}
   .live .tool:has(.row) .btn.main{margin-top:var(--s3)}
 }
+/* the smallest ones: both buttons stay on one line */
+@media(min-width:1024px) and (max-width:1099px) and (max-height:640px){.live .act .row .btn{padding:0 var(--s2);font-size:14px}}
 
 /* ---- still page: the same tools with a picture each. Everything works except the movement ---- */
 html:not(.live) .chamber:has(.shot){--margin:inherit;--max:inherit;padding-block:var(--s9) 0;row-gap:var(--s9)}
