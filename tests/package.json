@@ -1,0 +1,7 @@
+{
+  "name": "ciphervault-tests",
+  "private": true,
+  "description": "Checks for the pages. Not published with the site, see ../.vercelignore",
+  "scripts": { "test": "node run.js" },
+  "dependencies": { "axe-core": "^4.14.1", "playwright-core": "^1.66.1" }
+}

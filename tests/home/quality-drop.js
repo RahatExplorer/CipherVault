@@ -1,0 +1,7 @@
+const {open,ready,ok}=require('./lib');(async()=>{const {b,p}=await open();await ready(p);
+await p.evaluate(()=>__stage.goTo(.945));await p.waitForTimeout(4300);const L=[await p.evaluate(()=>__stage.level)];
+await p.evaluate(()=>{const R=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>R(t=>{const e=performance.now()+(window.__slow??32);while(performance.now()<e);f(t);});window.__m=setInterval(()=>dispatchEvent(new PointerEvent('pointermove',{clientX:Math.random()*900,clientY:300})),30);});
+for(let i=0;i<8;i++){await p.waitForTimeout(1600);L.push(await p.evaluate(()=>__stage.level));}console.log('  levels under 32 ms of extra work:',L.join(' '));ok('quality drops by itself',L.at(-1)<L[0]);
+await p.evaluate(()=>{window.__slow=0;});await p.waitForTimeout(1500);
+/* picture lost: the page must fall back */await p.evaluate(()=>{clearInterval(__m);document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();});await p.waitForTimeout(700);ok('graphics lost: still page takes over',await p.evaluate(()=>!document.documentElement.classList.contains('live')&&getComputedStyle(document.querySelector('#hashing')).opacity==='1'&&document.querySelector('[data-print]').textContent.length===64));
+await p.fill('#m-hashing','abc');await p.waitForTimeout(300);ok('and still works',(await p.textContent('[data-print]')).startsWith('ba7816bf'));ok('no errors',!p.errs.length,p.errs);await b.close();})();

@@ -1,0 +1,1 @@
+const {open,ok}=require('./lib');(async()=>{const L=['hashing','encoder','aes','ciphers','passwords','rsa'];const {b,p}=await open();for(const id of L){await p.goto('about:blank');await p.goto(process.env.BASE+'/chamber-still.html#'+id);await p.waitForSelector('html.ready');await p.waitForTimeout(500);}ok('six stills',!p.errs.length,p.errs);await b.close();})();

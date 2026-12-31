@@ -1,0 +1,5 @@
+// anyone can leave the chamber from any point: skip link by click and by key, plain scrolling, and a deep link back in
+const {open,ready,ok,PHONE}=require('./lib');(async()=>{await Promise.all([['desktop',{}],['phone',PHONE]].map(async([n,o])=>{const {b,p}=await open(o);await ready(p);const bad=[];
+for(const s of[.9,1.1,1.34,1.6,1.74,2.05,2.14,2.4,2.54,2.8,2.94]){await p.evaluate(s=>__stage.goTo(s),s);await p.waitForTimeout(900);const L=await p.$('.pick li:last-child a');await L.evaluate(e=>e.scrollIntoView({inline:'end',block:'nearest'}));if(s%.2>.1)await L.click({timeout:3000});else{await L.focus();await p.keyboard.press('Enter');}await p.waitForTimeout(500);
+const r=await p.evaluate(()=>({id:document.activeElement.id,top:document.querySelector('#tools').getBoundingClientRect().top}));if(r.id!=='tools'||r.top>600||r.top<-20)bad.push([s,r]);}
+ok(n+' skip works from 11 places',!bad.length,JSON.stringify(bad));await p.waitForTimeout(1500);ok(n+' nothing drawn once outside',!await p.evaluate(()=>__stage.running));ok(n+' errors',!p.errs.length,p.errs);await b.close();}));process.exit(0);})();

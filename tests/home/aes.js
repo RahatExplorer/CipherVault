@@ -1,0 +1,17 @@
+const {open,ready,ok,PHONE}=require('./lib');const M='Meet me at the north gate at nine, bring the key';
+const spy=()=>{window.__dec=[];const d=crypto.subtle.decrypt.bind(crypto.subtle);crypto.subtle.decrypt=async(...a)=>{try{const r=await d(...a);__dec.push('ok:'+new TextDecoder().decode(r));return r;}catch(e){__dec.push('fail:'+e.name);throw e;}};};
+const T=p=>({say:()=>p.textContent('#aes [data-say]'),out:()=>p.textContent('#aes [data-out]'),dec:()=>p.evaluate(()=>__dec)});
+const flow=async(n,p,press,fast)=>{const t=T(p),w=ms=>p.waitForTimeout(fast?150:ms);const h=await t.out();ok(n+' ciphertext has the right length',h.length===(M.length+16)*2,h.length);
+ await press('[data-tamper]');await w(600);const h2=await t.out();let d=0;for(let i=0;i<h.length;i+=2)if(h.slice(i,i+2)!==h2.slice(i,i+2))d++;ok(n+' exactly one byte differs',d===1,await t.say());
+ await press('[data-open]');await w(1600);ok(n+' real decryption fails',/fail/.test((await t.dec()).at(-1))&&/Refused/.test(await t.say()),(await t.dec()).at(-1));
+ await press('[data-tamper]');await w(400);ok(n+' undo restores every byte',await t.out()===h);
+ await press('[data-open]');await w(1200);ok(n+' opens with the real text',(await t.dec()).at(-1)==='ok:'+M&&(await t.say()).includes(M));
+ await press('[data-open]');await w(1900);ok(n+' locks again with new bytes',await t.out()!==h&&/Open it/.test(await p.textContent('#aes [data-open]')));};
+(async()=>{await Promise.all([
+(async()=>{const {b,p}=await open();await p.evaluate(spy);await ready(p);await p.evaluate(()=>__stage.goTo(1.74));await p.waitForTimeout(4200);await flow('mouse',p,s=>p.click('#aes '+s));
+ await p.click('#m-aes');await p.keyboard.type('hello',{delay:60});await p.waitForTimeout(1900);await p.click('#aes [data-open]');await p.waitForTimeout(1100);ok('mouse new text',(await T(p).say()).endsWith('hello'));ok('all fields share the text',await p.inputValue('#msg')==='hello'&&await p.inputValue('#m-hashing')==='hello');
+ for(let i=0;i<6;i++){await p.click('#aes [data-tamper]');await p.click('#aes [data-open]');}await p.waitForTimeout(2200);const s=await T(p).say();ok('fast clicking ends in the last state',/Opened|Refused/.test(s),s);
+ await p.evaluate(()=>__stage.goTo(.945));await p.waitForTimeout(5200);ok('stops drawing afterwards',!await p.evaluate(()=>__stage.running));ok('press has the text',(await p.textContent('[data-print]'))===require('crypto').createHash('sha256').update('hello').digest('hex'));ok('mouse no errors',!p.errs.length,p.errs);await b.close();})(),
+(async()=>{const {b,p}=await open(PHONE);await p.evaluate(spy);await ready(p);await p.evaluate(()=>__stage.goTo(1.74));await p.waitForTimeout(4200);await flow('touch',p,s=>p.tap('#aes '+s));const small=await p.evaluate(()=>[...document.querySelectorAll('#aes a,#aes button,#aes input')].filter(e=>e.getBoundingClientRect().height<43.5).length);ok('touch targets',!small);ok('touch no errors',!p.errs.length,p.errs);await b.close();})(),
+(async()=>{const {b,p}=await open();await p.evaluate(spy);await ready(p);await p.evaluate(()=>__stage.goTo(1.74));await p.waitForTimeout(4200);await flow('keys',p,async s=>{await p.focus('#aes '+s);await p.keyboard.press('Enter');});ok('keys no errors',!p.errs.length,p.errs);await b.close();})(),
+...[[{reducedMotion:'reduce'},'','reduced'],[{},'#still','still']].map(async([o,h,n])=>{const {b,p}=await open(o,h);await p.waitForTimeout(900);await p.evaluate(spy);await flow(n,p,s=>p.click('#aes '+s),true);ok(n+' no errors',!p.errs.length,p.errs);await b.close();})]);})();

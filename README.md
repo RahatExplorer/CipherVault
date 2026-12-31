@@ -57,6 +57,7 @@ assets/
 home-next.html      # New home page, in progress (3D)
 chamber-still.html  # Its six machines as stills, for review
 docs/home-next/     # Design notes, scores and measurements
+tests/              # Browser checks; .vercelignore keeps them off the site
 og-image.png        # 1200×630 social share card
 og-image.svg        # Editable source for the card
 ```
@@ -67,6 +68,16 @@ There is no build step. Because the pages load `assets/` via relative paths, ser
 
 ```bash
 npx serve .          # then open http://localhost:3000
+```
+
+## ✅ Tests
+
+The checks use your installed Google Chrome. Install the two test packages once, then run everything with one command:
+
+```bash
+npm install --prefix tests
+node tests/run.js             # all of them
+node tests/run.js aes         # only those with "aes" in the name
 ```
 
 Any static host works. Once the toolkit page is open its tools keep working without a connection, except Breach Check. Opening another page needs the connection; there is no offline copy.
