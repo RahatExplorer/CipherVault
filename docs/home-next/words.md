@@ -66,7 +66,7 @@ Number of words before and after. "Hidden" means removed from sight and kept for
 | Pull the lever | 3 | keep | 3 | |
 | 12 random characters from a set of 64. That is 72 bits, and nobody else has seen them | 18 | remove | 0 | The first part is in the sentence |
 | Try a wrong key | 4 | shorten | 2 | Wrong key |
-| Use the private key | 4 | shorten | 2 | Right key |
+| Use the private key | 4 | shorten | 2 | Private key |
 | Locked. The public key can lock, but it cannot open. | 10 | shorten | 1 | Locked |
 | Refused. This key belongs to another pair, so nothing comes back. | 11 | shorten | 4 | Refused. Not its partner |
 | Open tool, six times | 12 | keep | 12 | |

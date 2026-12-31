@@ -48,7 +48,7 @@ export function rsaTool(root,{announce,wake}){
   const $=s=>root.querySelector(s),out=$('[data-out]'),say=$('[data-say]'),bWrong=$('[data-wrong]'),bRight=$('[data-right]');
   let me=0,box=null,text='',want='',open=false,act=null,awake=false;
   const tell=(t,loud)=>{say.textContent=t;if(loud)announce(t);},LOCKED='Locked';
-  const show=()=>{const c=b64(box);out.textContent=c.slice(0,72)+'…';bRight.textContent=open?'Lock it':'Right key';};
+  const show=()=>{const c=b64(box);out.textContent=c.slice(0,72)+'…';bRight.textContent=open?'Lock it':'Private key';};
   async function make(loud){awake=true;const id=++me,t=want;if(!box)out.textContent='Making the keys';const b=await rsaLock(t);if(id!==me)return;box=b;text=t;open=false;show();
     if(act){if(!act.waiting)tell('');act.set({text:t,letters:split(t),code:b64(b)},act.clock());wake();}else tell(LOCKED,loud);makeKeys();}
   const begin=()=>{if(!awake)make(false);};
