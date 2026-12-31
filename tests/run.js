@@ -9,7 +9,7 @@ if(missing.length){console.log('First install the two test packages:  npm instal
 const L=[
   ...['toolkit/safety desktop','toolkit/safety phone','toolkit/safety links','toolkit/ciphers-passwords','home/dial','home/focus','home/sound','home/stills-page','home/letters','home/drawn','home/narrow'].map(f=>[f,1]),
   ...['320 640','360 717','768 1024','1440 900'].flatMap(s=>[['toolkit-next/aes '+s,1],['toolkit-next/aes '+s+' calm',1]]),['toolkit-next/aes 1100 650',1],
-  ...['keyboard','working','old','address','home','clipboard','zoom','quiet'].map(p=>['toolkit-next/keys '+p,1]),['toolkit-next/axe',1],
+  ...['keyboard','old_result','working','old','address','home','clipboard','zoom','quiet'].map(p=>['toolkit-next/keys '+p,1]),['toolkit-next/axe',1],
   ...['edges','message','still','links','keys','scroll'].map(p=>['home/below '+p,1]),
   ...['results','layout','phone','hand','split','quiet'].map(p=>['home/rows '+p,1]),
   ...['320 640','360 717','768 1024','1440 900'].flatMap(s=>[['home/words '+s+' live',1],['home/words '+s+' still',1]]),

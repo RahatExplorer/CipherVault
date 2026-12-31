@@ -19,7 +19,7 @@ export function aesVault(root,{announce,copier}){
     jolt=()=>move([[0,0,'ease-out'],[-9,.16,'ease-in',1],[0,.34,'ease-out',-1],[-6,.54,'ease-in',1],[0,.72],[0,1]],450);
   function put(value,words=''){out.value=value;out.scrollTop=0;note.textContent=words;plate.classList.toggle('refused',words===REFUSED);copy.hidden=!value;uncopy();}
   /* back to an empty plate: when the text, the passphrase or the mode changes */
-  function empty(){turn++;work(false);if(out.value||note.textContent)put('');lock(mode==='dec');}
+  function empty(){turn++;work(false);if(out.value||note.textContent){put('');announce('Result cleared');}lock(mode==='dec');}
   function work(on){busy=on;const w=WORDS[mode];run.textContent=on?w.busy:w.run;run.setAttribute('aria-disabled',on);plate.classList.toggle('busy',on);}
   /* where the result is out of sight, mostly on phones, it comes into view */
   const see=()=>{const w=$('.window').getBoundingClientRect(),r=plate.getBoundingClientRect();if(w.top<0||w.top>innerHeight-140)plate.scrollIntoView({block:w.top<0||r.height>innerHeight-40?'start':'end',behavior:calm.matches?'instant':'smooth'});};
@@ -53,7 +53,7 @@ export function aesVault(root,{announce,copier}){
     see();});
 
   /* the browser may bring back old field contents: start empty, and leave no passphrase behind */
-  addEventListener('pagehide',()=>{pass.value='';reveal(false);});
+  addEventListener('pagehide',()=>{pass.value='';reveal(false);empty();});            // the result was made with that passphrase
   text.value=pass.value=out.value='';$('[name=mode][value=enc]').checked=true;setMode('enc');
   if(!globalThis.crypto?.subtle){put('','This tool needs a secure page. Open it over https.');for(const f of root.querySelectorAll('.input :is(textarea,input,button)'))f.disabled=true;}
 }
