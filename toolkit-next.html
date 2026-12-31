@@ -17,7 +17,7 @@
 <script type="module" src="assets/toolkit-next/page.js"></script>
 </head>
 <body class="bench">
-<a class="skip" href="#aes">Skip to the tool</a>
+<a class="skip" href="#hashing">Skip to the tool</a>
 <header class="bar grid">
   <a class="brand" href="index.html">CipherVault</a>
   <nav aria-label="Primary"><a href="toolkit-next.html" aria-current="page">Toolkit</a><a href="learn.html">Learn</a></nav>
@@ -26,7 +26,7 @@
 <main class="grid work">
   <nav class="names" aria-label="Tools">
     <ul>
-      <li><span>Hashing<span class="sr">, not ready yet</span></span></li>
+      <li><a href="#hashing">Hashing</a></li>
       <li><span>Encoder<span class="sr">, not ready yet</span></span></li>
       <li><a href="#aes">AES Vault</a></li>
       <li><span>Ciphers<span class="sr">, not ready yet</span></span></li>
@@ -66,6 +66,24 @@
           <label class="title" for="aes-out" data-out-label>Encrypted text</label>
           <button class="small" type="button" data-copy hidden>Copy</button>
           <div class="window"><textarea id="aes-out" class="mono" aria-describedby="aes-note" readonly rows="6" spellcheck="false" autocomplete="off"></textarea><p class="note" id="aes-note" data-note></p></div>
+        </div>
+      </div>
+    </section>
+    <section class="tool plain" id="hashing" aria-labelledby="hashing-name" data-learn="#hashing|How hashing works" tabindex="-1" hidden>
+      <h1 class="name" id="hashing-name">Hashing</h1>
+      <div class="input">
+        <div class="field">
+          <label for="hash-text">Text</label>
+          <textarea id="hash-text" rows="6" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="hash-text-help"></textarea>
+          <button class="small" type="button" data-clear hidden>Clear</button>
+          <p class="help" id="hash-text-help"></p>
+        </div>
+        <p class="from">SHA: Web Crypto. MD5: a small script</p>
+      </div>
+      <div class="result" data-plate>
+        <div class="plate">
+          <span class="title" id="hash-title">Hashes</span><span class="size" data-bytes></span>
+          <div class="window list"><ul data-hashes aria-labelledby="hash-title"></ul><p id="hash-old">Not safe for security</p><ul data-old-hashes aria-labelledby="hash-old"></ul></div>
         </div>
       </div>
     </section>
