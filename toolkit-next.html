@@ -27,7 +27,7 @@
   <nav class="names" aria-label="Tools">
     <ul>
       <li><a href="#hashing">Hashing</a></li>
-      <li><span>Encoder<span class="sr">, not ready yet</span></span></li>
+      <li><a href="#encoder">Encoder</a></li>
       <li><a href="#aes">AES Vault</a></li>
       <li><span>Ciphers<span class="sr">, not ready yet</span></span></li>
       <li><span>Passwords<span class="sr">, not ready yet</span></span></li>
@@ -84,6 +84,34 @@
         <div class="plate">
           <span class="title" id="hash-title">Hashes</span><span class="size" data-bytes></span>
           <div class="window list"><ul data-hashes aria-labelledby="hash-title"></ul><p id="hash-old">Not safe for security</p><ul data-old-hashes aria-labelledby="hash-old"></ul></div>
+        </div>
+      </div>
+    </section>
+    <section class="tool plain" id="encoder" aria-labelledby="encoder-name" data-learn="#encoding|How encoding works" tabindex="-1" hidden>
+      <h1 class="name" id="encoder-name">Encoder</h1>
+      <fieldset class="options">
+        <legend class="sr">What to do</legend>
+        <label><input type="radio" name="enc-dir" value="enc" autocomplete="off" checked><span>Encode</span></label>
+        <label><input type="radio" name="enc-dir" value="dec" autocomplete="off"><span>Decode</span></label>
+      </fieldset>
+      <div class="input">
+        <div class="field">
+          <label for="enc-text" data-text-label>Text</label>
+          <textarea id="enc-text" rows="6" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="enc-text-help"></textarea>
+          <button class="small" type="button" data-clear hidden>Clear</button>
+          <p class="help" id="enc-text-help">Encoding is not encryption</p>
+        </div>
+        <div class="field" role="radiogroup" aria-labelledby="enc-format">
+          <span class="title" id="enc-format">Format</span>
+          <div class="seg"><label><input type="radio" name="enc-format" value="base64" autocomplete="off" checked><span>Base64</span></label><label><input type="radio" name="enc-format" value="hex" autocomplete="off"><span>Hex</span></label><label><input type="radio" name="enc-format" value="url" autocomplete="off"><span>URL</span></label><label><input type="radio" name="enc-format" value="binary" autocomplete="off"><span>Binary</span></label></div>
+        </div>
+        <button class="btn quiet" type="button" data-swap disabled>Swap</button>
+      </div>
+      <div class="result" data-plate>
+        <div class="plate">
+          <label class="title" for="enc-out" data-out-label>Base64</label>
+          <button class="small" type="button" data-copy hidden>Copy</button>
+          <div class="window"><textarea id="enc-out" aria-describedby="enc-out-note" readonly rows="6" spellcheck="false" autocomplete="off"></textarea><p class="note" id="enc-out-note" data-note></p></div>
         </div>
       </div>
     </section>
