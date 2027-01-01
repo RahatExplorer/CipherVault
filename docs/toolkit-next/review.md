@@ -58,3 +58,30 @@ Measured: axe finds nothing in any state at 1440 and 360 px, and no text in any 
 checked for layout only). Nothing is cut at 400% zoom or with wide text spacing.
 
 Not done: a real screen reader, a real phone, Safari and Firefox.
+
+# RSA Keys and Breach Check
+
+Looked at in every state, 320 to 1440 px, beside the approved AES Vault. Pictures: `frames/rsa-*.jpg`, `frames/breach-*.jpg`.
+
+## Design
+
+| Found | Weight | Done |
+|---|---|---|
+| Breach Check: a failed check also showed "Not found" above the message. Found by the tests before anything was committed | High | Fixed, and tested for every kind of failure we could think of |
+| RSA: "Share it" and "Keep secret" were as dim as small print | Middle | In the colour of the text |
+| RSA: on phones and narrow screens the two keys did not line up, and their text was too wide | Middle | One below the other, the same height |
+| RSA: "Verify this" was offered in Verify, where it makes no sense | Small | Gone there |
+| Breach Check: the line beside the button left two words alone on its second line | Small | Two even lines |
+| The line "Other tools are still in the old toolkit" was no longer true | Small | Gone |
+
+## Accessibility (WCAG 2.1 AA)
+
+| Found | Criterion | Done |
+|---|---|---|
+| A hidden private key must not be read out | 1.3.1 | It is in a password field until Show |
+| What Breach Check sends was only near the button, not tied to it | 1.3.1 | Screen readers read the line with the button |
+| The row of tools on phones moved to the focused name only in the toolkit | 2.4.7 | Also on the page of Breach Check |
+
+Measured: axe finds nothing in any state at 1440 and 360 px. All text has at least 4.5 to 1. Nothing is cut at 400% zoom or with wide text spacing.
+
+Not done: a real screen reader, a real phone, Safari and Firefox. Breach Check was tested with made-up answers only, never with the real service.

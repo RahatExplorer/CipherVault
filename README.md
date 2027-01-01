@@ -56,7 +56,8 @@ assets/
   toolkit-next/     # Scripts and styles of the new toolkit
   vendor/           # Three.js 0.188.0
 home-next.html      # New home page, in progress (3D)
-toolkit-next.html   # New toolkit, in progress (all but Breach Check)
+toolkit-next.html   # New toolkit: six tools. Cannot use the network
+breach-next.html    # New toolkit: Breach Check. Can ask Have I Been Pwned, and nobody else
 chamber-still.html  # Its six machines as stills, for review
 docs/toolkit-next/  # Its plan, review and pictures of every state
 docs/home-next/     # Design notes, scores and measurements

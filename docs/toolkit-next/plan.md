@@ -24,7 +24,7 @@ RSA Keys       [                            ]           | [   result   ] |
                Passphrase                               | [  or error  ] |
 Breach Check   [                        Show]           | [            ] |
                A lost passphrase cannot be recovered    | [            ] |
-Other tools:   [ Encrypt ]                              '----------------'
+               [ Encrypt ]                              '----------------'
 ```
 
 Below 1024 px there is one column in the same order: names, tool, options, input, action, result.
@@ -47,8 +47,8 @@ Below 1024 px there is one column in the same order: names, tool, options, input
 Each name is a normal link with its own address: `#hashing`, `#encoder`, `#aes`, `#ciphers`, `#passwords`, `#rsa`, `#breach`, the
 same as in the old toolkit. Back and Forward work, and Tab and Enter are all the keyboard needs. After a change the focus is on the
 tool, so its name is read out and Tab goes to its first control. Each tool keeps its own text while the page is open; no text goes from
-one to another, into the address or into storage. Without an address Hashing opens, as before. Breach Check is not
-built: its name is plain text, and one line leads to the old toolkit.
+one to another, into the address or into storage. Without an address Hashing opens, as before. Breach Check has
+its own page, and `#breach` leads there.
 
 ## AES Vault
 
@@ -203,3 +203,35 @@ Decisions:
 - **Hidden means hidden:** before Show the key is in a password field, so screen readers read no key out either.
 - **Same settings as before:** RSA-OAEP and RSA-PSS with SHA-256, salt of 32 bytes, keys as PEM. Keys under 2048 bits are refused.
 - **The old toolkit cannot take in a key.** Text encrypted here opens there only when it was encrypted with a public key made there.
+
+## Breach Check
+
+On its own page, `breach-next.html`. `toolkit-next.html` keeps `connect-src 'none'`. This page allows one address, `https://api.pwnedpasswords.com/range/`.
+
+What the old toolkit has. Everything is kept but the example.
+
+| Old | Now |
+|---|---|
+| Password, in plain sight, with the example "password123" | Empty, and dots until Show |
+| Check, and Enter in the field | The same |
+| SHA-1 here, its first five characters sent, the rest compared here | The same code |
+| No cookie, no page address, no other address after a redirect, nothing kept by the browser | The same |
+| An answer counts only when it has 100 lines or more and every line has the right form | The same code |
+| Gives up after 12 seconds | The same |
+| Found, with the number; not found; could not check | The same three, in new words |
+| A change of the password ends the check and clears the result | The same |
+| Explanation: what is sent, and that the service sees the internet address | One line beside the button, and the link "What Have I Been Pwned sees" |
+
+| State | What is shown |
+|---|---|
+| Empty | |
+| Nothing filled in | "Enter a password", at the field. Nobody is asked |
+| Checking | The button says "Checking", the seam is lit: now five characters are on their way |
+| Found | "Found", in red, how often, "Do not use it anywhere", and a link to Passwords |
+| Not found | "Not found. It is not in this list. That does not make it safe or strong." |
+| Could not check | In red, without a heading: "Could not check. This says nothing about the password. Check your connection and try again." |
+
+- No shackle: nothing is locked. Nothing moves. Only the seam is lit.
+- Offline, a refused question, a sign-in page, a cut answer and too long a wait are one state. The page cannot always tell them apart, and the advice is the same.
+- A late answer is ignored in two ways: the question is stopped, and an answer to an older question is thrown away.
+- Leaving the page empties the field.

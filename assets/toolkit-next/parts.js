@@ -73,5 +73,12 @@ export function live(box,{size,work,show}){
     clearTimeout(slow);busy(false);ready=true;show(r);}
   return{go,ready:()=>ready};
 }
+/* on phones the names of the tools are one row that scrolls: the open one stands in the middle, and so does one with the focus */
+export function names(){
+  const nav=document.querySelector('.names'),middle=li=>{li.parentElement.scrollLeft=li.offsetLeft-li.parentElement.offsetWidth/2+li.offsetWidth/2;},centre=()=>middle(nav.querySelector('[aria-current]').parentElement);
+  nav.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))middle(e.target.parentElement);});
+  if(nav.querySelector('[aria-current]'))centre();
+  return centre;
+}
 /* the choice made in a set of radio buttons */
 export const choice=(root,name)=>root.querySelector(`[name=${name}]:checked`).value;
