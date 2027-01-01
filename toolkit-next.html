@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f1417">
 <title>CipherVault toolkit</title>
-<meta name="description" content="Hashes, encodings, AES encryption, classic ciphers and passwords. Everything runs in your browser.">
+<meta name="description" content="Hashes, encodings, AES encryption, classic ciphers, passwords and RSA keys. Everything runs in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230f1417'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23dfe6e8' stroke-width='4' stroke-dasharray='5.46 2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23dfe6e8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/home-next/grid.css">
 <link rel="stylesheet" href="assets/home-next/home.css">
@@ -31,7 +31,7 @@
       <li><a href="#aes">AES Vault</a></li>
       <li><a href="#ciphers">Ciphers</a></li>
       <li><a href="#passwords">Passwords</a></li>
-      <li><span>RSA Keys<span class="sr">, not ready yet</span></span></li>
+      <li><a href="#rsa">RSA Keys</a></li>
       <li class="apart"><span>Breach Check<span class="sr">, not ready yet</span></span></li>
     </ul>
   </nav>
@@ -184,6 +184,55 @@
               <ul data-checks></ul></div></div>
             <div data-only="make" hidden><textarea id="pw-out" class="mono" aria-describedby="pw-out-note" readonly rows="6" spellcheck="false" autocomplete="off"></textarea><p class="note" id="pw-out-note" data-note></p></div>
           </div>
+        </div>
+      </div>
+    </section>
+    <section class="tool rsa" id="rsa" aria-labelledby="rsa-name" data-learn="#publickey|How RSA works" tabindex="-1" hidden>
+      <h1 class="name" id="rsa-name">RSA Keys</h1>
+      <fieldset class="options">
+        <legend class="sr">What to do</legend>
+        <label><input type="radio" name="rsa-mode" value="enc" form="rsa-form" autocomplete="off" checked><span>Encrypt</span></label>
+        <label><input type="radio" name="rsa-mode" value="dec" form="rsa-form" autocomplete="off"><span>Decrypt</span></label>
+        <label><input type="radio" name="rsa-mode" value="sign" form="rsa-form" autocomplete="off"><span>Sign</span></label>
+        <label><input type="radio" name="rsa-mode" value="verify" form="rsa-form" autocomplete="off"><span>Verify</span></label>
+      </fieldset>
+      <form class="input" id="rsa-form" novalidate>
+        <div class="field">
+          <label for="rsa-text" data-text-label>Message</label>
+          <textarea id="rsa-text" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="rsa-text-help"></textarea>
+          <button class="small" type="button" data-clear hidden>Clear</button>
+          <p class="help" id="rsa-text-help"></p>
+        </div>
+        <div class="field" data-only="verify" hidden>
+          <label for="rsa-sig">Signature</label>
+          <textarea id="rsa-sig" class="mono" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="rsa-sig-help"></textarea>
+          <button class="small" type="button" data-clear hidden>Clear<span class="sr"> signature</span></button>
+          <p class="help" id="rsa-sig-help"></p>
+        </div>
+        <div class="keys" role="group" aria-labelledby="rsa-pair">
+          <span class="title" id="rsa-pair">Keys</span><button class="small" type="button" data-make>Make keys</button>
+          <div class="field">
+            <label for="rsa-pub">Public key</label>
+            <textarea id="rsa-pub" class="mono" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="rsa-pub-help"></textarea>
+            <span class="both"><button class="small" type="button" data-copy-pub hidden>Copy<span class="sr"> public key</span></button></span>
+            <p class="help" id="rsa-pub-help"></p>
+          </div>
+          <div class="field">
+            <label for="rsa-priv" id="rsa-priv-label">Private key</label>
+            <input id="rsa-priv" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="rsa-priv-help">
+            <textarea id="rsa-priv-open" class="mono" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="rsa-priv-help" hidden></textarea>
+            <span class="both"><button class="small" type="button" data-show-key>Show<span class="sr"> private key</span></button><button class="small" type="button" data-copy-priv hidden>Copy<span class="sr"> private key</span></button></span>
+            <p class="help" id="rsa-priv-help"></p>
+          </div>
+          <p class="from">Keys are gone when you leave the page</p>
+        </div>
+        <div class="acts"><button class="btn main" type="submit" data-run>Encrypt</button><button class="btn quiet" type="button" data-next disabled>Decrypt this</button></div>
+      </form>
+      <div class="result" data-plate>
+        <div class="plate">
+          <label class="title" for="rsa-out" data-out-label>Encrypted text</label>
+          <button class="small" type="button" data-copy hidden>Copy</button>
+          <div class="window"><textarea id="rsa-out" class="mono" aria-describedby="rsa-note" readonly rows="6" spellcheck="false" autocomplete="off"></textarea><p class="note" id="rsa-note" data-note></p></div>
         </div>
       </div>
     </section>

@@ -70,7 +70,7 @@ b.size{font-size:17px;color:var(--ink)}
 .help.bad{color:var(--bad)}
 .small{min-width:44px;min-height:44px;padding:0;font:inherit;font-size:15px;text-align:right;color:var(--ink);background:none;border:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--edge);text-decoration-thickness:1px;text-underline-offset:5px}
 .small:hover{text-decoration-color:currentColor}
-.small[hidden]{display:none}
+.small[hidden],.btn[hidden],.field>[hidden]{display:none}
 .plate .small{min-width:92px;padding:0 var(--s4);text-align:center;font-weight:600;text-decoration:none;background:rgb(15 20 23/.6);border:1px solid var(--edge);border-radius:var(--r)}
 .plate .small:hover{background:var(--raise);border-color:var(--ink-2)}
 .input .btn{justify-self:start;min-width:160px;justify-content:center;margin-top:var(--s5);height:52px;font:inherit;font-weight:600;font-size:17px;cursor:pointer}
@@ -106,6 +106,19 @@ b.size{font-size:17px;color:var(--ink)}
 .list b{font-weight:500}.list .mono{grid-column:1/-1;font-size:13px;line-height:20px;margin-bottom:var(--s2)}
 .list>p{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line);font-size:15px;line-height:20px;color:var(--bad)}
 .plate .list .small{min-width:44px;padding:0;text-align:right;background:none;border:0;font-weight:400;text-decoration:underline;text-decoration-color:var(--edge);text-decoration-thickness:1px}
+/* a pair of keys: the one to share and the one to keep, side by side */
+.keys{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--gutter);margin-top:var(--s4)}
+.keys>.small{grid-area:1/2;justify-self:end}
+.keys .field{margin-top:0;min-width:0;align-content:start}
+.keys .field>:is(textarea,input){height:112px;padding:var(--s3)}
+.keys .field>input{padding-bottom:74px}                       /* one line of dots, at the top like the lines beside it */
+.keys .field textarea.mono{font-size:12px;line-height:20px;word-break:break-all}
+.making .field>:is(textarea,input){border-color:var(--data)}
+.both{grid-area:1/2;display:flex;gap:var(--s2)}
+.keys .from{grid-column:1/-1;margin-top:var(--s2)}
+.rsa .field textarea{height:112px}.rsa .options label span{padding:0 var(--s4)}
+@media(min-width:1024px) and (max-width:1279px),(max-width:559px){.keys{grid-template-columns:1fr auto}.keys .field,.keys .from{grid-column:1/-1}.keys .field~.field{margin-top:var(--s2)}}
+.acts{display:flex;flex-wrap:wrap;column-gap:var(--s4)}
 #pw-out{word-break:break-all}
 /* how strong a password is */
 .strength{padding:var(--s3) var(--s4) var(--s4);font-size:17px;line-height:26px}
@@ -143,11 +156,12 @@ b.size{font-size:17px;color:var(--ink)}
 }
 @media(max-width:639px){
   .tools{margin-top:var(--s5)}
-  .options{margin-top:var(--s5);width:auto}.options label{flex:1}.options label span{justify-content:center}
+  .options{margin-top:var(--s5);width:auto}.options label{flex:1}.options label span,.rsa .options label span{justify-content:center;padding-inline:var(--s1)}.rsa .options{flex-wrap:wrap}
   .input{margin-top:var(--s4)}.field,.two{margin-top:var(--s1)}
   .field textarea{height:112px;padding:var(--s3)}.field>:is(input:not([type=range]),select){height:48px;padding-inline:var(--s3)}
   .input .btn{width:100%;height:48px;margin-top:var(--s4)}
   .two{min-height:120px}
+  .keys .field>:is(textarea,input:not([type=range])){height:88px}.keys .field>input:not([type=range]){padding-bottom:50px}
   .plate{padding:var(--s3) var(--s4) var(--s4)}
   .result{margin-top:var(--s5)}
   .window{min-height:180px}

@@ -47,8 +47,8 @@ Below 1024 px there is one column in the same order: names, tool, options, input
 Each name is a normal link with its own address: `#hashing`, `#encoder`, `#aes`, `#ciphers`, `#passwords`, `#rsa`, `#breach`, the
 same as in the old toolkit. Back and Forward work, and Tab and Enter are all the keyboard needs. After a change the focus is on the
 tool, so its name is read out and Tab goes to its first control. Each tool keeps its own text while the page is open; no text goes from
-one to another, into the address or into storage. Without an address Hashing opens, as before. RSA Keys and Breach Check are not
-built: their names are plain text, and one line leads to the old toolkit.
+one to another, into the address or into storage. Without an address Hashing opens, as before. Breach Check is not
+built: its name is plain text, and one line leads to the old toolkit.
 
 ## AES Vault
 
@@ -136,7 +136,7 @@ In all four: the example text in the fields is gone, as in AES Vault, and the ex
 
 ## Plate without a shackle
 
-Only AES Vault locks something. The plate of the other tools is the same, its top edge at the same height. Two things move: the bar of
+Only AES Vault and RSA Keys lock something. The plate of the other tools is the same, its top edge at the same height. Two things move: the bar of
 the strength glides for 0.2 s, and the seam is lit for 0.3 s when a password was made. Neither with reduced motion.
 
 ## Where the results differ from the old toolkit
@@ -162,3 +162,44 @@ Everything that the old toolkit does right is the same. It gives wrong or mislea
 A wrong XOR key can also give readable text. It is shown like any other result, and nothing on the page says that a key was right.
 
 Caesar, ROT13, Atbash and Vigenère change only A to Z, in both. When the text has other letters, the page says so.
+
+## RSA Keys
+
+What the old toolkit has. Everything is kept.
+
+| Old | Now |
+|---|---|
+| Purpose: Encrypt / Decrypt or Sign / Verify, then a button for each | Encrypt, Decrypt, Sign, Verify in one row. Each shows only the fields it needs |
+| One key pair for each purpose | The same. Encrypt and Decrypt share one, Sign and Verify the other |
+| 2048-bit pair, made when the tool is opened; "Generate key pair" makes another | The same. "Make new keys" |
+| Public key, "share freely", Copy | "Share it. It encrypts" (or verifies), Copy |
+| Private key, "keep secret", Copy | "Keep secret. It decrypts" (or signs), Copy. Dots until Show |
+| Encrypt, Decrypt, Copy | The same |
+| Swap: result and text change places | "Decrypt this" and "Encrypt this": the result goes into the field of the other mode |
+| Sign, then change the message, then Verify | "Verify this" takes the message and the signature along; then change the message |
+| Status line: ready, done, refused | In the window, at the field it is about, and read out |
+| Keys last as long as the page | The same, and the page says so |
+| Explanation | The chapter in Learn |
+
+**New:** both keys can be replaced by pasting another one. Without that, nobody could use a key from somebody else, or one made in the old toolkit.
+
+| State | Input side | Plate |
+|---|---|---|
+| Making keys | The old keys go at once, the two fields are lit, the button says "Making keys" | The old result is gone |
+| Encrypted, opened | | As in AES Vault: the shackle drops or springs up |
+| Signed, valid, not valid | | The shackle stays open and still: a signature hides nothing |
+| Message too long | "Too long: 240 of 190 bytes", at the message | Nothing moves |
+| Wrong key, or changed text | | One message: "The key does not fit, or the text was changed." The shackle jolts and stays shut |
+| Damaged key | "Not a working private key", at the key. Also for another kind of key | Nothing moves |
+| The other key of the pair | "This is a private key", so that nobody shares it by mistake | Nothing moves |
+| Damaged text | "Not complete encrypted text. Paste all of it.", at the text | Nothing moves |
+| Not valid | | One message: the message, the signature or the key does not fit |
+
+Decisions:
+
+- **What cannot be told apart.** RSA-OAEP gives the same answer to another key and to changed text. A public key with one changed character
+  can still be a working key, only nobody has its other half. The browser cannot see that, so the page cannot say it.
+- **A new key clears the result,** like a new message or another mode.
+- **Hidden means hidden:** before Show the key is in a password field, so screen readers read no key out either.
+- **Same settings as before:** RSA-OAEP and RSA-PSS with SHA-256, salt of 32 bytes, keys as PEM. Keys under 2048 bits are refused.
+- **The old toolkit cannot take in a key.** Text encrypted here opens there only when it was encrypted with a public key made there.

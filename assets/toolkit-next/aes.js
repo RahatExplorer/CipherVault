@@ -10,6 +10,7 @@ async function deriveKey(pass, salt){
 function b64enc(bytes){let s='';bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s);}
 function b64dec(str){const bin=atob(str.trim());return Uint8Array.from(bin,c=>c.charCodeAt(0));}
 
+export {b64enc,b64dec};
 export async function encrypt(msg,pass){
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const iv=crypto.getRandomValues(new Uint8Array(12));

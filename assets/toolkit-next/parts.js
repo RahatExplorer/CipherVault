@@ -40,6 +40,22 @@ export function plate(root,announce,ready=()=>true){
     put(value,words='',refused=false){out.value=value;out.scrollTop=0;note.textContent=words;box.classList.toggle('refused',refused);copy.hidden=!value;uncopy();},
     get full(){return!!(out.value||note.textContent);}};
 }
+/* the shackle on a plate that really locks something. lock() puts it where it belongs; the three moves go from where it was to there */
+export function shackle(box){
+  if(!box.querySelector('.shackle'))box.prepend(document.querySelector('.shackle').cloneNode(true));
+  const bar=box.querySelector('.shackle g'),UP=-46;
+  const move=(frames,ms)=>{if(!still())bar.animate(frames.map(([y,offset,easing,x=0])=>({transform:`translate(${x}px,${y}px)`,offset,easing})),{duration:ms});};
+  return{
+    lock(on){for(const a of bar.getAnimations())a.cancel();box.classList.toggle('locked',on);},
+    drop:()=>move([[UP,0,'cubic-bezier(.6,0,1,.6)'],[0,.5,'ease-out'],[-6,.68,'ease-in'],[0,.86],[0,1]],400),
+    spring:()=>move([[0,0,'cubic-bezier(.2,.7,.3,1)'],[UP-7,.5,'ease-in-out'],[UP+3,.76,'ease-in-out'],[UP,1]],450),
+    jolt:()=>move([[0,0,'ease-out'],[-9,.16,'ease-in',1],[0,.34,'ease-out',-1],[-6,.54,'ease-in',1],[0,.72],[0,1]],450)};
+}
+/* browsers give their cryptography only to secure pages */
+export function secure(root,put){
+  if(globalThis.crypto?.subtle)return true;
+  put('','This tool needs a secure page. Open it over https.');for(const f of root.querySelectorAll('.input :is(textarea,input,button)'))f.disabled=true;return false;
+}
 /* where the result of a button is out of sight, mostly on phones, it comes into view */
 export function see(box){const w=box.querySelector('.window').getBoundingClientRect(),r=box.getBoundingClientRect();if(w.top<0||w.top>innerHeight-140)box.scrollIntoView({block:w.top<0||r.height>innerHeight-40?'start':'end',behavior:still()?'instant':'smooth'});}
 
