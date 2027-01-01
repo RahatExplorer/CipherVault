@@ -95,7 +95,7 @@ Everything here is kept. "Now" says where it is, or what is different.
 | Copy for each hash | Copy in each row |
 | Size in bytes | On the plate |
 | Hash of an empty text | Shown from the start |
-| Line: SHA from Web Crypto, MD5 from a small script | Under the field. **Question: is it worth keeping?** |
+| Line: SHA from Web Crypto, MD5 from a small script | Removed, as agreed |
 
 | Encoder | Now |
 |---|---|
@@ -157,6 +157,8 @@ Everything that the old toolkit does right is the same. It gives wrong or mislea
 | Vigenère with a key without A to Z | The text unchanged, as if encoded | "Use letters A to Z" |
 | XOR with an empty key | The text unchanged, as if encoded | "Enter a key" |
 | XOR with a key outside Latin letters, such as Bangla | Output that can never be decoded | "Use letters A to Z" |
-| XOR decode with the wrong key or bad hex | Replacement signs or wrong text | A message |
+| XOR decode, and the bytes are not text, or the hex is not valid | Replacement signs or wrong text | A message |
+
+A wrong XOR key can also give readable text. It is shown like any other result, and nothing on the page says that a key was right.
 
 Caesar, ROT13, Atbash and Vigenère change only A to Z, in both. When the text has other letters, the page says so.

@@ -1,6 +1,6 @@
 /* Ciphers: five classic ones, both ways, while it is typed */
 import {caesar,atbash,vigenere,xorHex} from './ciphers.js';
-import {hexOnly} from './encode.js';
+import {hexOnly,isText} from './encode.js';
 import {choice,field,live,plate} from './parts.js';
 /* each cipher keeps its own key. key: the label. wrong: what is not usable as a key */
 const CIPHERS={
@@ -17,7 +17,9 @@ export function ciphers(root,{announce}){
     const c=CIPHERS[now],t=text.value,wrong=c.key?c.wrong(key.value):'';
     if(wrong)return{key:wrong};if(!t)return{out:''};
     if(now==='xor'&&dir==='dec'){const h=hexOnly(t);if(h===null)return{text:'Not valid Hex'};
-      const r=xorHex(h,key.value,'dec');return r.includes('\ufffd')?{note:'This gives no text. Check the key and the hex.'}:{out:r};}
+      /* a wrong key can give text too, so a result says nothing about the key. Only bytes that are no text at all are an error */
+      const bytes=Uint8Array.from(h.match(/../g)||[],(x,i)=>parseInt(x,16)^key.value.charCodeAt(i%key.value.length));
+      return isText(bytes)?{out:xorHex(h,key.value,'dec')}:{note:'This gives no text. Check the key and the hex.'};}
     return{out:c.run(t,key.value,dir)};}
   const result=live($('[data-plate]'),{size:()=>text.value.length,work,
     show(r){out.put(r.out??'',r.note,!!r.note);clearTimeout(late);

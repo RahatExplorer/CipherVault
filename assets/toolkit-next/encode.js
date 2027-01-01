@@ -12,7 +12,7 @@ function fromBin(str){const parts=str.trim().split(/\s+/);return dec.decode(new 
 const TO={base64:toBase64,hex:toHex,url:encodeURIComponent,binary:toBin};
 export const FORMATS={base64:'Base64',hex:'Hex',url:'URL',binary:'Binary'};
 const bad=words=>({error:words}),NOT_TEXT='These bytes are not text';
-const isText=bytes=>{try{strict.decode(bytes);return true;}catch{return false;}};
+export const isText=bytes=>{try{strict.decode(bytes);return true;}catch{return false;}};
 
 export function encode(format,text){try{return{text:TO[format](text)};}catch{return bad('One character is broken');}}   // half an emoji, for example
 export function decode(format,v){
