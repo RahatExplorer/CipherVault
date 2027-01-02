@@ -1,6 +1,17 @@
 # The switch: the new pages take over
 
-## What is there today
+Done on 2 January 2027, on the branch `finish-and-polish`. Not pushed. The tag `before-switch` is the commit before it.
+
+## To undo it
+
+```
+git revert --no-edit ":/^Switch to the new pages"
+```
+
+Tried in a temporary worktree: every file was again the same as at `before-switch`. It works in Bash and PowerShell. If the same lines were
+changed by later commits, git will ask how to join them. To check the switch: `node tests/run.js "switch "`
+
+## What was there before
 
 Checked on the live site on 2 January 2027. It has no `vercel.json`, no sitemap, no `robots.txt`, no own 404 page, no service worker and
 no cache rules. A missing page gets Vercel's own 404. Short addresses such as `/toolkit` do **not** work there, only `/toolkit.html`.
@@ -70,5 +81,5 @@ Two sentences of the home page would become untrue, because the new toolkit uses
 | Home: three steps of AES | Learn, chapter 3 |
 | Toolkit: everything in the seven tools | Listed in `docs/toolkit-next/plan.md`, approved |
 | Toolkit: an explanation beside each tool | A link to its chapter in Learn |
-| **Home and Toolkit: light theme** | **No new place** |
-| **Home: slider for the colour of the lightning** | **No new place** |
+| Home and Toolkit: light theme | No new place. Agreed: dark only. Learn keeps its button |
+| Home: slider for the colour of the lightning | No new place. Agreed: it goes |
