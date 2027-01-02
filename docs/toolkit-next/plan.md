@@ -1,6 +1,6 @@
 # New toolkit: plan
 
-`toolkit-next.html` is a workbench beside the vault: the same steel, seams and light as the home page, no 3D. Speed and clarity
+`toolkit.html` is a workbench beside the vault: the same steel, seams and light as the home page, no 3D. Speed and clarity
 come first. `toolkit.html` stays as it is until this page is approved.
 
 ## The one idea
@@ -208,7 +208,7 @@ Decisions:
 
 ## Breach Check
 
-On its own page, `breach-next.html`. `toolkit-next.html` keeps `connect-src 'none'`. This page allows one address, `https://api.pwnedpasswords.com/range/`.
+On its own page, `breach.html`. `toolkit.html` keeps `connect-src 'none'`. This page allows one address, `https://api.pwnedpasswords.com/range/`.
 
 What the old toolkit has. Everything is kept but the example.
 

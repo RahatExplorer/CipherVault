@@ -1,6 +1,6 @@
 # Hashing in motion
 
-The full path from the door to Encoder, in `home-next.html`. Encoder stands still for now. The other four machines are only scenery.
+The full path from the door to Encoder, in `index.html`. Encoder stands still for now. The other four machines are only scenery.
 
 ## Rounds
 

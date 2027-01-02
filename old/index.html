@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CipherVault — Interactive Cryptography Toolkit</title>
+<meta name="description" content="CipherVault is an interactive cryptography toolkit for learning. Hash, encrypt, encode, sign and explore ciphers in your browser. What you type is not sent or stored." />
+<meta name="keywords" content="cryptography toolkit, AES encryption, SHA-256 hash generator, RSA key generator, cipher tool, cybersecurity, Web Crypto, password strength, encoder, Base64" />
+<meta name="author" content="CipherVault" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#070b16" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#eef2f9" media="(prefers-color-scheme: light)" />
+<!-- Canonical — replace with your deployed URL -->
+<link rel="canonical" href="https://cipher-vault-vert.vercel.app/" />
+
+<!-- Open Graph / Facebook / LinkedIn -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="CipherVault" />
+<meta property="og:url" content="https://cipher-vault-vert.vercel.app/" />
+<meta property="og:title" content="CipherVault — The cryptography toolkit that teaches" />
+<meta property="og:description" content="Hash, encrypt, encode, sign and try classic ciphers in your browser, with the browser's own Web Crypto engine. Built for learning." />
+<meta property="og:image" content="https://cipher-vault-vert.vercel.app/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="CipherVault — interactive cryptography toolkit" />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="CipherVault — Interactive Cryptography Toolkit" />
+<meta name="twitter:description" content="Hash, encrypt, encode, sign and explore ciphers in your browser. What you type is not sent or stored." />
+<meta name="twitter:image" content="https://cipher-vault-vert.vercel.app/og-image.png" />
+<meta name="twitter:image:alt" content="CipherVault — interactive cryptography toolkit" />
+
+<!-- Structured data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "CipherVault",
+  "url": "https://cipher-vault-vert.vercel.app/",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires a modern browser with the Web Crypto API",
+  "description": "An interactive cryptography toolkit for learning. Hashing, Base64/Hex encoding, AES-256-GCM encryption, RSA key generation with sign/verify, classic ciphers and password tools run in the browser. A breach check asks Have I Been Pwned with the first five characters of a hash.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "featureList": [
+    "SHA-256/384/512 & legacy hash generator",
+    "Base64, Hex, URL and Binary encoder",
+    "AES-256-GCM encryption with PBKDF2",
+    "RSA-OAEP encryption and RSA-PSS sign/verify",
+    "Classic ciphers: Caesar, ROT13, Atbash, Vigenère, XOR",
+    "Password strength estimate and random generator",
+    "Breach check with Have I Been Pwned"
+  ]
+}
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='14' width='22' height='14' rx='4' fill='%2322e58f'/%3E%3Cpath d='M10 14v-3a6 6 0 0112 0v3' fill='none' stroke='%2338e1ff' stroke-width='3'/%3E%3Ccircle cx='16' cy='20' r='2.2' fill='%2304120c'/%3E%3C/svg%3E" />
+<script>try{var t=localStorage.getItem('cv-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true"></div>
+<canvas id="matrix" aria-hidden="true"></canvas>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand" aria-label="CipherVault home">
+      <svg class="logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="4" y="13" width="24" height="16" rx="4" fill="url(#g1)"/>
+        <path d="M9 13v-3a7 7 0 0114 0v3" stroke="#38e1ff" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="16" cy="20" r="2.4" fill="#04120c"/>
+        <rect x="15" y="21" width="2" height="4" rx="1" fill="#04120c"/>
+        <defs><linearGradient id="g1" x1="4" y1="13" x2="28" y2="29"><stop stop-color="#22e58f"/><stop offset="1" stop-color="#38e1ff"/></linearGradient></defs>
+      </svg>
+      Cipher<b>Vault</b>
+    </a>
+    <div class="nav-right">
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" class="active" aria-current="page">Home</a>
+        <a href="toolkit.html">Toolkit</a>
+        <a href="../learn.html">Learn</a>
+        <a href="toolkit.html" class="nav-cta">Launch Toolkit</a>
+      </nav>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle light or dark theme"></button>
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============ HERO ODYSSEY ============ -->
+<section class="hero-odyssey">
+  <canvas id="lightning" class="lightning-canvas" aria-hidden="true"></canvas>
+  <div class="beam-fallback" aria-hidden="true"></div>
+  <div class="odyssey-scrim" aria-hidden="true"></div>
+  <div class="glow-circle" aria-hidden="true"></div>
+  <div class="planet" aria-hidden="true"></div>
+
+  <div class="odyssey-features" aria-hidden="true">
+    <div class="feature-item"><span class="dot"></span><span><span class="fi-name">Web Crypto</span><br><span class="fi-val">native engine</span></span></div>
+    <div class="feature-item"><span class="dot"></span><span><span class="fi-name">AES-256-GCM</span><br><span class="fi-val">for vaults</span></span></div>
+    <div class="feature-item"><span class="dot"></span><span><span class="fi-name">RSA-2048</span><br><span class="fi-val">for key pairs</span></span></div>
+    <div class="feature-item"><span class="dot"></span><span><span class="fi-name">No accounts</span><br><span class="fi-val">nothing to sign up for</span></span></div>
+  </div>
+
+  <div class="odyssey-content">
+    <h1 class="reveal" style="transition-delay:.08s">Cipher<b>Vault</b></h1>
+    <h2 class="reveal" style="transition-delay:.16s">Learn cryptography by doing it, in your browser</h2>
+    <p class="reveal" style="transition-delay:.24s">Every hash, cipher and key is made on your device, and what you type is not sent or stored. This lightning is 100&nbsp;% code; drag the slider to tune its hue.</p>
+    <div class="hero-cta reveal" style="transition-delay:.32s">
+      <a href="toolkit.html" class="btn primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        Launch the Toolkit
+      </a>
+      <a href="../learn.html" class="btn ghost">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22a10 10 0 100-20 10 10 0 000 20z"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Learn the concepts
+      </a>
+    </div>
+    <div class="hue-slider reveal" style="transition-delay:.4s">
+      <label for="hueSlider">Tune the lightning</label>
+      <input type="range" id="hueSlider" class="hue-range" min="0" max="360" step="1" value="190" aria-label="Adjust lightning hue" />
+      <span class="hue-value" id="hueValue">190°</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="features wrap" id="features">
+  <div class="sec-head reveal">
+    <div class="eyebrow">// why ciphervault</div>
+    <h2>Security you can watch happen</h2>
+    <p>No accounts, no uploads, no analytics scripts. Cryptography built on open web standards.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat reveal">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6l8-4z"/></svg></div>
+      <h3>Runs in your browser</h3>
+      <p>Your messages, passwords and keys are not sent anywhere. Breach Check is the one tool that contacts a service, with the first five characters of a hash. Your browser’s network inspector shows every request.</p>
+    </div>
+    <div class="feat reveal">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+      <h3>Native Web Crypto</h3>
+      <p>AES-GCM, PBKDF2, RSA and the SHA family run on the browser's own cryptographic engine. MD5 and the classic ciphers are small scripts, for learning only.</p>
+    </div>
+    <div class="feat reveal">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
+      <h3>Learn as you go</h3>
+      <p>Each tool includes a short explainer of how it works and what the trade-offs are.</p>
+    </div>
+    <div class="feat reveal">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg></div>
+      <h3>Keeps working offline</h3>
+      <p>Once the toolkit page is open, you can disconnect and its tools keep working. Only Breach Check, and opening another page, need a connection.</p>
+    </div>
+    <div class="feat reveal">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h6"/></svg></div>
+      <h3>Phone or desktop</h3>
+      <p>Every tool works on a phone screen and on a large monitor. The tool tabs can be used with the arrow keys.</p>
+    </div>
+    <div class="feat reveal">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+      <h3>Plain, readable code</h3>
+      <p>No frameworks and no analytics scripts: HTML, one stylesheet and a few scripts you can read. The fonts load from Google Fonts, so Google sees your IP address.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ORBITAL TOOLKIT EXPLORER ============ -->
+<section class="orbital-sec wrap" id="explore">
+  <div class="sec-head reveal">
+    <div class="eyebrow">// the toolkit</div>
+    <h2>Six tools, one orbit</h2>
+    <p>Spin through the suite — tap any node to see what it does, how the tools connect, and open it. All six run in your browser.</p>
+  </div>
+  <div class="orbital-stage" id="orbital" aria-label="Interactive toolkit explorer" role="group"></div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section class="steps wrap" id="how">
+  <div class="sec-head reveal">
+    <div class="eyebrow">// how it works</div>
+    <h2>From plaintext to protected in three steps</h2>
+    <p>This is what the AES Vault does with your message.</p>
+  </div>
+  <div class="step-grid">
+    <div class="step reveal">
+      <span class="step-num">01</span>
+      <h3>Derive a key</h3>
+      <p>Your passphrase is salted and stretched through 250,000 rounds of PBKDF2 into a 256-bit AES key — so every guess at it costs an attacker more time.</p>
+    </div>
+    <div class="step reveal">
+      <span class="step-num">02</span>
+      <h3>Encrypt &amp; authenticate</h3>
+      <p>AES-GCM seals your message with a random IV and produces an authentication tag, so any tampering is detected on decryption.</p>
+    </div>
+    <div class="step reveal">
+      <span class="step-num">03</span>
+      <h3>Share the blob</h3>
+      <p>Salt, IV and ciphertext are packed into one Base64 string. It can only be read with the passphrase, so its safety depends on how hard that is to guess.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta-band wrap">
+  <div class="cta-card reveal">
+    <h2>Your messages, passwords and keys stay in this tab.</h2>
+    <p>Start hashing, encrypting and exploring ciphers now. No sign-up and nothing to install.</p>
+    <a href="toolkit.html" class="btn primary" style="margin:0 auto">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+      Open the toolkit
+    </a>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="index.html" class="brand" style="font-size:18px">
+          <svg class="logo" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="width:30px;height:30px">
+            <rect x="4" y="13" width="24" height="16" rx="4" fill="url(#g2)"/>
+            <path d="M9 13v-3a7 7 0 0114 0v3" stroke="#38e1ff" stroke-width="2.4" stroke-linecap="round"/>
+            <defs><linearGradient id="g2" x1="4" y1="13" x2="28" y2="29"><stop stop-color="#22e58f"/><stop offset="1" stop-color="#38e1ff"/></linearGradient></defs>
+          </svg>
+          Cipher<b>Vault</b>
+        </a>
+        <p>A cryptography toolkit that runs in your browser, built to teach the fundamentals.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h4>Toolkit</h4>
+          <a href="toolkit.html#hashing">Hashing</a>
+          <a href="toolkit.html#encoder">Encoder</a>
+          <a href="toolkit.html#aes">AES Vault</a>
+          <a href="toolkit.html#ciphers">Ciphers</a>
+          <a href="toolkit.html#passwords">Passwords</a>
+          <a href="toolkit.html#rsa">RSA Keys</a>
+          <a href="toolkit.html#breach">Breach Check</a>
+        </div>
+        <div class="foot-col">
+          <h4>Learn</h4>
+          <a href="../learn.html#hashing">Hashing</a>
+          <a href="../learn.html#symmetric">Symmetric (AES)</a>
+          <a href="../learn.html#publickey">Public-key (RSA)</a>
+          <a href="../learn.html#passwords">Passwords &amp; entropy</a>
+        </div>
+        <div class="foot-col">
+          <h4>Trust</h4>
+          <a href="index.html#features">Privacy model</a>
+          <a href="index.html#features">Web Crypto API</a>
+          <a href="../learn.html#golden">Golden rules</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 CipherVault · Educational cryptography toolkit.</span>
+      <span>Not a substitute for audited, production key management.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="assets/hero.js"></script>
+<script src="assets/orbital.js"></script>
+<script src="../assets/tilt-cards.js"></script>
+</body>
+</html>

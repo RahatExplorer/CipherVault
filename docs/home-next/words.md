@@ -1,6 +1,6 @@
 # Fewer words
 
-Visible words on `home-next.html`, counted by a script. Results made in the browser (hashes, ciphertext, the opened message) are
+Visible words on `index.html`, counted by a script. Results made in the browser (hashes, ciphertext, the opened message) are
 not counted. The sample message in the fields is counted: it stands there six times, 66 words, before and after.
 
 | | Before | After |

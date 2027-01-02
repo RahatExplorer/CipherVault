@@ -1,5 +1,5 @@
 /* structure, contrast on real pixels, zoom, text spacing, forced colours for the part below the chamber */
-require('../base');const {chromium}=require('playwright-core');const ok=(n,v,x='')=>console.log(v?'pass':'FAIL',n,typeof x==='string'?x:JSON.stringify(x));const U=process.env.BASE+'/home-next';
+require('../base');const {chromium}=require('playwright-core');const ok=(n,v,x='')=>console.log(v?'pass':'FAIL',n,typeof x==='string'?x:JSON.stringify(x));const U=process.env.BASE+'/';
 const go=async(o,h='')=>{const b=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=d3d11','--ignore-gpu-blocklist']});const c=await b.newContext(o);const p=await c.newPage();await p.goto(U+h);if(!h&&!o.forcedColors)await p.waitForSelector('html.open',{timeout:30000});await p.waitForTimeout(900);return{b,p};};
 const lum=c=>{const f=c.map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*f[0]+.7152*f[1]+.0722*f[2];},cr=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05);};
 (async()=>{const jobs=[async()=>{for(const [n,o,h] of [['live',{viewport:{width:1440,height:900}},''],['still',{viewport:{width:1440,height:900}},'#still']]){const {b,p}=await go(o,h);

@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    { "source": "/home-next", "destination": "/", "permanent": false },
+    { "source": "/home-next.html", "destination": "/", "permanent": false },
+    { "source": "/toolkit-next", "destination": "/toolkit.html", "permanent": false },
+    { "source": "/toolkit-next.html", "destination": "/toolkit.html", "permanent": false },
+    { "source": "/breach-next", "destination": "/breach.html", "permanent": false },
+    { "source": "/breach-next.html", "destination": "/breach.html", "permanent": false }
+  ]
+}

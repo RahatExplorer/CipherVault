@@ -17,7 +17,7 @@ function show(id){
   centre();made[id]?.opened?.();
 }
 function address(first){
-  const id=location.hash.slice(1);if(id==='breach'){location.replace('breach-next.html');return;}                       // it has its own page, as the only one that uses the network
+  const id=location.hash.slice(1);if(id==='breach'){location.replace('breach.html');return;}                       // it has its own page, as the only one that uses the network
   const next=Object.hasOwn(TOOLS,id)?id:!id||!shown?FIRST:shown;
   if(next===shown)return;
   show(next);

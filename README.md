@@ -21,7 +21,7 @@ Hash, encrypt, encode, sign, and explore classic ciphers in your browser, with i
 | **RSA Keys** | 2048-bit key pair generation, encrypt/decrypt, sign/verify | **RSA-OAEP** (encryption) + **RSA-PSS** (signatures), PEM export of the keys made here; no key import |
 | **Breach Check** | Looks a password up in Have I Been Pwned | Sends the first 5 characters of its SHA-1 hash, compares the rest in the browser. Says the check failed unless a valid reply came back |
 
-Each tool has a short **"how it works"** explainer and its own link: `toolkit.html#hashing`, `#encoder`, `#aes`, `#ciphers`, `#passwords`, `#rsa`, `#breach`.
+Each tool links to its chapter in Learn, and has its own link: `toolkit.html#hashing`, `#encoder`, `#aes`, `#ciphers`, `#passwords`, `#rsa`, and `breach.html`.
 
 The strength estimate knows a short list of words and nothing about you. Treat it as a hint, not a promise.
 
@@ -29,11 +29,10 @@ The strength estimate knows a short list of words and nothing about you. Treat i
 
 ## 🎯 Design
 
-- **Two themes** — dark by default, with a light mode. The choice is kept in `localStorage`; nothing else is.
-- **Motion** — a particle network, a lightning canvas and scroll reveals, reduced or switched off for `prefers-reduced-motion`.
-- **Phone and desktop** — the tool tabs also work with the arrow keys.
-- **No packages or build step.** The three pages use one stylesheet and five scripts, with no framework. No analytics scripts.
-- **New home page, in progress** — `home-next.html` is a 3D version of the home page. It uses Three.js 0.188.0 and fonts that are stored in this repository, so it asks no other site for anything.
+- **Home page** — a vault in 3D. Six machines work on the message you type. Devices that ask for less motion, small windows and browsers without 3D get still pictures of it.
+- **Toolkit and Breach Check** — plain pages in the same steel, without 3D. Dark only.
+- **Learn** — still in the first design, with a dark and a light theme. The choice is kept in `localStorage`; nothing else is.
+- **No packages or build step**, no framework, no analytics. Three.js 0.188.0 and the fonts are stored in this repository. Only Learn loads its fonts from Google.
 
 ---
 
@@ -42,26 +41,23 @@ The strength estimate knows a short list of words and nothing about you. Treat i
 CipherVault is a **multi-page static site** — no build step, no framework.
 
 ```
-index.html          # Home / landing page
-toolkit.html        # The console: six tools and the breach check
+index.html          # Home page: the vault, its six machines, privacy
+toolkit.html        # Six tools. Cannot use the network
+breach.html         # Breach Check. Can ask Have I Been Pwned, and nobody else
 learn.html          # Cryptography 101 guide
+chamber-still.html  # The six machines as stills, for checks. Not linked
 assets/
-  styles.css        # Shared stylesheet (light + dark themes)
-  site.js           # Every page: menu, theme, scroll reveal, loader, search, particles
-  tools.js          # The tools (toolkit.html)
-  hero.js           # Lightning (index.html)
-  orbital.js        # Tool explorer (index.html)
-  tilt-cards.js     # Cards (index.html, learn.html)
-  home-next/        # Scripts, styles, fonts and stills of the new home page
-  toolkit-next/     # Scripts and styles of the new toolkit
+  home-next/        # Scripts, styles, fonts and stills of the home page
+  toolkit-next/     # Scripts and styles of the toolkit and Breach Check
+  styles.css        # Learn: styles
+  site.js           # Learn: menu, theme, scroll reveal, search, particles
+  tilt-cards.js     # Learn: cards
   vendor/           # Three.js 0.188.0
-home-next.html      # New home page, in progress (3D)
-toolkit-next.html   # New toolkit: six tools. Cannot use the network
-breach-next.html    # New toolkit: Breach Check. Can ask Have I Been Pwned, and nobody else
-chamber-still.html  # Its six machines as stills, for review
-docs/toolkit-next/  # Its plan, review and pictures of every state
-docs/home-next/     # Design notes, scores and measurements
-tests/              # Browser checks; .vercelignore keeps them off the site
+vercel.json         # Redirects
+.vercelignore       # Keeps old/ and tests/ off the site
+old/                # The first home page and toolkit, for the tests
+docs/               # Plans, measurements, and the switch to the new pages
+tests/              # Browser checks
 og-image.png        # 1200×630 social share card
 og-image.svg        # Editable source for the card
 ```
@@ -84,7 +80,7 @@ node tests/run.js             # all of them
 node tests/run.js aes         # only those with "aes" in the name
 ```
 
-Any static host works. Once the toolkit page is open its tools keep working without a connection, except Breach Check. Opening another page needs the connection; there is no offline copy.
+Any static host works. Once the toolkit page is open its tools keep working without a connection. Breach Check needs one. Opening another page needs the connection; there is no offline copy.
 
 The Web Crypto API needs `https://` or `localhost`.
 
@@ -99,7 +95,8 @@ The SEO + social-share metadata (canonical links, Open Graph `og:url`/`og:image`
 Files to upload:
 
 ```
-index.html  toolkit.html  learn.html
+index.html  toolkit.html  breach.html  learn.html
+vercel.json
 assets/
 og-image.png  og-image.svg
 ```
@@ -117,7 +114,7 @@ npx -y sharp-cli -i og-image.svg -o . -f png resize 1200 630
 ## 🔒 Security notes
 
 - All cryptographic operations run **in your browser**. The site's code sends no message, password or key. You can check this in the network inspector.
-- **Requests to others:** the fonts of the current pages come from Google Fonts, and Breach Check asks `api.pwnedpasswords.com` when you press its button. Both can see your IP address.
+- **Requests to others:** the fonts of Learn come from Google Fonts, and Breach Check asks `api.pwnedpasswords.com` when you press its button. Both can see your IP address. Each page has a Content Security Policy: only Breach Check can send a request from a script, and only to that address.
 - RSA key pairs are made in the browser and are gone when the page is closed, unless you copy them.
 - AES keys come from your passphrase with 250,000 rounds of PBKDF2, so a passphrase that is easy to guess gives weak protection.
 - Legacy algorithms (MD5, SHA-1) and classic ciphers are included **for education and comparison only** — never use them for real security.
@@ -127,6 +124,6 @@ npx -y sharp-cli -i og-image.svg -o . -f png resize 1200 630
 
 ## 🛠 Tech
 
-Vanilla HTML / CSS / JavaScript · Web Crypto API · Inter + JetBrains Mono (Google Fonts)
+Vanilla HTML / CSS / JavaScript · Web Crypto API · Three.js · Archivo + Martian Mono, in the repository · Inter + JetBrains Mono on Learn (Google Fonts)
 
 © 2026 CipherVault · Educational cryptography toolkit.

@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- this page cannot send anything anywhere -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'" />
 <title>Learn Cryptography — CipherVault</title>
 <meta name="description" content="A plain-English guide to the cryptography that powers CipherVault: hashing, encoding, symmetric (AES) and public-key (RSA) encryption, classic ciphers, and password entropy — with links to try each concept live." />
 <meta name="author" content="CipherVault" />
@@ -259,7 +261,7 @@
           <a href="toolkit.html#ciphers">Ciphers</a>
           <a href="toolkit.html#passwords">Passwords</a>
           <a href="toolkit.html#rsa">RSA Keys</a>
-          <a href="toolkit.html#breach">Breach Check</a>
+          <a href="breach.html">Breach Check</a>
         </div>
         <div class="foot-col">
           <h4>Learn</h4>
@@ -270,8 +272,7 @@
         </div>
         <div class="foot-col">
           <h4>Trust</h4>
-          <a href="index.html#features">Privacy model</a>
-          <a href="index.html#features">Web Crypto API</a>
+          <a href="index.html#privacy">Privacy model</a>
           <a href="learn.html#golden">Golden rules</a>
         </div>
       </div>

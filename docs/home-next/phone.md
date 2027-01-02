@@ -52,6 +52,6 @@ Given up on all phones: the glow around bright letters, the darkened corners and
 
 Above 60 ms for 6 seconds at level 0: the still page, at the same machine. Pages less than 540 high always get the still page.
 
-`home-next.html#debug` shows three lines in the top bar: level, 3D size and graphics chip; frame time, worst frame, script time (cpu), graphics time (gpu, `?` where the browser does not tell), draw calls, triangles and position; screen, bars and why the level last changed.
+`index.html#debug` shows three lines in the top bar: level, 3D size and graphics chip; frame time, worst frame, script time (cpu), graphics time (gpu, `?` where the browser does not tell), draw calls, triangles and position; screen, bars and why the level last changed.
 
 Frames: `frames/phone-*.jpg`. `phone-before-after.jpg` shows the Encoder before and after the second round.

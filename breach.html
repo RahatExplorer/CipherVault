@@ -5,10 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- connect-src: this page can ask Have I Been Pwned, and nobody else -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.pwnedpasswords.com/range/; form-action 'none'; base-uri 'none'">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f1417">
 <title>Breach Check: CipherVault toolkit</title>
 <meta name="description" content="Look a password up in known data breaches. Only five characters of its hash are sent.">
+<meta name="author" content="CipherVault">
+<link rel="canonical" href="https://cipher-vault-vert.vercel.app/breach.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CipherVault">
+<meta property="og:url" content="https://cipher-vault-vert.vercel.app/breach.html">
+<meta property="og:title" content="Breach Check: CipherVault toolkit">
+<meta property="og:description" content="Look a password up in known data breaches. Only five characters of its hash are sent.">
+<meta property="og:image" content="https://cipher-vault-vert.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CipherVault, the cryptography toolkit that teaches">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230f1417'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23dfe6e8' stroke-width='4' stroke-dasharray='5.46 2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23dfe6e8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/home-next/grid.css">
 <link rel="stylesheet" href="assets/home-next/home.css">
@@ -20,19 +31,19 @@
 <a class="skip" href="#breach">Skip to the tool</a>
 <header class="bar grid">
   <a class="brand" href="index.html">CipherVault</a>
-  <nav aria-label="Primary"><a href="toolkit-next.html" aria-current="true">Toolkit</a><a href="learn.html">Learn</a></nav>
+  <nav aria-label="Primary"><a href="toolkit.html" aria-current="true">Toolkit</a><a href="learn.html">Learn</a></nav>
 </header>
 <p class="sr" role="status"></p>
 <main class="grid work">
   <nav class="names" aria-label="Tools">
     <ul>
-      <li><a href="toolkit-next.html#hashing">Hashing</a></li>
-      <li><a href="toolkit-next.html#encoder">Encoder</a></li>
-      <li><a href="toolkit-next.html#aes">AES Vault</a></li>
-      <li><a href="toolkit-next.html#ciphers">Ciphers</a></li>
-      <li><a href="toolkit-next.html#passwords">Passwords</a></li>
-      <li><a href="toolkit-next.html#rsa">RSA Keys</a></li>
-      <li class="apart"><a href="breach-next.html" aria-current="page">Breach Check</a></li>
+      <li><a href="toolkit.html#hashing">Hashing</a></li>
+      <li><a href="toolkit.html#encoder">Encoder</a></li>
+      <li><a href="toolkit.html#aes">AES Vault</a></li>
+      <li><a href="toolkit.html#ciphers">Ciphers</a></li>
+      <li><a href="toolkit.html#passwords">Passwords</a></li>
+      <li><a href="toolkit.html#rsa">RSA Keys</a></li>
+      <li class="apart"><a href="breach.html" aria-current="page">Breach Check</a></li>
     </ul>
   </nav>
   <div class="tools">
@@ -52,18 +63,18 @@
         <div class="plate">
           <span class="title">Result</span>
           <div class="window">
-            <div class="strength" data-answer hidden><p class="verdict" data-verdict></p><p data-words></p><a href="toolkit-next.html#passwords" data-new>Make a new one</a></div>
+            <div class="strength" data-answer hidden><p class="verdict" data-verdict></p><p data-words></p><a href="toolkit.html#passwords" data-new>Make a new one</a></div>
             <p class="note" data-note></p>
           </div>
         </div>
       </div>
     </section>
   </div>
-  <p class="learn"><a href="home-next.html#privacy">What Have I Been Pwned sees</a></p>
+  <p class="learn"><a href="index.html#privacy">What Have I Been Pwned sees</a></p>
 </main>
 <footer class="grid foot">
   <p>Made for learning. For real secrets, use independently audited software.</p>
-  <a href="home-next.html#privacy">Privacy</a>
+  <a href="index.html#privacy">Privacy</a>
 </footer>
 </body>
 </html>

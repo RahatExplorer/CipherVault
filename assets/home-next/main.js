@@ -11,6 +11,8 @@ import {S,COUNT,stop as spot,from as holds,to as leaves,at} from './stops.js';
 import {holdHeights,makeLine,makeRest,frontOf,PHONE_LEVELS,holdBack,firstLevel,sharpness,makeDebug,cardClock} from './phone.js';
 const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 root.classList.add('js');
+/* the parts of the first home page, by their new names */
+const MOVED={features:'#privacy',explore:'#tools',orbital:'#tools',how:'learn.html#symmetric'},moved=()=>{const part=location.hash.slice(1);if(Object.hasOwn(MOVED,part))location.replace(MOVED[part]);};moved();addEventListener('hashchange',moved);
 
 /* ---- one message, one field at the door and one beside each machine that uses it ---- */
 const input=$('#msg'),fields=$$('#msg,[data-msg]'),hex=$('.hex'),note=$('.note'),status=$('[role=status]'),SAMPLE=input.placeholder;
