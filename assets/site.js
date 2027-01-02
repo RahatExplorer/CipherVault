@@ -121,6 +121,25 @@ if(themeBtn){
   themeBtn.addEventListener('click',()=>{ theme = theme==='dark' ? 'light' : 'dark'; applyTheme(theme); });
 }
 
+/* ---------- arriving at a chapter ----------
+   Safari's engine drops the smooth scroll to a # link when the page has loaded, and stays halfway.
+   If the scroll stopped short, and nobody has touched the page, go on to the chapter. */
+const aim=location.hash.length>1&&document.getElementById(location.hash.slice(1));
+if(aim&&performance.getEntriesByType('navigation')[0]?.type==='navigate'){
+  let free=true;
+  ['wheel','touchstart','pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{free=false;},{once:true,passive:true}));
+  addEventListener('load',()=>{
+    let y=-1, still=0;
+    const t=setInterval(()=>{
+      if(!free) return clearInterval(t);
+      if(scrollY!==y){ y=scrollY; still=0; return; }
+      if(++still<2) return;
+      clearInterval(t);
+      if(Math.abs(aim.getBoundingClientRect().top-parseFloat(getComputedStyle(aim).scrollMarginTop))>4) aim.scrollIntoView();
+    },100);
+  });
+}
+
 /* ---------- scroll reveal ----------
    Scroll/position based so it never depends on IntersectionObserver firing.
    Content is visible by default; .cv-anim enables the hide-then-reveal only

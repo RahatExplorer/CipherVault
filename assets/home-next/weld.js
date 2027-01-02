@@ -102,8 +102,9 @@ export function toScreen(THREE,root){
   root.traverse(o=>{const m=o.material;if(!m?.isShaderMaterial||m.userData.direct)return;m.userData.direct=true;m.toneMapped=true;const soft=m.blending===THREE.AdditiveBlending&&!o.isInstancedMesh?'gl_FragColor.rgb*=.4;':'';
     m.fragmentShader=m.fragmentShader.replace(/}\s*$/,`\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n${soft}}`);m.needsUpdate=true;});
 }
-/* stands in for post.js */
+/* stands in for post.js. The whole picture is cleared, and only the drawing is cut off at the words: when Firefox clears a part of an
+   opaque picture, it leaves a wrong depth there, and the room stays black */
 export function makeDirect(renderer){
   return {target:null,silent:false,use(){},size(){},
-    render(...list){const auto=renderer.autoClear;renderer.setRenderTarget(null);for(let i=0;i<list.length;i+=2){renderer.autoClear=!i;if(i&&!list[i].children.some(o=>o.visible))continue;renderer.render(list[i],list[i+1]);}renderer.autoClear=auto;}};
+    render(...list){const auto=renderer.autoClear,cut=renderer.getScissorTest();renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(cut);renderer.autoClear=false;for(let i=0;i<list.length;i+=2){if(i&&!list[i].children.some(o=>o.visible))continue;renderer.render(list[i],list[i+1]);}renderer.autoClear=auto;}};
 }

@@ -12,7 +12,7 @@ import {holdHeights,makeLine,makeRest,frontOf,PHONE_LEVELS,holdBack,firstLevel,s
 const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 root.classList.add('js');
 /* the parts of the first home page, by their new names */
-const MOVED={features:'#privacy',explore:'#tools',orbital:'#tools',how:'learn.html#symmetric'},moved=()=>{const part=location.hash.slice(1);if(Object.hasOwn(MOVED,part))location.replace(MOVED[part]);};moved();addEventListener('hashchange',moved);
+const MOVED={features:'#privacy',explore:'#tools',orbital:'#tools',how:'learn.html#symmetric'},moved=()=>{const part=location.hash.slice(1);if(Object.hasOwn(MOVED,part))location.replace(MOVED[part]);};addEventListener('hashchange',moved);
 
 /* ---- one message, one field at the door and one beside each machine that uses it ---- */
 const input=$('#msg'),fields=$$('#msg,[data-msg]'),hex=$('.hex'),note=$('.note'),status=$('[role=status]'),SAMPLE=input.placeholder;
@@ -81,6 +81,7 @@ else{
   /* the page is on screen before any 3D work starts */
   requestAnimationFrame(()=>setTimeout(()=>start(parts).catch(e=>{console.warn('3D unavailable, showing the still version',e);onJob=null;Object.values(others).forEach(t=>t.detach());clean();still();})));
 }
+moved();   // only now has the page its full length, and Firefox scrolls once
 
 const breathe=()=>new Promise(r=>setTimeout(r));          // lets the page answer between two slow steps
 async function start(parts){
