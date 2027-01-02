@@ -85,3 +85,12 @@ Looked at in every state, 320 to 1440 px, beside the approved AES Vault. Picture
 Measured: axe finds nothing in any state at 1440 and 360 px. All text has at least 4.5 to 1. Nothing is cut at 400% zoom or with wide text spacing.
 
 Not done: a real screen reader, a real phone, Safari and Firefox. Breach Check was tested with made-up answers only, never with the real service.
+
+# After the approval
+
+| Found | Done |
+|---|---|
+| On touch screens a tapped button kept its hover colour. Real, not only in the pictures: the browser goes on calling it hovered | Hover colours only where there is a mouse. The focus ring is as before |
+| Encoder: Swap looked ready while a long text was worked on | Disabled from the first moment until there is a result. It keeps the focus |
+| RSA Keys, the same? | No: "Decrypt this" was already disabled while it works |
+| "Use a whole number" took two lines at 320 px and pushed the plate down | The field of the key is 12 px wider there |

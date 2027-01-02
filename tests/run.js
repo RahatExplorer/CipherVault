@@ -10,7 +10,7 @@ const L=[
   ...['toolkit/safety desktop','toolkit/safety phone','toolkit/safety links','toolkit/ciphers-passwords','home/dial','home/focus','home/sound','home/stills-page','home/letters','home/drawn','home/narrow'].map(f=>[f,1]),
   ...['320 640','360 717','768 1024','1440 900'].flatMap(s=>[['toolkit-next/aes '+s,1],['toolkit-next/aes '+s+' calm',1]]),['toolkit-next/aes 1100 650',1],
   ...['keyboard','old_result','working','old','address','home','clipboard','zoom','quiet'].map(p=>['toolkit-next/keys '+p,1]),['toolkit-next/axe',1],
-  ...['source known','stale','old_hashing','old_encoder','old_ciphers','old_passwords','change','zoom','keys 1440 900','keys 360 717'].map(p=>['toolkit-next/tools '+p,1]),
+  ...['source known','stale','old_hashing','old_encoder','old_ciphers','old_passwords','change','swap','hover','zoom','keys 1440 900','keys 360 717'].map(p=>['toolkit-next/tools '+p,1]),
   ...['320 640','360 717','768 1024','1024 768','1440 900'].map(s=>['toolkit-next/tools look '+s,1]),...['320 640','360 717','768 1024','1440 900'].map(s=>['toolkit-next/tools look '+s+' calm',1]),
   ...['old','refused','change','making','secret','keyboard'].map(p=>['toolkit-next/rsa '+p,1]),
   ...['sent','answers','late','page','keyboard'].map(p=>['toolkit-next/breach '+p,1]),...['320 640','360 717','768 1024','1024 768','1440 900'].flatMap(s=>[['toolkit-next/breach look '+s,1],['toolkit-next/breach look '+s+' calm',1]]),

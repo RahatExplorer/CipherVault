@@ -146,14 +146,14 @@ Everything that the old toolkit does right is the same. It gives wrong or mislea
 
 | Case | Old | New |
 |---|---|---|
-| Hex with a missing or wrong character | Wrong text, no word about it | "Not valid Hex" |
+| Hex with a missing or wrong character | Wrong text, no word about it | "Not valid hex" |
 | Hex written 0x48 0x65 | Wrong text | Read correctly |
 | Binary without spaces | Wrong text | Read correctly |
 | Binary with other digits | Wrong text | "Not valid Binary" |
 | Decoding empty Binary | An invisible character | Nothing |
 | Hex or Binary whose bytes are not text | Replacement signs | "These bytes are not text" |
-| Caesar with a shift that is no number | The text unchanged, as if encoded | "Whole numbers" |
-| Caesar with 3.7 | Shifts by 3 | "Whole numbers" |
+| Caesar with a shift that is no number | The text unchanged, as if encoded | "Use a whole number" |
+| Caesar with 3.7 | Shifts by 3 | "Use a whole number" |
 | Vigenère with a key without A to Z | The text unchanged, as if encoded | "Use letters A to Z" |
 | XOR with an empty key | The text unchanged, as if encoded | "Enter a key" |
 | XOR with a key outside Latin letters, such as Bangla | Output that can never be decoded | "Use letters A to Z" |
@@ -229,7 +229,7 @@ What the old toolkit has. Everything is kept but the example.
 | Checking | The button says "Checking", the seam is lit: now five characters are on their way |
 | Found | "Found", in red, how often, "Do not use it anywhere", and a link to Passwords |
 | Not found | "Not found. It is not in this list. That does not make it safe or strong." |
-| Could not check | In red, without a heading: "Could not check. This says nothing about the password. Check your connection and try again." |
+| Could not check | "Could not check", as large as the other two, in the colour of the text. Under it: "This says nothing about the password. Check your connection and try again." |
 
 - No shackle: nothing is locked. Nothing moves. Only the seam is lit.
 - Offline, a refused question, a sign-in page, a cut answer and too long a wait are one state. The page cannot always tell them apart, and the advice is the same.

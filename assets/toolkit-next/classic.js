@@ -4,7 +4,7 @@ import {hexOnly,isText} from './encode.js';
 import {choice,field,live,plate} from './parts.js';
 /* each cipher keeps its own key. key: the label. wrong: what is not usable as a key */
 const CIPHERS={
-  caesar:{key:'Shift',start:'3',wrong:k=>/^\s*[+-]?\d+\s*$/.test(k)?'':'Whole numbers',run:(t,k,d)=>caesar(t,d==='dec'?-parseInt(k,10):parseInt(k,10))},
+  caesar:{key:'Shift',start:'3',wrong:k=>/^\s*[+-]?\d+\s*$/.test(k)?'':'Use a whole number',run:(t,k,d)=>caesar(t,d==='dec'?-parseInt(k,10):parseInt(k,10))},
   rot13:{run:t=>caesar(t,13)},
   atbash:{run:t=>atbash(t)},
   vigenere:{key:'Keyword',start:'LEMON',wrong:k=>/[a-z]/i.test(k)?'':'Use letters A to Z',run:vigenere},
@@ -16,7 +16,7 @@ export function ciphers(root,{announce}){
   function work(){
     const c=CIPHERS[now],t=text.value,wrong=c.key?c.wrong(key.value):'';
     if(wrong)return{key:wrong};if(!t)return{out:''};
-    if(now==='xor'&&dir==='dec'){const h=hexOnly(t);if(h===null)return{text:'Not valid Hex'};
+    if(now==='xor'&&dir==='dec'){const h=hexOnly(t);if(h===null)return{text:'Not valid hex'};
       /* a wrong key can give text too, so a result says nothing about the key. Only bytes that are no text at all are an error */
       const bytes=Uint8Array.from(h.match(/../g)||[],(x,i)=>parseInt(x,16)^key.value.charCodeAt(i%key.value.length));
       return isText(bytes)?{out:xorHex(h,key.value,'dec')}:{note:'This gives no text. Check the key and the hex.'};}

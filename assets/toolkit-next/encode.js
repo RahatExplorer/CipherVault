@@ -20,7 +20,7 @@ export function decode(format,v){
   if(!v.trim())return{text:''};
   if(format==='base64'){try{atob(v.trim());}catch{return bad('Not valid Base64');}try{return{text:fromBase64(v)};}catch{return bad(NOT_TEXT);}}
   if(format==='hex'){
-    const h=hexOnly(v);if(h===null)return bad('Not valid Hex');
+    const h=hexOnly(v);if(h===null)return bad('Not valid hex');
     return isText(Uint8Array.from(h.match(/../g)||[],x=>parseInt(x,16)))?{text:fromHex(h)}:bad(NOT_TEXT);}
   const parts=v.trim().split(/\s+/).flatMap(p=>p.length>8&&p.length%8===0?p.match(/.{8}/g):[p]);      // also without spaces
   if(!parts.every(p=>/^[01]{1,8}$/.test(p)))return bad('Not valid Binary');

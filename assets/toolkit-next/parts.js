@@ -63,8 +63,8 @@ export function see(box){const w=box.querySelector('.window').getBoundingClientR
    Short text is done in the same moment. For long text the old result goes away first, and the work waits for a pause in the typing.
    While .busy is set the old result cannot be seen or copied. */
 const LONG=20000;
-export function live(box,{size,work,show}){
-  let turn=0,wait=0,slow=0,ready=false;const busy=on=>box.classList.toggle('busy',on);
+export function live(box,{size,work,show,working}){
+  let turn=0,wait=0,slow=0,ready=false;const busy=on=>{box.classList.toggle('busy',on);working?.(on);};
   async function go(){
     const me=++turn;clearTimeout(wait);clearTimeout(slow);ready=false;
     if(size()>LONG){busy(true);await new Promise(done=>wait=setTimeout(done,150));}

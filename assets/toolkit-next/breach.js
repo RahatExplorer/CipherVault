@@ -2,19 +2,20 @@
 import {timesSeen} from './range.js';
 import {announcer,field,names,secure,see} from './parts.js';
 const root=document.querySelector('#breach'),$=s=>root.querySelector(s),announce=announcer(root),box=$('[data-plate]'),run=$('[data-run]'),answer=$('[data-answer]'),note=$('[data-note]'),pass=$('#br-pass');
-const FAILED='Could not check. This says nothing about the password. Check your connection and try again.',NOT='It is not in this list. That does not make it safe or strong.',WAIT=12000;
+const FAILED='This says nothing about the password. Check your connection and try again.',NOT='It is not in this list. That does not make it safe or strong.',WAIT=12000;
 let now=null;                                                        // the check that is running, if any
 
 function work(on){run.textContent=on?'Checking':'Check';run.setAttribute('aria-disabled',on);box.classList.toggle('busy',on);}
 /* count: times seen. null: no answer. undefined: nothing was asked */
 function show(count){
   const known=Number.isInteger(count),found=known&&count>0;          // never count>=0: null>=0 is true
-  answer.hidden=!known;box.classList.toggle('weak',found);box.classList.toggle('refused',count===null);note.textContent=count===null?FAILED:'';
-  const words=found?`Seen ${count.toLocaleString('en')} ${count===1?'time':'times'} in data breaches. Do not use it anywhere.`:known?NOT:'';
-  $('[data-verdict]').textContent=found?'Found':known?'Not found':'';$('[data-words]').textContent=words;$('[data-new]').hidden=!found;
-  return known?`${found?'Found':'Not found'}. ${words}`:count===null?FAILED:'';}
+  const title=found?'Found':known?'Not found':count===null?'Could not check':'';
+  answer.hidden=!title;box.classList.toggle('weak',found);
+  const words=found?`Seen ${count.toLocaleString('en')} ${count===1?'time':'times'} in data breaches. Do not use it anywhere.`:known?NOT:title&&FAILED;
+  $('[data-verdict]').textContent=title;$('[data-words]').textContent=words;$('[data-new]').hidden=!found;
+  return title&&`${title}. ${words}`;}
 /* another password: what was asked about the old one no longer counts, also when its answer is still on the way */
-function stop(){now?.abort();now=null;work(false);const had=!answer.hidden||note.textContent;show();return had;}
+function stop(){now?.abort();now=null;work(false);const had=!answer.hidden;show();return had;}
 const P=field(pass,{announce,edited(f){f.tell();if(stop())announce('Result cleared');}});
 
 $('form').addEventListener('submit',async e=>{
