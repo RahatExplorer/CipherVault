@@ -18,7 +18,7 @@ Hash, encrypt, encode, sign, and explore classic ciphers in your browser, with i
 | **AES Vault** | Real authenticated encryption with a passphrase | **AES-256-GCM** + **PBKDF2** (250k SHA-256 rounds, random salt & IV) |
 | **Ciphers** | Caesar, ROT13, Atbash, Vigenère, XOR | Classic substitution — great for teaching, unsafe for real use |
 | **Passwords** | Strength estimate + random generator | A small built-in check for common words, keyboard runs, repeats and years; `crypto.getRandomValues()` for the generator |
-| **RSA Keys** | 2048-bit key pair generation, encrypt/decrypt, sign/verify | **RSA-OAEP** (encryption) + **RSA-PSS** (signatures), PEM export of the keys made here; no key import |
+| **RSA Keys** | 2048-bit key pair generation, encrypt/decrypt, sign/verify | **RSA-OAEP** (encryption) + **RSA-PSS** (signatures), PEM keys: copy the ones made here, or paste your own |
 | **Breach Check** | Looks a password up in Have I Been Pwned | Sends the first 5 characters of its SHA-1 hash, compares the rest in the browser. Says the check failed unless a valid reply came back |
 
 Each tool links to its chapter in Learn, and has its own link: `toolkit.html#hashing`, `#encoder`, `#aes`, `#ciphers`, `#passwords`, `#rsa`, and `breach.html`.
@@ -115,7 +115,7 @@ npx -y sharp-cli -i og-image.svg -o . -f png resize 1200 630
 
 - All cryptographic operations run **in your browser**. The site's code sends no message, password or key. You can check this in the network inspector.
 - **Requests to others:** the fonts of Learn come from Google Fonts, and Breach Check asks `api.pwnedpasswords.com` when you press its button. Both can see your IP address. Each page has a Content Security Policy: only Breach Check can send a request from a script, and only to that address.
-- RSA key pairs are made in the browser and are gone when the page is closed, unless you copy them.
+- RSA key pairs are made in the browser and are gone when the page is closed, unless you copy them. Keys you paste are not kept either.
 - AES keys come from your passphrase with 250,000 rounds of PBKDF2, so a passphrase that is easy to guess gives weak protection.
 - Legacy algorithms (MD5, SHA-1) and classic ciphers are included **for education and comparison only** — never use them for real security.
 - This is an educational toolkit and **not a substitute for audited, production key management.**
