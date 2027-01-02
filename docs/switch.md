@@ -5,11 +5,12 @@ Done on 2 January 2027, on the branch `finish-and-polish`. Not pushed. The tag `
 ## To undo it
 
 ```
-git revert --no-edit ":/^Switch to the new pages"
+git revert --no-edit before-switch..HEAD
 ```
 
-Tried in a temporary worktree: every file was again the same as at `before-switch`. It works in Bash and PowerShell. If the same lines were
-changed by later commits, git will ask how to join them. To check the switch: `node tests/run.js "switch "`
+This undoes the switch and everything after it, newest first. Tried in a temporary worktree: every file was again the same as at
+`before-switch`. It works in Bash and PowerShell. The switch is one commit, but later fixes changed some of the same lines, so reverting
+only that one stops with conflicts. To check the switch: `node tests/run.js "switch "`
 
 ## What was there before
 
@@ -33,8 +34,9 @@ There is no Privacy page: privacy is a part of the home page, `#privacy`. The `-
 | `/home-next`, `/home-next.html` | `/` | `vercel.json`. The browser keeps the `#` |
 | `/toolkit-next`, `/toolkit-next.html` | `/toolkit.html` | `vercel.json` |
 | `/breach-next`, `/breach-next.html` | `/breach.html` | `vercel.json` |
-| `/chamber-still.html` and its six `#` names | The same. A page for checks: search engines are told to skip it, nothing links to it | Nothing moves |
-| `/og-image.png`, `/og-image.svg` | The same | Nothing moves |
+| `/chamber-still.html` | Not published. A page for checks, never on the live site | `.vercelignore` |
+| `/og-image.png` | The same | Nothing moves |
+| `/og-image.svg` | Gone from the site. It is the drawing the picture is made from, and nothing uses it | `.vercelignore` |
 
 The redirects are temporary ones (307). Browsers remember permanent ones, also after the switch was undone.
 
@@ -55,6 +57,12 @@ The redirects are temporary ones (307). Browsers remember permanent ones, also a
 
 `index.html`, `toolkit.html`, `hero.js`, `orbital.js` and `tools.js` go to `old/`, which `.vercelignore` keeps off the site. The tests go on
 comparing the two toolkits. `styles.css`, `site.js` and `tilt-cards.js` stay where they are, because Learn uses them too.
+
+## What is published
+
+Four pages, `assets/`, `og-image.png` and `vercel.json`: 72 files and two settings files the host does not show. `.vercelignore` keeps the rest off:
+`docs/`, `tests/`, `old/`, `prototypes/`, `.claude/`, notes, the page for checks and `og-image.svg`.
+`node tests/switch.js files list` shows the list, and fails when a page uses a file that stays off, or when anything else gets in.
 
 ## Network
 

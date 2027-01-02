@@ -21,6 +21,7 @@ const L=[
   ...['1024 768','1100 650','1366 768'].map(s=>['home/words '+s+' live',1]),
   ...['360 717 shown','360 717 hidden','412 915 shown'].map(s=>['home/phone-room '+s,1]),
   ...['addresses','links','back'].flatMap(k=>['360 717','1440 900'].map(s=>[`switch ${k} ${s}`,1])),
+  ...['firefox','webkit'].flatMap(e=>['360 717','1440 900'].flatMap(s=>[...['tools','breach','still'].map(k=>[`browsers ${k} ${s} ${e}`,1]),[`browsers moving ${s} ${e}`,2],...['addresses','back'].map(k=>[`switch ${k} ${s} ${e}`,1])])),
   ['home/headings 1100 650',1],['home/headings 1024 600',1],
   ['home/phone-more',1],['home/skip',2],['home/links',3],['home/accessibility',3],
   ...['aes','rsa','encoder','passwords','mouse','keys','touch','still','contrast','axe'].map(f=>['home/'+f,4]),

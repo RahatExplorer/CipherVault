@@ -54,7 +54,7 @@ assets/
   tilt-cards.js     # Learn: cards
   vendor/           # Three.js 0.188.0
 vercel.json         # Redirects
-.vercelignore       # Keeps old/ and tests/ off the site
+.vercelignore       # Keeps what visitors do not need off the site
 old/                # The first home page and toolkit, for the tests
 docs/               # Plans, measurements, and the switch to the new pages
 tests/              # Browser checks
@@ -72,10 +72,11 @@ npx serve .          # then open http://localhost:3000
 
 ## ✅ Tests
 
-The checks use your installed Google Chrome. Install the two test packages once, then run everything with one command:
+The checks use your installed Google Chrome. The main flows also run in Firefox and in WebKit, the engine of Safari. Install the two test packages once, then run everything with one command:
 
 ```bash
 npm install --prefix tests
+npm run browsers --prefix tests   # Firefox and WebKit, for the checks of other browsers
 node tests/run.js             # all of them
 node tests/run.js aes         # only those with "aes" in the name
 ```
@@ -98,7 +99,7 @@ Files to upload:
 index.html  toolkit.html  breach.html  learn.html
 vercel.json
 assets/
-og-image.png  og-image.svg
+og-image.png
 ```
 
 ### Regenerating the social card

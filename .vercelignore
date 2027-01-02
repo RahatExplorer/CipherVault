@@ -1,2 +1,18 @@
+# What visitors do not need. tests/switch.js checks that nothing here is used by a page, and that nothing else is published.
+
+# notes and pictures of the work
+docs/
+prototypes/
+*.md
+
+# tests, tools and settings
 tests/
+.claude/
+chamber-still.html
+chamber-still.js
+
+# the first home page and toolkit, kept for the tests
 old/
+
+# the drawing og-image.png is made from
+og-image.svg
