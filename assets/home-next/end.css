@@ -5,7 +5,7 @@
 :where(.after p){margin:0}
 .after section{padding-top:var(--s11)}
 .after a:not(.btn,.brand){text-decoration:underline;text-decoration-color:var(--edge);text-decoration-thickness:1px;text-underline-offset:5px}
-.after a:not(.btn):hover{text-decoration-color:currentColor}
+@media(hover:hover){.after a:not(.btn):hover{text-decoration-color:currentColor}}
 .after a{scroll-margin:96px 0 24px}
 .when,.how,.foot p,details p{color:var(--ink-2)}
 
@@ -65,7 +65,7 @@ html:not(.js) .made{display:none}
 .when{grid-column:6/-1}
 details{grid-column:4/-1;margin-top:var(--s5)}
 summary{width:max-content;min-height:44px;padding-block:10px;cursor:pointer}
-summary:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+@media(hover:hover){summary:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}}
 details p{max-width:62ch;margin-top:var(--s4)}
 /* the whole hash in one piece; as it is scrolled up, the first five come loose. --k: 0 together, 1 apart */
 .sha{--k:1;--gap:clamp(56px,7vw,150px);display:grid;grid-template-columns:max-content 1fr;column-gap:var(--gap);row-gap:var(--s2);container-type:inline-size}

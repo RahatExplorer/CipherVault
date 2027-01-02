@@ -5,9 +5,6 @@
 .bar{flex:none}
 .bar nav a{min-width:44px;text-align:center}
 .bar nav a:last-child{text-align:right}
-/* a finger does not hover, but the browser keeps the last tapped button as if it did. So hover is for a mouse only.
-   These three take back what home.css gives to the same buttons */
-@media(hover:none){.bar nav a:hover{text-decoration:none}.btn.main:hover{background:var(--ink)}.btn.quiet:hover{background:rgb(15 20 23/.6)}}
 .bar nav a[aria-current]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 .work{flex:1 0 auto;padding-top:calc(var(--bar) + var(--s8));grid-template-rows:auto 1fr;row-gap:var(--s7)}
 .bench :is(a,button,label,summary){-webkit-tap-highlight-color:rgb(214 228 233/.12)}

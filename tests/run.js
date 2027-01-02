@@ -7,7 +7,7 @@ const missing=['playwright-core','axe-core'].filter(m=>{try{require.resolve(m);}
 if(missing.length){console.log('First install the two test packages:  npm install --prefix tests');process.exit(1);}
 /* [file and its arguments, browsers it opens at once]. 9 means alone */
 const L=[
-  ...['toolkit/safety desktop','toolkit/safety phone','toolkit/safety links','toolkit/ciphers-passwords','home/dial','home/focus','home/sound','home/stills-page','home/letters','home/drawn','home/narrow'].map(f=>[f,1]),
+  ...['toolkit/safety desktop','toolkit/safety phone','toolkit/safety links','toolkit/ciphers-passwords','home/dial','home/focus','home/sound','home/stills-page','home/tap','home/letters','home/drawn','home/narrow'].map(f=>[f,1]),
   ...['320 640','360 717','768 1024','1440 900'].flatMap(s=>[['toolkit-next/aes '+s,1],['toolkit-next/aes '+s+' calm',1]]),['toolkit-next/aes 1100 650',1],
   ...['keyboard','old_result','working','old','address','home','clipboard','zoom','quiet'].map(p=>['toolkit-next/keys '+p,1]),['toolkit-next/axe',1],
   ...['source known','stale','old_hashing','old_encoder','old_ciphers','old_passwords','change','swap','hover','zoom','keys 1440 900','keys 360 717'].map(p=>['toolkit-next/tools '+p,1]),

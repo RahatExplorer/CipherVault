@@ -7,7 +7,7 @@
 .bar nav{align-items:center}
 .sound{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;padding:0;font:inherit;font-size:15px;color:var(--ink);background:none;border:0;cursor:pointer}
 .sound svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
-.sound:hover span{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+@media(hover:hover){.sound:hover span{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}}
 .chamber{--margin:clamp(24px,3.8vw,112px);--max:100%;position:relative;z-index:1}
 .room .chamber,.live .chamber{height:100%;grid-template-rows:minmax(0,1fr) auto;padding-top:var(--bar)}
 .live .chamber{height:var(--safe)}
@@ -39,7 +39,7 @@
 .pick{grid-column:1/-1;grid-row:2;margin-bottom:var(--s5)}
 .pick ul{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line)}
 .pick a{display:flex;align-items:center;min-height:52px;font-size:clamp(16px,.82vw,21px);color:var(--ink);border-top:2px solid transparent;margin-top:-1px;padding-right:var(--s4)}
-.pick a:hover{color:var(--ink)}
+@media(hover:hover){.pick a:hover{color:var(--ink)}}
 .pick a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--ink)}
 @media(max-width:1023px){
   .bar nav a{font-size:15px}
@@ -77,7 +77,7 @@ html:not(.live):not(:has(.room)) .sound{display:none}                /* nothing 
 .live .chamber{pointer-events:none}
 .live .tool,.live .pick{opacity:0}
 .live .show{pointer-events:auto}
-.tool .field input:hover{border-color:var(--ink-2)}
+@media(hover:hover){.tool .field input:hover{border-color:var(--ink-2)}}
 .tool .field input:focus{outline:2px solid var(--ink);outline-offset:2px;border-color:var(--ink)}
 .tool .field input::placeholder{color:var(--ink-2);opacity:1}
 .live .result i{transition:opacity .24s var(--ease)}
@@ -90,7 +90,7 @@ html:not(.live):not(:has(.room)) .sound{display:none}                /* nothing 
 .live .pick{position:relative}
 .live .pick ul{grid-template-columns:repeat(6,1fr) auto}
 .live .pick .past a{color:var(--ink-2);padding:0;min-width:44px}
-.live .pick a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+@media(hover:hover){.live .pick a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}}
 @media(min-width:1024px){
   .live .needle{display:block;position:absolute;left:0;top:0;height:2px;width:100px;background:var(--ink);transform-origin:0 0}
   .live .pick a[aria-current]{border-color:transparent}
