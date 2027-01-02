@@ -94,3 +94,5 @@ Not done: a real screen reader, a real phone, Safari and Firefox. Breach Check w
 | Encoder: Swap looked ready while a long text was worked on | Disabled from the first moment until there is a result. It keeps the focus |
 | RSA Keys, the same? | No: "Decrypt this" was already disabled while it works |
 | "Use a whole number" took two lines at 320 px and pushed the plate down | The field of the key is 12 px wider there |
+| RSA Keys: "Make new keys" threw away keys that were put in or used, without a word | It asks first, and only then |
+| RSA Keys: the main button looked ready while there were no keys yet | Disabled until they are there, or cannot be made |

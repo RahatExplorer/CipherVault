@@ -211,6 +211,7 @@
         </div>
         <div class="keys" role="group" aria-labelledby="rsa-pair">
           <span class="title" id="rsa-pair">Keys</span><button class="small" type="button" data-make>Make keys</button>
+          <div class="sure" data-sure hidden><p id="rsa-sure">Replace these keys for good?</p><button class="small" type="button" data-yes aria-describedby="rsa-sure">Replace</button><button class="small" type="button" data-no aria-describedby="rsa-sure">Keep</button></div>
           <div class="field">
             <label for="rsa-pub">Public key</label>
             <textarea id="rsa-pub" class="mono" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="rsa-pub-help"></textarea>
@@ -232,7 +233,7 @@
         <div class="plate">
           <label class="title" for="rsa-out" data-out-label>Encrypted text</label>
           <button class="small" type="button" data-copy hidden>Copy</button>
-          <div class="window"><textarea id="rsa-out" class="mono" aria-describedby="rsa-note" readonly rows="6" spellcheck="false" autocomplete="off"></textarea><p class="note" id="rsa-note" data-note></p></div>
+          <div class="window"><textarea id="rsa-out" class="mono" aria-describedby="rsa-note" readonly rows="6" spellcheck="false" autocomplete="off"></textarea><div class="strength" data-answer hidden><p class="verdict" data-verdict></p><p data-words></p></div><p class="note" id="rsa-note" data-note></p></div>
         </div>
       </div>
     </section>

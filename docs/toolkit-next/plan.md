@@ -136,7 +136,7 @@ In all four: the example text in the fields is gone, as in AES Vault, and the ex
 
 ## Plate without a shackle
 
-Only AES Vault and RSA Keys lock something. The plate of the other tools is the same, its top edge at the same height. Two things move: the bar of
+Only AES Vault and RSA Keys lock something, and RSA Keys only in Encrypt and Decrypt. The plate of the others is the same, its top edge at the same height. Two things move: the bar of
 the strength glides for 0.2 s, and the seam is lit for 0.3 s when a password was made. Neither with reduced motion.
 
 ## Where the results differ from the old toolkit
@@ -171,7 +171,7 @@ What the old toolkit has. Everything is kept.
 |---|---|
 | Purpose: Encrypt / Decrypt or Sign / Verify, then a button for each | Encrypt, Decrypt, Sign, Verify in one row. Each shows only the fields it needs |
 | One key pair for each purpose | The same. Encrypt and Decrypt share one, Sign and Verify the other |
-| 2048-bit pair, made when the tool is opened; "Generate key pair" makes another | The same. "Make new keys" |
+| 2048-bit pair, made when the tool is opened; "Generate key pair" makes another | The same. "Make new keys". It asks first when keys would be lost that were put in, copied or used |
 | Public key, "share freely", Copy | "Share it. It encrypts" (or verifies), Copy |
 | Private key, "keep secret", Copy | "Keep secret. It decrypts" (or signs), Copy. Dots until Show |
 | Encrypt, Decrypt, Copy | The same |
@@ -185,15 +185,17 @@ What the old toolkit has. Everything is kept.
 
 | State | Input side | Plate |
 |---|---|---|
-| Making keys | The old keys go at once, the two fields are lit, the button says "Making keys" | The old result is gone |
+| Making keys | The old keys go at once, the two fields are lit, the button says "Making keys". Encrypt, Decrypt, Sign and Verify are disabled, and keep the focus | The old result is gone |
+| Before keys are lost | "Replace these keys for good?", Replace or Keep, on the line of "Make new keys". The focus is on Keep | Nothing changes yet |
 | Encrypted, opened | | As in AES Vault: the shackle drops or springs up |
-| Signed, valid, not valid | | The shackle stays open and still: a signature hides nothing |
+| Signed | | No shackle: a signature hides nothing. The plate stays where it is, on phones it moves up |
+| Valid | | "Valid", as large as in Breach Check, and what it means |
 | Message too long | "Too long: 240 of 190 bytes", at the message | Nothing moves |
 | Wrong key, or changed text | | One message: "The key does not fit, or the text was changed." The shackle jolts and stays shut |
 | Damaged key | "Not a working private key", at the key. Also for another kind of key | Nothing moves |
 | The other key of the pair | "This is a private key", so that nobody shares it by mistake | Nothing moves |
 | Damaged text | "Not complete encrypted text. Paste all of it.", at the text | Nothing moves |
-| Not valid | | One message: the message, the signature or the key does not fit |
+| Not valid | | "Not valid", in red. One message: the message, the signature or the key does not fit |
 
 Decisions:
 

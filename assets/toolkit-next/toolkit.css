@@ -80,6 +80,7 @@ b.size{font-size:17px;color:var(--ink)}
 /* the plate, a lock: its window holds the result, its shackle says whether that is locked */
 .shackle{display:block;width:min(56%,228px);margin:0 auto -2px;overflow:hidden;flex:none}
 .plain .result::before{content:"";width:min(56%,228px);aspect-ratio:200/208;margin:0 auto -2px;flex:none}   /* no shackle, but the plate starts at the same height */
+.plain .shackle{display:none}
 .shackle g{transform:translateY(-46px)}
 .locked .shackle g{transform:none}
 /* one bent steel bar: dark edge, body, and three soft lights from the upper left */
@@ -108,6 +109,9 @@ b.size{font-size:17px;color:var(--ink)}
 /* a pair of keys: the one to share and the one to keep, side by side */
 .keys{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--gutter);margin-top:var(--s4)}
 .keys>.small{grid-area:1/2;justify-self:end}
+/* the question before keys are lost: on the line of "Make new keys", so that nothing moves */
+.sure{grid-area:1/1/auto/-1;display:flex;align-items:center;gap:var(--s3);min-height:44px}.sure[hidden]{display:none}
+.sure p{flex:1;font-size:15px;line-height:20px;text-wrap:balance}
 .keys .field{margin-top:0;min-width:0;align-content:start}
 .keys .field>:is(textarea,input){height:112px;padding:var(--s3)}
 .keys .field>input{padding-bottom:74px}                       /* one line of dots, at the top like the lines beside it */
